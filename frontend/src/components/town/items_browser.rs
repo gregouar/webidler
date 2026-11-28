@@ -22,7 +22,7 @@ use crate::components::{
     town::TownContext,
     ui::{
         list_row::MenuListRow,
-        tooltip::{DynamicTooltipContext, DynamicTooltipPosition},
+        tooltip::{DynamicTooltipContext, DynamicTooltipPosition, TooltipLongPress},
     },
 };
 
@@ -593,23 +593,32 @@ pub fn ItemCompare(item_slot: ItemSlot, max_item_level: Signal<AreaLevel>) -> im
             tooltip_context.hide(tooltip_id.get_untracked());
         }
     };
-    on_cleanup(hide_tooltip);
+    let long_press = TooltipLongPress::new(show_tooltip, hide_tooltip);
+    on_cleanup(move || long_press.cancel());
 
     view! {
         <div
             class="absolute flex top-2 right-2 px-2 py-1 rounded-[4px] items-center border border-zinc-700/80 bg-black/45 hover:bg-black/60"
             class:hidden=move || !town_context.inventory.read().equipped.contains_key(&item_slot)
 
-            on:touchstart=move |_| show_tooltip()
+            on:touchstart=move |_| long_press.start()
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
             on:contextmenu=move |ev| {
                 ev.prevent_default();
             }
 
-            on:mouseenter=move |ev| {
-                ev.prevent_default();
-                show_tooltip()
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.show();
+                }
             }
-            on:mouseleave=move |_| hide_tooltip()
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.cancel();
+                }
+            }
         >
             <span class="text-zinc-400 text-xs xl:text-sm">"Compare"</span>
         </div>

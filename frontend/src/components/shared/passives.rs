@@ -21,7 +21,7 @@ use crate::{
         ui::{
             Separator,
             card::CardInsetTitle,
-            tooltip::{DynamicTooltipContext, DynamicTooltipPosition},
+            tooltip::{DynamicTooltipContext, DynamicTooltipPosition, TooltipLongPress},
         },
     },
 };
@@ -171,7 +171,8 @@ pub fn Node(
             }
         }
     };
-    on_cleanup(hide_tooltip);
+    let long_press = TooltipLongPress::new(show_tooltip.clone(), hide_tooltip);
+    on_cleanup(move || long_press.cancel());
 
     let stroke = move || {
         let status = node_status();
@@ -251,10 +252,10 @@ pub fn Node(
                 }
             }
 
-            on:touchstart={
-                let show_tooltip = show_tooltip.clone();
-                move |_| show_tooltip()
-            }
+            on:touchstart=move |_| long_press.start()
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
             on:contextmenu=move |ev| {
                 ev.prevent_default();
                 if let Some(accessibility) = accessibility && !accessibility.is_on_mobile() {
@@ -262,8 +263,16 @@ pub fn Node(
                 }
             }
 
-            on:mouseenter=move |_| show_tooltip()
-            on:mouseleave=move |_| hide_tooltip()
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.show();
+                }
+            }
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.cancel();
+                }
+            }
         >
             <circle
                 r=node_hitbox_size

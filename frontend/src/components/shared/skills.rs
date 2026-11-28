@@ -19,7 +19,8 @@ use crate::{
             number::format_number,
             progress_bars::{CircularProgressBar, HorizontalProgressBar},
             tooltip::{
-                DynamicTooltipContext, DynamicTooltipPosition, StaticTooltip, StaticTooltipPosition,
+                DynamicTooltipContext, DynamicTooltipPosition, StaticTooltip,
+                StaticTooltipPosition, TooltipLongPress,
             },
         },
     },
@@ -392,7 +393,8 @@ pub fn SkillBadge(
             tooltip_context.hide(tooltip_id.get_untracked());
         }
     };
-    on_cleanup(hide_tooltip);
+    let long_press = TooltipLongPress::new(show_tooltip.clone(), hide_tooltip);
+    on_cleanup(move || long_press.cancel());
 
     view! {
         <div
@@ -431,21 +433,26 @@ pub fn SkillBadge(
                     frame_shadow,
                 )
             }
-            on:touchstart={
-                let show_tooltip = show_tooltip.clone();
-                move |ev| {
-                    ev.stop_propagation();
-                    show_tooltip();
-                }
+            on:touchstart=move |ev| {
+                ev.stop_propagation();
+                long_press.start();
             }
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
             on:contextmenu=move |ev| {
                 ev.prevent_default();
             }
-            on:mouseenter={
-                let show_tooltip = show_tooltip.clone();
-                move |_| show_tooltip()
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.show();
+                }
             }
-            on:mouseleave=move |_| hide_tooltip()
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.cancel();
+                }
+            }
         >
             <Show when=move || settings.graphics_quality() != GraphicsQuality::Low>
                 <div class="pointer-events-none absolute inset-[1px] rounded-full border border-[#d5b16d]/16"></div>

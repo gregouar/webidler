@@ -14,7 +14,7 @@ use crate::{
         events::{EventsContext, Key},
         settings::{GraphicsQuality, SettingsContext},
         shared::tooltips::{ItemTooltip, item_tooltip::ComparableType},
-        ui::tooltip::{DynamicTooltipContext, DynamicTooltipPosition},
+        ui::tooltip::{DynamicTooltipContext, DynamicTooltipPosition, TooltipLongPress},
     },
 };
 
@@ -133,7 +133,6 @@ pub fn ItemCard(
     // let is_inside = Memo::new(move |_| !is_outside.get());
 
     let is_inside = RwSignal::new(false);
-    on_cleanup(hide_tooltip);
 
     let events_context: EventsContext = expect_context();
 
@@ -155,6 +154,15 @@ pub fn ItemCard(
             }
         }
     });
+
+    let long_press = TooltipLongPress::new(
+        {
+            let show_tooltip = show_tooltip.clone();
+            move || show_tooltip(false, false)
+        },
+        hide_tooltip,
+    );
+    on_cleanup(move || long_press.cancel());
 
     view! {
         <div
@@ -193,15 +201,23 @@ pub fn ItemCard(
                 rarity_core,
             )
 
-            on:touchstart={
-                let show_tooltip = show_tooltip.clone();
-                move |_| { show_tooltip(false, false) }
-            }
+            on:touchstart=move |_| long_press.start()
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
             on:contextmenu=move |ev| {
                 ev.prevent_default();
             }
-            on:mouseenter=move |_| is_inside.set(true)
-            on:mouseleave=move |_| is_inside.set(false)
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    is_inside.set(true);
+                }
+            }
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    is_inside.set(false);
+                }
+            }
         >
             <div
                 class="pointer-events-none absolute inset-[1px] rounded-[3px] xl:rounded-[5px]"

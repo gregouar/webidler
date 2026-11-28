@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::time::Duration;
 
 use leptos::{
     ev,
@@ -20,6 +21,59 @@ pub struct DynamicTooltipContext {
 }
 
 pub type DynamicTooltipId = usize;
+
+const TOOLTIP_LONG_PRESS_DURATION: Duration = Duration::from_millis(450);
+
+#[derive(Clone, Copy)]
+pub struct TooltipLongPress {
+    timeout_handle: RwSignal<Option<TimeoutHandle>>,
+    show_tooltip: Callback<()>,
+    hide_tooltip: Callback<()>,
+}
+
+impl TooltipLongPress {
+    pub fn new(
+        show_tooltip: impl Fn() + Send + Sync + 'static,
+        hide_tooltip: impl Fn() + Send + Sync + 'static,
+    ) -> Self {
+        Self {
+            timeout_handle: RwSignal::new(None),
+            show_tooltip: Callback::new(move |()| show_tooltip()),
+            hide_tooltip: Callback::new(move |()| hide_tooltip()),
+        }
+    }
+
+    pub fn start(self) {
+        self.clear_timeout();
+        let timeout_handle = self.timeout_handle;
+        let show_tooltip = self.show_tooltip;
+        if let Ok(handle) = set_timeout_with_handle(
+            move || {
+                timeout_handle.set(None);
+                show_tooltip.run(());
+            },
+            TOOLTIP_LONG_PRESS_DURATION,
+        ) {
+            self.timeout_handle.set(Some(handle));
+        }
+    }
+
+    pub fn show(self) {
+        self.show_tooltip.run(());
+    }
+
+    pub fn cancel(self) {
+        self.clear_timeout();
+        self.hide_tooltip.run(());
+    }
+
+    fn clear_timeout(self) {
+        if let Some(handle) = self.timeout_handle.get_untracked() {
+            handle.clear();
+            self.timeout_handle.set(None);
+        }
+    }
+}
 
 impl DynamicTooltipContext {
     pub fn set_content(
@@ -196,6 +250,7 @@ pub fn DynamicTooltipTarget(
     };
 
     let hide_tooltip = { move || tooltip_context.hide(tooltip_id.get_untracked()) };
+    let long_press = TooltipLongPress::new(show_tooltip.clone(), hide_tooltip);
 
     // let mouse = use_mouse();
 
@@ -221,22 +276,30 @@ pub fn DynamicTooltipTarget(
     // });
 
     let _ = on_click_outside(node_ref, move |_| hide_tooltip());
-    on_cleanup(hide_tooltip);
+    on_cleanup(move || long_press.cancel());
 
     let children = StoredValue::new(children);
     view! {
         <span
             node_ref=node_ref
-            on:touchstart={
-                let show_tooltip = show_tooltip.clone();
-                move |_| show_tooltip()
-            }
+            on:touchstart=move |_| long_press.start()
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
             on:contextmenu=move |ev| {
                 ev.prevent_default();
             }
-            on:mouseenter=move |_| show_tooltip()
-            on:mouseleave=move |_| hide_tooltip()
-            on:click=move |_| hide_tooltip()
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.show();
+                }
+            }
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.cancel();
+                }
+            }
+            on:click=move |_| long_press.cancel()
         >
             {children.read_value()()}
         </span>
@@ -310,6 +373,8 @@ where
     IV: IntoView + 'static,
 {
     let is_open = RwSignal::new(false);
+    let long_press = TooltipLongPress::new(move || is_open.set(true), move || is_open.set(false));
+    on_cleanup(move || long_press.cancel());
 
     let container_ref = NodeRef::<Div>::new();
     let tooltip_ref = NodeRef::<Div>::new();
@@ -398,9 +463,20 @@ where
         <div
             // class="inline-block"
             class=class.unwrap_or_default()
-            on:touchstart=move |_| is_open.set(true)
-            on:mouseenter=move |_| is_open.set(true)
-            on:mouseleave=move |_| is_open.set(false)
+            on:touchstart=move |_| long_press.start()
+            on:touchmove=move |_| long_press.cancel()
+            on:touchend=move |_| long_press.cancel()
+            on:touchcancel=move |_| long_press.cancel()
+            on:pointerenter=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.show();
+                }
+            }
+            on:pointerleave=move |ev| {
+                if ev.pointer_type() == "mouse" {
+                    long_press.cancel();
+                }
+            }
             on:contextmenu=move |ev| {
                 ev.prevent_default();
             }

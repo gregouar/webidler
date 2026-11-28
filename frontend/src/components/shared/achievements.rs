@@ -77,7 +77,7 @@ pub fn AchievementsPanel(
 
     view! {
         <MenuPanel open w_full=false h_full=true class:items-center>
-            <MenuCard class="h-full w-5xl mx-auto" gap=false>
+            <MenuCard class="h-full w-full max-w-5xl mx-auto" gap=false>
                 <CardHeader title="Achievements" on_close=move || open.set(false)>
                     <div class="flex self-end justify-center h-full ml-2 xl:ml-4 gap-2 xl:gap-4 overflow-clip">
                         {ACHIEVEMENT_CATEGORIES
