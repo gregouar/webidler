@@ -8,9 +8,9 @@ pub const PLAYER_LIFE_PER_LEVEL: f64 = 2.0;
 pub const DEFAULT_MAX_LEVEL: u8 = 70;
 pub const DEFAULT_SKILL_SLOTS: u8 = 1;
 pub const MAX_SKILL_SLOTS: u8 = 4;
-pub const INCENSE_BASE_CHANCE: f64 = 0.003;
+pub const INCENSE_BASE_CHANCE: f64 = 0.005;
 pub const INCENSE_INC_CHANCE: f64 = 0.00002;
-pub const CHAMPION_LEVEL_INC: AreaLevel = 1;
+pub const CHAMPION_LEVEL_INC: AreaLevel = 0;
 
 pub const WAVES_PER_AREA_LEVEL: u8 = 5;
 pub const RUSH_MODE_SPEED_MULTIPLIER: usize = 12;
@@ -54,7 +54,7 @@ pub const ITEM_REWARD_MIN_SLOTS: u8 = 2;
 pub const ITEM_REWARD_MIN_PICKS: u8 = 1;
 pub const ITEM_REWARDS_MIN_LEVEL: u16 = 50;
 pub const ITEM_REWARDS_MAP_MIN_LEVEL: u16 = 100;
-pub const ITEM_REWARDS_BOSS_FACTOR: f64 = 10.0;
+pub const ITEM_REWARDS_BOSS_FACTOR: f64 = 5.0;
 pub const ITEM_REWARDS_RARE_FACTOR: f64 = 69.0;
 pub const UNIQUE_ITEM_SELL_GEMS_LEVEL_DIVISOR: f64 = 20.0;
 

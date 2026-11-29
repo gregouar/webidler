@@ -6,7 +6,7 @@ use shared::{
     constants::PLAYER_LIFE_PER_LEVEL,
     data::{
         area::{AreaSpecs, AreaState, AreaThreat},
-        character::CharacterId,
+        character::{CharacterId, CharacterSize},
         item::{ItemSlot, ItemSpecs},
         modifier::{BaseModifiableValue, Modifier},
         monster::{MonsterRarity, MonsterSpecs},
@@ -193,12 +193,19 @@ pub fn reward_player(
     let gems_reward = if let MonsterRarity::Champion = monster_specs.rarity
         && area_specs.can_reward_gems()
     {
-        ((area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level) as f64
+        (((area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level)
+            as f64
             / 10.0
             * *area_specs.gems_find
             * 0.01)
             .floor()
-            + 1.0
+            + 1.0)
+            * match monster_specs.character_specs.character_static.size {
+                CharacterSize::Small => 1.0,
+                CharacterSize::Large | CharacterSize::Tall => 2.0,
+                CharacterSize::Huge => 4.0,
+                CharacterSize::Gargantuan => 6.0,
+            }
     } else {
         Default::default()
     }
