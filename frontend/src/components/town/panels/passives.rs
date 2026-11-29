@@ -1161,6 +1161,7 @@ fn AscendNode(
                     on_click=purchase.clone()
                     on_right_click=refund.clone()
                     show_upgrade=true
+                    socketable=true
                     search_node
                 />
             }

@@ -95,6 +95,7 @@ pub fn Node(
     node_status: Memo<NodeStatus>,
     node_level: Memo<u8>,
     show_upgrade: bool,
+    socketable: bool,
     on_click: impl Fn() + Send + Sync + 'static,
     on_right_click: impl Fn() + Send + Sync + 'static,
     #[prop(optional, into)] search_node: Option<Signal<Option<String>>>,
@@ -156,7 +157,8 @@ pub fn Node(
                 tooltip_id.set(tooltip_context.set_content(
                     move || {
                         let node_specs = node_specs.clone();
-                        view! { <NodeTooltip node_specs node_level show_upgrade /> }.into_any()
+                        view! { <NodeTooltip node_specs node_level show_upgrade socketable /> }
+                            .into_any()
                     },
                     DynamicTooltipPosition::Auto,
                 ));
@@ -505,6 +507,7 @@ pub fn NodeTooltip(
     node_specs: Arc<PassiveNodeSpecs>,
     node_level: Memo<u8>,
     show_upgrade: bool,
+    socketable: bool,
 ) -> impl IntoView {
     let palette = TooltipFramePalette {
         border_class: "border-teal-700/90",
@@ -514,7 +517,7 @@ pub fn NodeTooltip(
 
     view! {
         <TooltipFrame palette class="max-w-xs">
-            <NodeTooltipContent node_specs node_level show_upgrade />
+            <NodeTooltipContent node_specs node_level show_upgrade socketable />
         </TooltipFrame>
     }
 }
@@ -524,6 +527,7 @@ pub fn NodeTooltipContent(
     node_specs: Arc<PassiveNodeSpecs>,
     node_level: Memo<u8>,
     show_upgrade: bool,
+    socketable: bool,
 ) -> impl IntoView {
     let node_level = move || node_level.try_get().unwrap_or_default();
 
@@ -593,7 +597,9 @@ pub fn NodeTooltipContent(
                     })}
                 <Separator />
                 <ul>
-                    <li class="text-sm text-zinc-400 ">"Ascend to Socket Rune"</li>
+                    <li class="text-sm text-zinc-400 ">
+                        {if socketable { "Click to Socket Rune" } else { "Socket Rune in Town" }}
+                    </li>
                 </ul>
             }
             .into_any()

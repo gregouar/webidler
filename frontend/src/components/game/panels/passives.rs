@@ -394,6 +394,7 @@ fn InGameNode(
             on_click=purchase
             on_right_click=|| {}
             show_upgrade=false
+            socketable=false
             search_node
             highlight_override=Signal::derive(move || {
                 highlighted_node.get().map(|highlighted_node_id| highlighted_node_id == node_id)

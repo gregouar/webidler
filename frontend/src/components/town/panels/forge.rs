@@ -1661,7 +1661,7 @@ pub fn GambleDetails(
                     match backend
                         .gamble_item(&GambleItemRequest {
                             character_id,
-                            item_category: gamble_category.get(),
+                            item_category: gamble_category.get_untracked(),
                         })
                         .await
                     {

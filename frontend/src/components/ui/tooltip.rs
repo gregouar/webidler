@@ -45,32 +45,42 @@ impl TooltipLongPress {
 
     pub fn start(self) {
         self.clear_timeout();
+        if self.timeout_handle.try_get_untracked().is_none() {
+            return;
+        }
         let timeout_handle = self.timeout_handle;
         let show_tooltip = self.show_tooltip;
         if let Ok(handle) = set_timeout_with_handle(
             move || {
-                timeout_handle.set(None);
-                show_tooltip.run(());
+                if timeout_handle.try_set(None).is_none() {
+                    show_tooltip.try_run(());
+                }
             },
             TOOLTIP_LONG_PRESS_DURATION,
         ) {
-            self.timeout_handle.set(Some(handle));
+            if let Some(Some(handle)) = self.timeout_handle.try_set(Some(handle)) {
+                handle.clear();
+            }
         }
     }
 
     pub fn show(self) {
-        self.show_tooltip.run(());
+        self.show_tooltip.try_run(());
     }
 
     pub fn cancel(self) {
         self.clear_timeout();
-        self.hide_tooltip.run(());
+        self.hide_tooltip.try_run(());
+    }
+
+    pub fn dispose(self) {
+        self.clear_timeout();
     }
 
     fn clear_timeout(self) {
-        if let Some(handle) = self.timeout_handle.get_untracked() {
+        if let Some(Some(handle)) = self.timeout_handle.try_get_untracked() {
             handle.clear();
-            self.timeout_handle.set(None);
+            self.timeout_handle.try_set(None);
         }
     }
 }
@@ -373,12 +383,21 @@ where
     IV: IntoView + 'static,
 {
     let is_open = RwSignal::new(false);
-    let long_press = TooltipLongPress::new(move || is_open.set(true), move || is_open.set(false));
-    on_cleanup(move || long_press.cancel());
+    let long_press = TooltipLongPress::new(
+        move || {
+            is_open.try_set(true);
+        },
+        move || {
+            is_open.try_set(false);
+        },
+    );
+    on_cleanup(move || long_press.dispose());
 
     let container_ref = NodeRef::<Div>::new();
     let tooltip_ref = NodeRef::<Div>::new();
-    let _ = on_click_outside(container_ref, move |_| is_open.set(false));
+    let _ = on_click_outside(container_ref, move |_| {
+        is_open.try_set(false);
+    });
 
     let tooltip_pos = RwSignal::new(Default::default());
 
@@ -452,7 +471,7 @@ where
     let handle = window_event_listener(ev::touchend, {
         move |ev| {
             if ev.touches().length() == 0 {
-                is_open.set(false)
+                is_open.try_set(false);
             }
         }
     });
