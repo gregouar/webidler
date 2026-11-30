@@ -443,6 +443,12 @@ pub fn EditRule(
     loot_filter: RwSignal<LootFilter>,
     selected_rule: RwSignal<Option<Uuid>>,
 ) -> impl IntoView {
+    let has_selected_rule = Signal::derive(move || {
+        selected_rule
+            .get()
+            .is_some_and(|rule_id| loot_filter.read().rules.contains_key(&rule_id))
+    });
+
     let do_delete = Arc::new({
         move || {
             if let Some(rule_id) = selected_rule.get_untracked() {
@@ -647,7 +653,21 @@ pub fn EditRule(
 
     view! {
         <CardInset composited_scroll=true>
-            <div class="flex justify-between items-center px-4 pb-4 border-b border-zinc-700">
+            <fieldset
+                disabled=move || !has_selected_rule.get()
+                aria-disabled=move || !has_selected_rule.get()
+                class=move || {
+                    format!(
+                        "flex flex-col gap-1 xl:gap-2 transition-opacity {}",
+                        if !has_selected_rule.get() {
+                            "pointer-events-none select-none opacity-50"
+                        } else {
+                            ""
+                        },
+                    )
+                }
+            >
+                <div class="flex justify-between items-center px-4 pb-4 border-b border-zinc-700">
                 <ValidatedInput
                     id="rule_name"
                     label="Rule Name:"
@@ -806,8 +826,9 @@ pub fn EditRule(
                         bind=max_power_shard_level
                     />
                 </div>
-            </div>
+                </div>
 
+            </fieldset>
         </CardInset>
     }
 }

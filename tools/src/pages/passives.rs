@@ -597,6 +597,7 @@ fn ToolNode(
                     on:mousedown=on_mousedown
                     on:mouseup=on_mouseup
                     search_node
+                    socketable=false
                 />
             }
         }}
@@ -948,7 +949,9 @@ fn EditNode(node_id: PassiveNodeId, node_specs: RwSignal<PassiveNodeSpecs>) -> i
         <CardInset class="xl:space-y-1">
             {move || {
                 let node_specs = Arc::new(node_specs.get());
-                view! { <NodeTooltipContent node_specs node_level show_upgrade=true /> }
+                view! {
+                    <NodeTooltipContent node_specs node_level show_upgrade=true socketable=false />
+                }
             }}
         </CardInset>
     }
