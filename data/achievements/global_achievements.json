@@ -102,9 +102,9 @@
         "category"   : "Global",
         "icon"       : "achievements/rune_stone.svg",
         "name"       : "Rune you Fool",
-        "description": "Equip a Rune in 8 different Sockets.",
+        "description": "Allocate 8 Socketed Passives during a Grind.",
         "goals"      : [
-            { "EquippedItem": {"item_category": "Rune", "in_passives_tree": true, "amount": 8} }
+            { "PassiveAllocated": {"amount": 8, "socket": true} }
         ],
         "rewards": [ {"Cosmetic": "title_all_runes"} ]
     },

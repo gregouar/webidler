@@ -6,7 +6,7 @@
   "skills"  : [
     {
       "name"      : "Spiked Ball",
-      "icon"      : "skills/magic_missile.svg",
+      "icon"      : "skills/spiked_ball.svg",
       "cooldown"  : 20,
       "skill_type": "Attack",
       "targets"   : [
