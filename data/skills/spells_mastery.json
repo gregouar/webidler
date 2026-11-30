@@ -573,7 +573,7 @@
   "burning_ray"    : {
     "max_level": 100,
     "upgrades" : {
-      "damage"       : {
+      "damage"    : {
         "title"       : "Damage",
         "base_cost"   : 1,
         "upgrade_cost": 1,
@@ -586,7 +586,7 @@
           }
         ]
       },
-      "speed"        : {
+      "speed"     : {
         "title"       : "Spell Speed",
         "base_cost"   : 1,
         "upgrade_cost": 1,
@@ -602,23 +602,23 @@
           }
         ]
       },
-      "burn_duration": {
-        "title"       : "Burn Duration",
-        "base_cost"   : 1,
-        "upgrade_cost": 1,
-        "max_level"   : 10,
+      "repeat"    : {
+        "title"       : "Continuous Stream",
+        "base_cost"   : 10,
+        "upgrade_cost": 10,
+        "max_level"   : 5,
         "effects"     : [
           {
             "value"        : 1,
             "upgrade_value": 1,
             "StatEffect"   : {
-              "stat"    : { "StatusDuration": {"status_id": "burn"} },
+              "stat"    : { "SkillRepeat": {"skill_id": "burning_ray"} },
               "modifier": "Flat"
             }
           }
         ]
       },
-      "scorching"    : {
+      "scorching" : {
         "title"       : "Scorching Ray",
         "base_cost"   : 10,
         "upgrade_cost": 3,
@@ -644,7 +644,7 @@
           }
         ]
       },
-      "double"       : {
+      "double"    : {
         "title"       : "Backdraft",
         "base_cost"   : 10,
         "upgrade_cost": 0,
@@ -654,13 +654,13 @@
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : {
-              "success_chance": 25,
-              "ApplyStatus"   : { "status_id": "burn", "value": [2, 5] }
+              "success_chance": 5,
+              "ApplyStatus"   : { "status_id": "burn", "stacks": 5, "value": [2, 5] }
             }
           }
         ]
       },
-      "slow_start"   : {
+      "slow_start": {
         "title"       : "Creeping Inferno",
         "base_cost"   : 10,
         "upgrade_cost": 0,

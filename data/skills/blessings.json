@@ -45,11 +45,12 @@
               "status_id": "blessing_haste",
               "value": 30.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -116,11 +117,12 @@
               "status_id": "blessing_crit",
               "value": 50.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -187,11 +189,12 @@
               "status_id": "blessing_protection",
               "value": 10.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -271,11 +274,12 @@
               "status_id": "blessing_heal",
               "value": 25.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -342,11 +346,12 @@
               "status_id": "blessing_gold",
               "value": 50.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
