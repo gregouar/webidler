@@ -132,14 +132,14 @@ pub fn CharacterPortrait(
 
         MonsterRarity::Champion => (
             "
-            border-[#4f5fbe]
-            before:border-[#97a7ff]/14
-            after:border-[#2c356d]/55
+            border-[#c026d3]
+            before:border-[#f0abfc]/14
+            after:border-[#701a75]/55
             ",
             "champion-shimmer",
             "
-            border-[#7a87d8]
-            bg-[linear-gradient(180deg,rgb(154,170,255),rgb(57,69,137))]
+            border-[#e879f9]
+            bg-[linear-gradient(180deg,rgb(240,171,252),rgb(134,25,143))]
             ",
         ),
 
