@@ -18,7 +18,8 @@ impl DataInit<&AreaSpecs> for AreaState {
         AreaState {
             area_level: 1,
             is_boss: false,
-            waves_done: 1,
+            is_champion: false,
+            current_wave: 1,
             used_wave_indices: Default::default(),
             max_area_level: 0,
             max_area_level_ever: 0,

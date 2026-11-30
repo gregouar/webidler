@@ -206,6 +206,23 @@ async fn control_entities(
             game_data.monster_states = monster_states;
             game_data.new_wave = true;
 
+            if game_data.area_state.read().is_champion {
+                game_data.player_state.character_state.life = game_data
+                    .player_specs
+                    .read()
+                    .character_specs
+                    .character_attrs
+                    .max_life
+                    .get()
+                    .into();
+                game_data.player_state.character_state.mana = *game_data
+                    .player_specs
+                    .read()
+                    .character_specs
+                    .character_attrs
+                    .max_mana;
+            }
+
             game_data.area_threat = AreaThreat {
                 threat_level: 0,
                 cooldown: if game_data.area_state.read().is_boss {
@@ -324,6 +341,6 @@ fn respawn_player(game_data: &mut GameInstanceData, master_store: &MasterStore) 
     if game_data.area_state.read().auto_progress || game_data.area_state.read().is_boss {
         area_controller::decrease_area_level(game_data.area_state.mutate(), 1);
     } else {
-        game_data.area_state.mutate().waves_done = 1;
+        game_data.area_state.mutate().current_wave = 1;
     }
 }
