@@ -566,7 +566,7 @@ fn MasteryUpgradePanel(
                     .get(&skill_id)
                     .cloned()
                     .unwrap_or_default();
-                let mastery_level = skill_mastery_state.level(mastery_specs.max_level);
+                let mastery_level = u64::from(skill_mastery_state.level(mastery_specs.max_level));
                 let spent_points = spent_mastery_points(
                     &skill_mastery_state,
                     &mastery_specs.upgrades,
@@ -702,8 +702,7 @@ fn MasteryUpgradeRow(
                 else {
                     return 0;
                 };
-                mastery
-                    .level(mastery_specs.max_level)
+                u64::from(mastery.level(mastery_specs.max_level))
                     .saturating_sub(spent_mastery_points(mastery, &mastery_specs.upgrades))
             })
         }
@@ -762,8 +761,7 @@ fn MasteryUpgradeRow(
                     }
 
                     let spent_points = spent_mastery_points(mastery, &mastery_specs.upgrades);
-                    let available_points = mastery
-                        .level(mastery_specs.max_level)
+                    let available_points = u64::from(mastery.level(mastery_specs.max_level))
                         .saturating_sub(spent_points);
                     let cost = upgrade_specs
                         .compute_cost(current_level.saturating_add(1))
@@ -1041,7 +1039,7 @@ fn format_mastery_upgrade_effect(
 fn spent_mastery_points(
     mastery: &SkillMasteryState,
     upgrades: &indexmap::IndexMap<String, SkillMasteryUpgrade>,
-) -> u16 {
+) -> u64 {
     mastery
         .upgrades_bought
         .iter()
@@ -1050,7 +1048,7 @@ fn spent_mastery_points(
                 .get(upgrade_id)
                 .map(|upgrade| upgrade.compute_cost(*upgrade_level))
         })
-        .fold(0u16, u16::saturating_add)
+        .sum()
 }
 
 fn skill_type_title(skill_type: SkillType) -> &'static str {

@@ -3,10 +3,13 @@ use std::collections::HashMap;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use crate::data::{
-    modifier::Modifier,
-    stat_effect::{StatEffect, StatType},
-    values::NonNegative,
+use crate::{
+    data::{
+        modifier::Modifier,
+        stat_effect::{StatEffect, StatType},
+        values::NonNegative,
+    },
+    types::UpgradeLevel,
 };
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -44,8 +47,8 @@ pub struct PlayerBenedictions {
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct PlayerBenedictionsCategory {
-    pub upgrade_level: u64,
-    pub purchased_benedictions: HashMap<String, u64>,
+    pub upgrade_level: UpgradeLevel,
+    pub purchased_benedictions: HashMap<String, UpgradeLevel>,
 }
 
 impl BenedictionsCategory {
@@ -53,14 +56,20 @@ impl BenedictionsCategory {
         if upgrade_level >= self.max_upgrade_level {
             return None;
         }
-        Some(self.price * self.price_increase_factor.powi(upgrade_level as i32))
+
+        let price = self.price.get() * self.price_increase_factor.powi(upgrade_level as i32);
+        price.is_finite().then(|| price.into())
     }
 
-    pub fn compute_total_price(&self, upgrade_level: u64) -> f64 {
-        (0..upgrade_level)
-            .filter_map(|level| self.compute_price(level))
-            .map(|x| x.get())
-            .sum::<f64>()
+    pub fn compute_price_range(&self, start_level: u64, end_level: u64) -> Option<f64> {
+        if start_level > end_level || end_level > self.max_upgrade_level {
+            return None;
+        }
+
+        (start_level..end_level).try_fold(0.0, |total, level| {
+            let total = total + self.compute_price(level)?.get();
+            total.is_finite().then_some(total)
+        })
     }
 }
 

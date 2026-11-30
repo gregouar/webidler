@@ -137,3 +137,38 @@ pub struct PaginationLimit(i64);
     derive(Deserialize, Serialize, Debug, PartialEq, Clone, Deref)
 )]
 pub struct ChatContent(String);
+
+#[nutype(
+    validate(greater_or_equal = 0, less = 1000),
+    default = 0,
+    derive(
+        Deserialize,
+        Serialize,
+        Debug,
+        PartialEq,
+        Eq,
+        PartialOrd,
+        Ord,
+        Clone,
+        Copy,
+        Deref,
+        Display,
+        Default,
+        Into,
+        TryFrom
+    )
+)]
+pub struct UpgradeLevel(u64);
+
+impl UpgradeLevel {
+    pub fn checked_add(self, amount: u64) -> Option<Self> {
+        self.into_inner()
+            .checked_add(amount)
+            .and_then(|level| Self::try_new(level).ok())
+    }
+
+    pub fn saturating_sub(self, amount: u64) -> Self {
+        Self::try_new(self.into_inner().saturating_sub(amount))
+            .expect("saturating subtraction must produce a valid upgrade level")
+    }
+}

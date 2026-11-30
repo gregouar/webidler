@@ -367,6 +367,14 @@ pub async fn update_character_resources<'c>(
     resource_gold: f64,
     played_time_seconds: f64,
 ) -> Result<CharacterResources, AppError> {
+    if !resource_gems.is_finite()
+        || !resource_shards.is_finite()
+        || !resource_gold.is_finite()
+        || !played_time_seconds.is_finite()
+    {
+        return Err(anyhow::anyhow!("non-finite character resource update").into());
+    }
+
     let CharacterResourcesEntry {
         resource_gems,
         resource_shards,
@@ -393,6 +401,14 @@ pub async fn update_character_resources<'c>(
     )
     .fetch_one(executor)
     .await?;
+
+    if !resource_gems.is_finite()
+        || !resource_shards.is_finite()
+        || !resource_gold.is_finite()
+        || !played_time_seconds.is_finite()
+    {
+        return Err(anyhow::anyhow!("non-finite character resources").into());
+    }
 
     if resource_gold < 0.0 {
         return Err(AppError::UserError("not enough gold".to_string()));

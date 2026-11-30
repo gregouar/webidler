@@ -26,7 +26,7 @@ pub fn generate_effects_map_from_benedictions(
                 move |(benediction_id, upgrade_level)| {
                     let specs = store_category?.benedictions.get(benediction_id)?;
 
-                    specs.compute_stat_effect(*upgrade_level)
+                    specs.compute_stat_effect(upgrade_level.into_inner())
                 },
             )
         })
@@ -59,7 +59,7 @@ pub fn find_benediction_value(
                 move |(benediction_id, upgrade_level)| {
                     let benediction = store_category?.benedictions.get(benediction_id)?;
                     if *benediction_effect == benediction.effect {
-                        benediction.compute_value(*upgrade_level)
+                        benediction.compute_value(upgrade_level.into_inner())
                     } else {
                         None
                     }
@@ -88,8 +88,11 @@ pub async fn update_benedictions(
         player_benedictions,
     )?;
 
-    let cost = compute_benedictions_cost(&master_store.benedictions_store, player_benedictions)
-        - compute_benedictions_cost(&master_store.benedictions_store, &prev_benedictions);
+    let cost = compute_benedictions_cost(
+        &master_store.benedictions_store,
+        &prev_benedictions,
+        player_benedictions,
+    )?;
 
     db::characters::update_character_resources(&mut **tx, character_id, 0.0, 0.0, -cost, 0.0)
         .await?;
@@ -102,20 +105,32 @@ pub async fn update_benedictions(
 
 pub fn compute_benedictions_cost(
     benedictions_store: &BenedictionsStore,
-    player_benedictions: &PlayerBenedictions,
-) -> f64 {
-    player_benedictions
+    previous_benedictions: &PlayerBenedictions,
+    new_benedictions: &PlayerBenedictions,
+) -> anyhow::Result<f64> {
+    new_benedictions
         .categories
         .iter()
-        .map(|(category_id, player_category)| {
-            benedictions_store
+        .try_fold(0.0, |total, (category_id, new_category)| {
+            let category_specs = benedictions_store
                 .get(category_id)
-                .map(|category_specs| {
-                    category_specs.compute_total_price(player_category.upgrade_level)
-                })
-                .unwrap_or_default()
+                .ok_or_else(|| anyhow::anyhow!("invalid benediction category"))?;
+            let previous_level = previous_benedictions
+                .categories
+                .get(category_id)
+                .map(|category| category.upgrade_level.into_inner())
+                .unwrap_or_default();
+            let category_cost = category_specs
+                .compute_price_range(previous_level, new_category.upgrade_level.into_inner())
+                .ok_or_else(|| anyhow::anyhow!("invalid benediction cost"))?;
+            let total = total + category_cost;
+
+            if total.is_finite() {
+                Ok(total)
+            } else {
+                Err(anyhow::anyhow!("benediction cost overflow"))
+            }
         })
-        .sum()
 }
 
 pub fn validate_benedictions(
@@ -157,7 +172,10 @@ pub fn sanitize_benedictions(
 
         player_category.upgrade_level = player_category
             .upgrade_level
-            .min(category_specs.max_upgrade_level);
+            .into_inner()
+            .min(category_specs.max_upgrade_level)
+            .try_into()
+            .expect("clamping a valid upgrade level must remain valid");
 
         if !validate_benediction(benedictions_store, category_id, player_category) {
             player_category.purchased_benedictions.clear();
@@ -174,7 +192,7 @@ fn validate_benediction(
         return false;
     };
 
-    if player_category.upgrade_level > category_specs.max_upgrade_level {
+    if player_category.upgrade_level.into_inner() > category_specs.max_upgrade_level {
         return false;
     }
 
@@ -184,12 +202,14 @@ fn validate_benediction(
         }
     }
 
-    let total_level: u64 = player_category
+    let Some(total_level) = player_category
         .purchased_benedictions
         .values()
-        .copied()
-        .sum();
-    if total_level > player_category.upgrade_level {
+        .try_fold(0u64, |total, level| total.checked_add(level.into_inner()))
+    else {
+        return false;
+    };
+    if total_level > player_category.upgrade_level.into_inner() {
         return false;
     }
 

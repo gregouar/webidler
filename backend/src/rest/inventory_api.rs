@@ -120,7 +120,7 @@ pub async fn post_delete_items(
     let mut item_indexes = payload.item_indexes;
     item_indexes.sort_by_key(|&i| i);
 
-    let mut gold_reward: NonNegative = Default::default();
+    let gold_reward: NonNegative = Default::default();
     let mut gems_reward: NonNegative = Default::default();
     for &item_index in item_indexes.iter().rev() {
         let item_specs = inventory_controller::remove_item_from_bag(&mut inventory, item_index)?;

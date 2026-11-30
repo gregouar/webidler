@@ -116,16 +116,13 @@ impl SkillMasteryState {
     }
 }
 impl SkillMasteryUpgrade {
-    pub fn compute_cost(&self, upgrade_level: u16) -> u16 {
+    pub fn compute_cost(&self, upgrade_level: u16) -> u64 {
         if upgrade_level == 0 {
             return 0;
         }
 
-        self.base_cost.saturating_add(
-            upgrade_level
-                .saturating_sub(1)
-                .saturating_mul(self.upgrade_cost),
-        )
+        u64::from(self.base_cost)
+            + u64::from(upgrade_level.saturating_sub(1)) * u64::from(self.upgrade_cost)
     }
 }
 

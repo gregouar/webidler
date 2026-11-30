@@ -109,7 +109,7 @@ fn validate_skill_mastery(
     }
 
     let mastery_level = mastery_state.level(mastery_specs.max_level);
-    let mut spent_points = 0u16;
+    let mut spent_points = 0u64;
 
     for (upgrade_id, upgrade_level) in mastery_state.upgrades_bought.iter() {
         let Some(upgrade_specs) = mastery_specs.upgrades.get(upgrade_id) else {
@@ -120,10 +120,10 @@ fn validate_skill_mastery(
             return false;
         }
 
-        spent_points = spent_points.saturating_add(upgrade_specs.compute_cost(*upgrade_level));
+        spent_points += upgrade_specs.compute_cost(*upgrade_level);
     }
 
-    if spent_points > mastery_level {
+    if spent_points > u64::from(mastery_level) {
         return false;
     }
 

@@ -119,11 +119,11 @@ impl PassiveNodeSpecs {
             })
     }
 
-    pub fn next_ascend_cost(&self, level: u8) -> u16 {
-        self.upgrade_extra_cost + (level as u16) / 2 + 1
+    pub fn next_ascend_cost(&self, level: u8) -> u32 {
+        u32::from(self.upgrade_extra_cost) + u32::from(level) / 2 + 1
     }
 
-    pub fn total_ascend_cost(&self, level: u8) -> u16 {
+    pub fn total_ascend_cost(&self, level: u8) -> u32 {
         (0..level).map(|l| self.next_ascend_cost(l)).sum()
     }
 }
