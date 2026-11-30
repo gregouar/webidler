@@ -489,16 +489,6 @@
             },
             "ignore_stat_effects": [
               {
-                "StatusPower": {
-                  "status_id": null,
-                  "damage_type": "Poison",
-                  "debuff": null,
-                  "skill_type": null,
-                  "skill_id": null,
-                  "min_max": null
-                }
-              },
-              {
                 "StatusDuration": {
                   "status_id": null,
                   "damage_type": "Poison",
@@ -514,6 +504,16 @@
                   "damage_type": "Poison",
                   "min_max": null,
                   "is_hit": null
+                }
+              },
+              {
+                "StatusPower": {
+                  "status_id": null,
+                  "damage_type": "Poison",
+                  "debuff": null,
+                  "skill_type": null,
+                  "skill_id": null,
+                  "min_max": null
                 }
               }
             ],
@@ -1615,12 +1615,7 @@
             "modifier": "More",
             "scope": "Global",
             "value": -1e+300
-          }
-        ],
-        "is_unique": true
-      },
-      "unique_3": {
-        "effects": [
+          },
           {
             "stat": {
               "Damage": {
@@ -1634,6 +1629,36 @@
             "modifier": "More",
             "scope": "Global",
             "value": -1e+300
+          },
+          {
+            "stat": {
+              "StatConverter": {
+                "source": {
+                  "StatusDuration": {
+                    "status_id": null,
+                    "damage_type": "Any",
+                    "debuff": null,
+                    "min_max": null
+                  }
+                },
+                "stat": {
+                  "StatusEscalation": {
+                    "status_id": null,
+                    "damage_type": "Any",
+                    "debuff": null,
+                    "skill_type": null,
+                    "skill_id": null
+                  }
+                },
+                "is_extra": true,
+                "skill_type": null,
+                "skill_id": null,
+                "uncapped": false
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": 50.0
           }
         ],
         "is_unique": true
