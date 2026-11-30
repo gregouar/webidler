@@ -34,6 +34,7 @@ use crate::components::{
         buttons::MenuButton,
         card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
         checkbox::Checkbox,
+        confirm::warn_pending_changes_on_close,
         list_row::MenuListRow,
         menu_panel::MenuPanel,
         toast::*,
@@ -99,6 +100,10 @@ pub fn SkillMasteryDetailsModal(#[prop(default = false)] view_only: bool) -> imp
     let dirty = Signal::derive(move || {
         *town_context.player_skill_masteries.read() != *skill_masteries.read()
     });
+
+    if !view_only {
+        warn_pending_changes_on_close("Skill Mastery", open, dirty);
+    }
 
     view! {
         <MenuPanel open=open w_full=true h_full=true>

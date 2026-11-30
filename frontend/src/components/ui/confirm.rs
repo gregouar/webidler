@@ -9,18 +9,25 @@ use crate::components::ui::{
 };
 
 type ArcFn = Arc<dyn Fn() + Send + Sync>;
+pub type ConfirmationState = RwSignal<Option<(String, ArcFn, Option<ArcFn>)>>;
 
 #[derive(Clone)]
 pub struct ConfirmContext {
     pub confirm: Arc<dyn Fn(String, ArcFn) + Send + Sync>,
+    pub confirm_with_cancel: Arc<dyn Fn(String, ArcFn, ArcFn) + Send + Sync>,
 }
 
-pub fn provide_confirm_context() -> RwSignal<Option<(String, ArcFn)>> {
+pub fn provide_confirm_context() -> ConfirmationState {
     let state = RwSignal::new(None);
     let context = ConfirmContext {
         confirm: Arc::new({
             move |message: String, on_confirm: ArcFn| {
-                state.set(Some((message, on_confirm)));
+                state.set(Some((message, on_confirm, None)));
+            }
+        }),
+        confirm_with_cancel: Arc::new({
+            move |message: String, on_confirm: ArcFn, on_cancel: ArcFn| {
+                state.set(Some((message, on_confirm, Some(on_cancel))));
             }
         }),
     };
@@ -28,12 +35,37 @@ pub fn provide_confirm_context() -> RwSignal<Option<(String, ArcFn)>> {
     state
 }
 
+pub fn warn_pending_changes_on_close(
+    panel_name: &'static str,
+    open: RwSignal<bool>,
+    pending_changes: Signal<bool>,
+) {
+    let confirm_context = expect_context::<ConfirmContext>();
+    let was_open = StoredValue::new(open.get_untracked());
+
+    Effect::new(move || {
+        let is_open = open.get();
+        let closed = was_open.get_value() && !is_open;
+        was_open.set_value(is_open);
+
+        if closed && pending_changes.get_untracked() {
+            (confirm_context.confirm_with_cancel)(
+                format!(
+                    "The {panel_name} panel has pending changes that have not been confirmed. Close it anyway?"
+                ),
+                Arc::new(|| {}),
+                Arc::new(move || open.set(true)),
+            );
+        }
+    });
+}
+
 #[component]
-pub fn ConfirmationModal(state: RwSignal<Option<(String, ArcFn)>>) -> impl IntoView {
+pub fn ConfirmationModal(state: ConfirmationState) -> impl IntoView {
     let node_ref = NodeRef::new();
 
     let _ = on_click_outside(node_ref, move |_| {
-        state.set(None);
+        cancel_confirmation(state);
     });
 
     view! {
@@ -69,18 +101,18 @@ pub fn ConfirmationModal(state: RwSignal<Option<(String, ArcFn)>>) -> impl IntoV
                                 state
                                     .read()
                                     .as_ref()
-                                    .map(|(msg, _)| msg.clone())
+                                    .map(|(msg, _, _)| msg.clone())
                                     .unwrap_or_default()
                             }}
                         </p>
 
                         <div class="flex justify-center gap-3">
-                            <MenuButtonRed on:click=move |_| {
-                                state.set(None)
-                            }>"Cancel"</MenuButtonRed>
+                            <MenuButtonRed on:click=move |_| cancel_confirmation(state)>
+                                "Cancel"
+                            </MenuButtonRed>
 
                             <MenuButton on:click=move |_| {
-                                if let Some((_, cb)) = state.get() {
+                                if let Some((_, cb, _)) = state.get() {
                                     state.set(None);
                                     cb();
                                 }
@@ -90,5 +122,14 @@ pub fn ConfirmationModal(state: RwSignal<Option<(String, ArcFn)>>) -> impl IntoV
                 </div>
             </div>
         </Show>
+    }
+}
+
+fn cancel_confirmation(state: ConfirmationState) {
+    if let Some((_, _, on_cancel)) = state.get() {
+        state.set(None);
+        if let Some(on_cancel) = on_cancel {
+            on_cancel();
+        }
     }
 }

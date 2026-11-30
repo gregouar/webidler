@@ -33,7 +33,7 @@ use crate::components::{
     ui::{
         buttons::{MenuButton, TabButton},
         card::{CardHeader, CardInset, MenuCard},
-        confirm::ConfirmContext,
+        confirm::{ConfirmContext, warn_pending_changes_on_close},
         input::Input,
         menu_panel::MenuPanel,
         number::NumberInset,
@@ -205,6 +205,24 @@ pub fn PassivesPanel(
             }
         }
     });
+
+    let pending_changes = Signal::derive(move || {
+        let ascension_changed = town_context.passives_tree_ascension.with(|base_ascension| {
+            passives_tree_ascension
+                .read()
+                .ascended_nodes
+                .ne(&base_ascension.ascended_nodes)
+        });
+        let build_changed = town_context
+            .passives_tree_build
+            .with(|base_build| passives_tree_build.read().iter().ne(base_build.iter()));
+
+        ascension_changed || build_changed
+    });
+
+    if !view_only {
+        warn_pending_changes_on_close("Passive Skills", open, pending_changes);
+    }
 
     view! {
         <input

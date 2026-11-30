@@ -20,6 +20,7 @@ use crate::components::{
         TitleSeparator,
         buttons::MenuButton,
         card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
+        confirm::warn_pending_changes_on_close,
         list_row::MenuListRow,
         menu_panel::MenuPanel,
         toast::*,
@@ -47,6 +48,14 @@ pub fn TemplePanel(
         }
     });
 
+    let pending_changes = Signal::derive(move || {
+        *town_context.player_benedictions.read() != *player_benedictions.read()
+    });
+
+    if !view_only {
+        warn_pending_changes_on_close("Temple", open, pending_changes);
+    }
+
     view! {
         <MenuPanel open=open>
             <MenuCard class="h-full" clip_content=false>
@@ -70,7 +79,7 @@ pub fn TemplePanel(
                                     >
                                         "Cancel"
                                     </MenuButton>
-                                    <ConfirmButton player_benedictions open />
+                                    <ConfirmButton player_benedictions pending_changes open />
                                 </div>
                             }
                         })}
@@ -86,7 +95,7 @@ pub fn TemplePanel(
 #[component]
 fn ConfirmButton(
     player_benedictions: RwSignal<PlayerBenedictions>,
-    // cost: RwSignal<f64>,
+    pending_changes: Signal<bool>,
     open: RwSignal<bool>,
 ) -> impl IntoView {
     let backend = expect_context::<BackendClient>();
@@ -139,12 +148,8 @@ fn ConfirmButton(
     //     }
     // };
 
-    let disabled = Signal::derive(move || {
-        *town_context.player_benedictions.read() == *player_benedictions.read()
-    });
-
     view! {
-        <MenuButton on:click=move |_| do_buy() disabled=disabled>
+        <MenuButton on:click=move |_| do_buy() disabled=move || !pending_changes.get()>
             "Confirm"
         </MenuButton>
     }
