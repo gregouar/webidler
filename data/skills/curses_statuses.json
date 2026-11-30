@@ -7,14 +7,13 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "DamageTaken": {"skill_type": null, "damage_type": "Storm"} },
                     "modifier": "More",
                     "debuff"  : false
                 },
-                "value"                : 100,
-                "modifier"             : "Percent"
+                "value"       : 100,
+                "modifier"    : "Percent"
             }
         ]
     },
@@ -26,14 +25,13 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "DamageTaken": {"skill_type": null, "damage_type": "Fire"} },
                     "modifier": "More",
                     "debuff"  : false
                 },
-                "value"                : 100,
-                "modifier"             : "Percent"
+                "value"       : 100,
+                "modifier"    : "Percent"
             }
         ]
     },
@@ -45,14 +43,13 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "DamageTaken": {"skill_type": null, "damage_type": "Physical"} },
                     "modifier": "More",
                     "debuff"  : false
                 },
-                "value"                : 100,
-                "modifier"             : "Percent"
+                "value"       : 100,
+                "modifier"    : "Percent"
             }
         ]
     },
@@ -64,10 +61,9 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : { "stat": {"Armor": "Physical"}, "modifier": "More", "debuff": true },
-                "value"                : 1e+200,
-                "modifier"             : "Flat"
+                "StatModifier": { "stat": {"Armor": "Physical"}, "modifier": "More", "debuff": true },
+                "value"       : 1e+200,
+                "modifier"    : "Flat"
             }
         ]
     },
@@ -79,14 +75,13 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "DamageTaken": {"skill_type": null, "damage_type": "Poison"} },
                     "modifier": "More",
                     "debuff"  : false
                 },
-                "value"                : 100,
-                "modifier"             : "Percent"
+                "value"       : 100,
+                "modifier"    : "Percent"
             }
         ]
     },
@@ -98,14 +93,13 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "Damage": {"skill_type": null, "damage_type": null} },
                     "modifier": "More",
                     "debuff"  : true
                 },
-                "value"                : 100,
-                "modifier"             : "Percent"
+                "value"       : 100,
+                "modifier"    : "Percent"
             }
         ]
     },
@@ -117,16 +111,14 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {"stat": "BlockDamageTaken", "modifier": "Flat", "debuff": false},
-                "value"                : 10,
-                "modifier"             : "Flat"
+                "StatModifier": {"stat": "BlockDamageTaken", "modifier": "Flat", "debuff": false},
+                "value"       : 10,
+                "modifier"    : "Flat"
             },
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {"stat": "EvadeDamageTaken", "modifier": "Flat", "debuff": false},
-                "value"                : 10,
-                "modifier"             : "Flat"
+                "StatModifier": {"stat": "EvadeDamageTaken", "modifier": "Flat", "debuff": false},
+                "value"       : 10,
+                "modifier"    : "Flat"
             }
         ]
     },
@@ -138,19 +130,17 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {
+                "StatModifier": {
                     "stat"    : { "RestoreOnHit": {"skill_type": "Attack", "restore_type": "Life"} },
                     "modifier": "Flat"
                 },
-                "value"                : 2,
-                "modifier"             : "Percent"
+                "value"       : 2,
+                "modifier"    : "Percent"
             },
             {
-                "replace_on_value_only": true,
-                "StatModifier"         : {"stat": "LifeRegen", "modifier": "Flat", "debuff": true},
-                "value"                : 10,
-                "modifier"             : "Flat"
+                "StatModifier": {"stat": "LifeRegen", "modifier": "Flat", "debuff": true},
+                "value"       : 10,
+                "modifier"    : "Flat"
             }
         ]
     },

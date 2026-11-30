@@ -14674,7 +14674,7 @@
                   }
                 },
                 "modifier": "Flat",
-                "factor": 0.5,
+                "factor": 0.75,
                 "source": {
                   "TargetStatusValue": {
                     "status_id": "bleed",
@@ -14736,12 +14736,12 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
+                    "Damage": {
                       "skill_type": null,
-                      "skill_id": null
+                      "skill_id": null,
+                      "damage_type": null,
+                      "min_max": null,
+                      "is_hit": null
                     }
                   },
                   {
@@ -14763,15 +14763,6 @@
                     }
                   },
                   {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
-                      "damage_type": null,
-                      "min_max": null,
-                      "is_hit": null
-                    }
-                  },
-                  {
                     "StatusPower": {
                       "status_id": null,
                       "damage_type": null,
@@ -14779,6 +14770,15 @@
                       "skill_type": null,
                       "skill_id": null,
                       "min_max": null
+                    }
+                  },
+                  {
+                    "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
                     }
                   }
                 ],
@@ -14821,7 +14821,7 @@
                   }
                 },
                 "modifier": "Flat",
-                "factor": 0.5,
+                "factor": 0.75,
                 "source": {
                   "TargetStatusValue": {
                     "status_id": "burn",
@@ -14883,6 +14883,15 @@
                 },
                 "ignore_stat_effects": [
                   {
+                    "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
                     "StatusEscalation": {
                       "status_id": null,
                       "damage_type": null,
@@ -14899,15 +14908,6 @@
                       "skill_type": null,
                       "skill_id": null,
                       "min_max": null
-                    }
-                  },
-                  {
-                    "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
                     }
                   },
                   {
@@ -14968,7 +14968,7 @@
                   }
                 },
                 "modifier": "Flat",
-                "factor": 0.5,
+                "factor": 0.75,
                 "source": {
                   "TargetStatusValue": {
                     "status_id": "poison",
@@ -15030,7 +15030,16 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusEscalation": {
+                    "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
+                    "StatusFaster": {
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
@@ -15048,6 +15057,15 @@
                     }
                   },
                   {
+                    "StatusEscalation": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
                     "StatusPower": {
                       "status_id": null,
                       "damage_type": null,
@@ -15055,24 +15073,6 @@
                       "skill_type": null,
                       "skill_id": null,
                       "min_max": null
-                    }
-                  },
-                  {
-                    "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
-                    "StatusFaster": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
                     }
                   }
                 ],
@@ -16438,28 +16438,18 @@
         "node_type": "Mana",
         "effects": [
           {
-            "stat": "LifeRegen",
-            "modifier": "Flat",
-            "value": 6.0
-          },
-          {
             "stat": "ManaRegen",
-            "modifier": "Flat",
-            "value": 6.0
+            "modifier": "Increased",
+            "value": 20.0
           }
         ],
         "triggers": [],
         "locked": false,
         "upgrade_effects": [
           {
-            "stat": "LifeRegen",
-            "modifier": "Flat",
-            "value": 3.0
-          },
-          {
             "stat": "ManaRegen",
-            "modifier": "Flat",
-            "value": 3.0
+            "modifier": "Increased",
+            "value": 6.0
           }
         ],
         "max_upgrade_level": 5,

@@ -66,11 +66,12 @@
               "status_id": "curse_frailty",
               "value": 30.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -137,11 +138,12 @@
               "status_id": "curse_conductivity",
               "value": 30.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -208,11 +210,12 @@
               "status_id": "curse_putridity",
               "value": 30.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -279,11 +282,12 @@
               "status_id": "curse_flammability",
               "value": 30.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -350,11 +354,12 @@
               "status_id": "curse_weakness",
               "value": 17.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -434,11 +439,12 @@
               "status_id": "curse_vampirism",
               "value": 150.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],

@@ -383,10 +383,12 @@ pub fn BattleSceneFooter() -> impl IntoView {
     let wave_info = move || {
         if game_context.area_state.read().is_boss {
             "Boss".to_string()
+        } else if game_context.area_state.read().is_champion {
+            "Champions".to_string()
         } else {
             format!(
                 "Wave: {}/{}",
-                game_context.area_state.read().waves_done,
+                game_context.area_state.read().current_wave,
                 WAVES_PER_AREA_LEVEL,
             )
         }

@@ -30,7 +30,7 @@ pub fn decrease_area_level(area_state: &mut AreaState, amount: i32) {
         area_state.incense_lit = false;
     }
     area_state.used_wave_indices.clear();
-    area_state.waves_done = 1;
+    area_state.current_wave = 1;
 }
 
 pub fn auto_increase_area_level(area_state: &mut AreaState, amount: i32) {
@@ -40,7 +40,7 @@ pub fn auto_increase_area_level(area_state: &mut AreaState, amount: i32) {
             .clamp(1, MAX_AREA_LEVEL as i32) as AreaLevel;
     }
     area_state.used_wave_indices.clear();
-    area_state.waves_done = 1;
+    area_state.current_wave = 1;
 }
 
 pub fn init_area_specs(

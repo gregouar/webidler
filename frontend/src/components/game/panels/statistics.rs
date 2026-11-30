@@ -229,14 +229,18 @@ pub fn StatisticsPanel(open: RwSignal<bool>) -> impl IntoView {
                                 .get(&status_id)
                                 .map(|status| status.name.as_str())
                                 .unwrap_or(status_id.as_str()),
-                            skill_filter_str(
-                                &StatSkillFilter {
-                                    skill_type: Some(skill_type),
-                                    ..Default::default()
-                                },
-                                " with ",
-                                true,
-                            ),
+                            if skill_type == SkillType::Other {
+                                "".to_string()
+                            } else {
+                                skill_filter_str(
+                                    &StatSkillFilter {
+                                        skill_type: Some(skill_type),
+                                        ..Default::default()
+                                    },
+                                    " with ",
+                                    true,
+                                )
+                            },
                         ),
                         kind: DamageMultiplierStatKind::Status {
                             skill_type,

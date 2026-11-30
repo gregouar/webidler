@@ -10,6 +10,7 @@ use shared::{
     },
     data::{
         area::{AreaLevel, AreaSpecs, AreaState},
+        chance::ChanceRange,
         item_affix::AffixEffectScope,
         modifier::Modifier,
         monster::{MonsterRarity, MonsterSpecs, MonsterState},
@@ -62,7 +63,7 @@ pub fn generate_monsters_wave(
     if area_state.incense_lit {
         area_state.used_wave_indices.clear();
     }
-    let (monster_specs, is_boss) = generate_monsters_wave_specs(
+    let (monster_specs, is_boss, is_champion) = generate_monsters_wave_specs(
         monsters_specs_store,
         statuses_store,
         waves,
@@ -70,12 +71,26 @@ pub fn generate_monsters_wave(
         area_specs,
         area_state,
     )?;
-    let monster_states = monster_specs.iter().map(MonsterState::init).collect();
+    let mut monster_states: Vec<_> = monster_specs.iter().map(MonsterState::init).collect();
     area_state.is_boss = is_boss;
+    area_state.is_champion = is_champion;
     if area_state.incense_lit {
         if is_boss {
             area_state.incense_lit = false;
+            area_state.is_champion = false;
         } else {
+            for skill_state in monster_states
+                .iter_mut()
+                .flat_map(|monster_state| monster_state.character_state.skills_states.iter_mut())
+            {
+                skill_state.elapsed_cooldown = ChanceRange {
+                    min: 0.0,
+                    max: 0.1,
+                    ..Default::default()
+                }
+                .roll()
+                .into();
+            }
             area_state.demonic_incense = area_state.demonic_incense.saturating_sub(1);
             area_state.incense_lit = area_state.demonic_incense > 0;
         }
@@ -91,7 +106,7 @@ fn generate_monsters_wave_specs(
     bosses: &[BossBlueprint],
     area_specs: &AreaSpecs,
     area_state: &mut AreaState,
-) -> Result<(Vec<MonsterSpecs>, bool)> {
+) -> Result<(Vec<MonsterSpecs>, bool, bool)> {
     // Can only fight boss once per level
     if area_state.max_area_level < area_state.area_level || area_specs.training {
         let available_bosses: Vec<_> = bosses
@@ -114,6 +129,7 @@ fn generate_monsters_wave_specs(
                     false,
                 ),
                 true,
+                false,
             ));
         }
     }
@@ -130,6 +146,7 @@ fn generate_monsters_wave_specs(
                 force_champions,
             ),
             false,
+            force_champions,
         ));
     }
 

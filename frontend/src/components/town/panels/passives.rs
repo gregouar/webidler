@@ -33,7 +33,7 @@ use crate::components::{
     ui::{
         buttons::{MenuButton, TabButton},
         card::{CardHeader, CardInset, MenuCard},
-        confirm::ConfirmContext,
+        confirm::{ConfirmContext, warn_pending_changes_on_close},
         input::Input,
         menu_panel::MenuPanel,
         number::NumberInset,
@@ -205,6 +205,24 @@ pub fn PassivesPanel(
             }
         }
     });
+
+    let pending_changes = Signal::derive(move || {
+        let ascension_changed = town_context.passives_tree_ascension.with(|base_ascension| {
+            passives_tree_ascension
+                .read()
+                .ascended_nodes
+                .ne(&base_ascension.ascended_nodes)
+        });
+        let build_changed = town_context
+            .passives_tree_build
+            .with(|base_build| passives_tree_build.read().iter().ne(base_build.iter()));
+
+        ascension_changed || build_changed
+    });
+
+    if !view_only {
+        warn_pending_changes_on_close("Passive Skills", open, pending_changes);
+    }
 
     view! {
         <input
@@ -580,7 +598,7 @@ fn max_player_level(town_context: &TownContext) -> u8 {
                 })
                 .unwrap_or_default()
         });
-    DEFAULT_MAX_LEVEL.saturating_add(extra_levels as u8)
+    DEFAULT_MAX_LEVEL.saturating_add(extra_levels.into_inner() as u8)
 }
 
 #[component]
@@ -1024,51 +1042,56 @@ fn AscendNode(
 
     let is_invalid = Memo::new(move |_| invalid_nodes.read().contains(&node_id));
 
-    let node_status = Memo::new(move |_| {
-        if is_invalid.get() {
-            return NodeStatus {
-                purchase_status: PurchaseStatus::Purchased,
-                meta_status: MetaStatus::Locked,
+    let node_status = Memo::new({
+        let node_specs = node_specs.clone();
+        move |_| {
+            if is_invalid.get() {
+                return NodeStatus {
+                    purchase_status: PurchaseStatus::Purchased,
+                    meta_status: MetaStatus::Locked,
+                };
+            }
+
+            let meta_status = if node_level.get() > 0 {
+                MetaStatus::Ascended
+            } else if node_specs.locked {
+                MetaStatus::Locked
+            } else {
+                MetaStatus::Normal
             };
-        }
 
-        let meta_status = if node_level.get() > 0 {
-            MetaStatus::Ascended
-        } else if node_specs.locked {
-            MetaStatus::Locked
-        } else {
-            MetaStatus::Normal
-        };
+            let purchase_status = match active_tab.get() {
+                PassivesTab::Ascend => {
+                    let upgradable = max_upgrade_level.get() > node_level.get();
 
-        let purchase_status = match active_tab.get() {
-            PassivesTab::Ascend => {
-                let upgradable = max_upgrade_level.get() > node_level.get();
-
-                if (view_only || (node_level.get() == max_node_level && !node_specs.socket))
-                    && node_level.get() > 0
-                {
-                    PurchaseStatus::Purchased
-                } else if (points_available.get().get() > 0.0 && upgradable)
-                    || (node_specs.socket && (!node_specs.locked || node_level.get() > 0))
-                {
-                    PurchaseStatus::Purchaseable
-                } else {
-                    PurchaseStatus::Inactive
+                    if (view_only || (node_level.get() == max_node_level && !node_specs.socket))
+                        && node_level.get() > 0
+                    {
+                        PurchaseStatus::Purchased
+                    } else if (points_available.get().get()
+                        >= node_specs.next_ascend_cost(node_level.get()) as f64
+                        && upgradable)
+                        || (node_specs.socket && (!node_specs.locked || node_level.get() > 0))
+                    {
+                        PurchaseStatus::Purchaseable
+                    } else {
+                        PurchaseStatus::Inactive
+                    }
                 }
-            }
-            PassivesTab::Build => {
-                if purchased_nodes.read().contains(&node_id) {
-                    PurchaseStatus::Purchased
-                } else if !view_only && max_upgrade_level.get() > 0 {
-                    PurchaseStatus::Purchaseable
-                } else {
-                    PurchaseStatus::Inactive
+                PassivesTab::Build => {
+                    if purchased_nodes.read().contains(&node_id) {
+                        PurchaseStatus::Purchased
+                    } else if !view_only && max_upgrade_level.get() > 0 {
+                        PurchaseStatus::Purchaseable
+                    } else {
+                        PurchaseStatus::Inactive
+                    }
                 }
+            };
+            NodeStatus {
+                purchase_status,
+                meta_status,
             }
-        };
-        NodeStatus {
-            purchase_status,
-            meta_status,
         }
     });
 

@@ -7,6 +7,7 @@ use shared::data::{
     area::AreaLevel,
     item::{ItemBase, ItemCategory, ItemRarity, ItemSlot, ItemSpecs, SkillRange},
     item_affix::{AffixEffectScope, AffixTag, AffixType, ItemAffix, aggregate_effects},
+    modifier::Modifier,
     skill::DamageType,
 };
 
@@ -861,27 +862,28 @@ pub fn formatted_affixes_list(
 
             let effects = affix
                 .effects
-                .iter().zip(effect_blueprints.iter())
-
-                .filter_map(|(affix_effect, blueprint)| {
+                .iter()
+                .enumerate()
+                .filter_map(|(idx, affix_effect)| {
                     let effect = effects_tooltip::format_stat(&affix_effect.stat_effect);
                     if effect.is_empty() {
                         return None;
                     }
 
-                    let range ={
+                    let blueprint = effect_blueprints.get(idx);
+
+                    let range = blueprint.and_then(|blueprint|{
                         let format_range_value = |value: f64| {
                             let value = number::format_number(value.round());
                             match affix_effect.stat_effect.modifier {
-                                shared::data::modifier::Modifier::Flat => value,
-                                shared::data::modifier::Modifier::Increased
-                                | shared::data::modifier::Modifier::More => format!("{value}%"),
+                               Modifier::Flat => value,
+                               Modifier::Increased | Modifier::More => format!("{value}%"),
                             }
                         };
                         let min = format_range_value(blueprint.value.min);
                         let max = format_range_value(blueprint.value.max);
                         (min != max).then_some((min, max))
-                    };
+                    });
 
                     Some(view! {
                         <li class="whitespace-pre-line">

@@ -10,7 +10,7 @@ pub const DEFAULT_SKILL_SLOTS: u8 = 1;
 pub const MAX_SKILL_SLOTS: u8 = 4;
 pub const INCENSE_BASE_CHANCE: f64 = 0.005;
 pub const INCENSE_INC_CHANCE: f64 = 0.00002;
-pub const CHAMPION_LEVEL_INC: AreaLevel = 0;
+pub const CHAMPION_LEVEL_INC: AreaLevel = 1;
 
 pub const WAVES_PER_AREA_LEVEL: u8 = 5;
 pub const RUSH_MODE_SPEED_MULTIPLIER: usize = 12;

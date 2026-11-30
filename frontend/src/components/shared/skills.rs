@@ -98,11 +98,9 @@ pub fn SkillMasteryCard(
                         .get(upgrade_id)
                         .map(|upgrade| upgrade.compute_cost(*upgrade_level))
                 })
-                .fold(0u16, u16::saturating_add);
+                .sum::<u64>();
 
-            skill_mastery_state
-                .level(max_level)
-                .saturating_sub(spent_points)
+            u64::from(skill_mastery_state.level(max_level)).saturating_sub(spent_points)
         });
     let is_max_level = level.map(|level| level >= max_level).unwrap_or(true);
     let has_progress = skill_mastery_state.is_some();

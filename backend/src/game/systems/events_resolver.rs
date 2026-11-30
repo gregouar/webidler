@@ -747,10 +747,10 @@ fn handle_wave_completed_event(
     let area_state = game_data.area_state.mutate();
 
     if !area_state.is_boss {
-        area_state.waves_done += 1;
+        area_state.current_wave += 1;
     }
 
-    if area_state.is_boss || area_state.waves_done > WAVES_PER_AREA_LEVEL {
+    if area_state.is_boss || area_state.current_wave > WAVES_PER_AREA_LEVEL {
         events_queue.register_event(GameEvent::AreaCompleted {
             area_level,
             is_boss: area_state.is_boss,

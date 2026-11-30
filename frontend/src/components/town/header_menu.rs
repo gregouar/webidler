@@ -77,9 +77,9 @@ pub fn HeaderMenu() -> impl IntoView {
                         .get(upgrade_id)
                         .map(|upgrade| upgrade.compute_cost(*upgrade_level))
                 })
-                .fold(0u16, u16::saturating_add);
+                .sum::<u64>();
 
-            mastery.level(specs.max_level) > spent_points
+            u64::from(mastery.level(specs.max_level)) > spent_points
         })
     });
 
@@ -336,7 +336,7 @@ fn has_bought_extra_skill_slot(town_context: TownContext, data_context: DataCont
                 .purchased_benedictions
                 .iter()
                 .any(|(benediction_id, level)| {
-                    *level > 0
+                    level.into_inner() > 0
                         && category_specs.benedictions.get(benediction_id).is_some_and(
                             |benediction| benediction.effect == BenedictionEffect::SkillSlots,
                         )

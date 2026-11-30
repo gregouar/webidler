@@ -20,6 +20,7 @@ use crate::components::{
         TitleSeparator,
         buttons::MenuButton,
         card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
+        confirm::warn_pending_changes_on_close,
         list_row::MenuListRow,
         menu_panel::MenuPanel,
         toast::*,
@@ -47,6 +48,14 @@ pub fn TemplePanel(
         }
     });
 
+    let pending_changes = Signal::derive(move || {
+        *town_context.player_benedictions.read() != *player_benedictions.read()
+    });
+
+    if !view_only {
+        warn_pending_changes_on_close("Temple", open, pending_changes);
+    }
+
     view! {
         <MenuPanel open=open>
             <MenuCard class="h-full" clip_content=false>
@@ -70,7 +79,7 @@ pub fn TemplePanel(
                                     >
                                         "Cancel"
                                     </MenuButton>
-                                    <ConfirmButton player_benedictions open />
+                                    <ConfirmButton player_benedictions pending_changes open />
                                 </div>
                             }
                         })}
@@ -86,7 +95,7 @@ pub fn TemplePanel(
 #[component]
 fn ConfirmButton(
     player_benedictions: RwSignal<PlayerBenedictions>,
-    // cost: RwSignal<f64>,
+    pending_changes: Signal<bool>,
     open: RwSignal<bool>,
 ) -> impl IntoView {
     let backend = expect_context::<BackendClient>();
@@ -139,12 +148,8 @@ fn ConfirmButton(
     //     }
     // };
 
-    let disabled = Signal::derive(move || {
-        *town_context.player_benedictions.read() == *player_benedictions.read()
-    });
-
     view! {
-        <MenuButton on:click=move |_| do_buy() disabled=disabled>
+        <MenuButton on:click=move |_| do_buy() disabled=move || !pending_changes.get()>
             "Confirm"
         </MenuButton>
     }
@@ -196,7 +201,7 @@ fn BenedictionCategorySection(
                 player_benedictions
                     .categories
                     .get(&category_id)
-                    .map(|category| category.upgrade_level)
+                    .map(|category| category.upgrade_level.into_inner())
                     .unwrap_or_default()
             });
             category_specs.compute_price(upgrade_level)
@@ -209,7 +214,7 @@ fn BenedictionCategorySection(
                 player_benedictions
                     .categories
                     .get(&category_id)
-                    .map(|category| category.upgrade_level)
+                    .map(|category| category.upgrade_level.into_inner())
                     .unwrap_or_default()
             })
         }
@@ -221,7 +226,13 @@ fn BenedictionCategorySection(
                 player_benedictions
                     .categories
                     .get(&category_id)
-                    .map(|category| category.purchased_benedictions.values().sum())
+                    .map(|category| {
+                        category
+                            .purchased_benedictions
+                            .values()
+                            .map(|level| level.into_inner())
+                            .sum()
+                    })
                     .unwrap_or_default()
             })
         }
@@ -355,7 +366,7 @@ fn BenedictionRow(
                     .categories
                     .get(&category_id)
                     .and_then(|category| category.purchased_benedictions.get(&benediction_id))
-                    .copied()
+                    .map(|level| level.into_inner())
                     .unwrap_or_default()
             })
         }
@@ -368,8 +379,15 @@ fn BenedictionRow(
                     return 0;
                 };
 
-                let allocated_points = category.purchased_benedictions.values().sum::<u64>();
-                category.upgrade_level.saturating_sub(allocated_points)
+                let allocated_points = category
+                    .purchased_benedictions
+                    .values()
+                    .map(|level| level.into_inner())
+                    .sum::<u64>();
+                category
+                    .upgrade_level
+                    .into_inner()
+                    .saturating_sub(allocated_points)
             })
         }
     });
@@ -381,7 +399,7 @@ fn BenedictionRow(
                 player_benedictions
                     .categories
                     .get(&category_id)
-                    .map(|category| category.upgrade_level)
+                    .map(|category| category.upgrade_level.into_inner())
                     .unwrap_or_default()
             });
             let next_price = category_specs.compute_price(bought_points);
@@ -414,15 +432,22 @@ fn BenedictionRow(
             let player_benedictions_snapshot = player_benedictions.get_untracked();
             let category = player_benedictions_snapshot.categories.get(&category_id);
             let bought_points = category
-                .map(|category| category.upgrade_level)
+                .map(|category| category.upgrade_level.into_inner())
                 .unwrap_or_default();
             let allocated_points = category
-                .map(|category| category.purchased_benedictions.values().sum::<u64>())
+                .map(|category| {
+                    category
+                        .purchased_benedictions
+                        .values()
+                        .map(|level| level.into_inner())
+                        .sum::<u64>()
+                })
                 .unwrap_or_default();
-            let benediction_level = category
+            let current_benediction_level = category
                 .and_then(|category| category.purchased_benedictions.get(&benediction_id))
                 .copied()
                 .unwrap_or_default();
+            let benediction_level = current_benediction_level.into_inner();
 
             let amount = requested_amount.min(max_upgrade_level.saturating_sub(benediction_level));
             let available_points = bought_points.saturating_sub(allocated_points);
@@ -456,17 +481,29 @@ fn BenedictionRow(
                 return;
             }
 
+            let Some(new_category_level) = category
+                .map(|category| category.upgrade_level)
+                .unwrap_or_default()
+                .checked_add(bought_points_to_allocate)
+            else {
+                return;
+            };
+            let Some(new_benediction_level) =
+                current_benediction_level.checked_add(amount_to_allocate)
+            else {
+                return;
+            };
+
             cost.update(|cost| *cost += purchase_cost);
             player_benedictions.update(|player_benedictions| {
                 let category = player_benedictions
                     .categories
                     .entry(category_id.clone())
                     .or_default();
-                category.upgrade_level += bought_points_to_allocate;
-                *category
+                category.upgrade_level = new_category_level;
+                category
                     .purchased_benedictions
-                    .entry(benediction_id.clone())
-                    .or_default() += amount_to_allocate;
+                    .insert(benediction_id.clone(), new_benediction_level);
             });
         }
     };
@@ -488,7 +525,7 @@ fn BenedictionRow(
             let benediction_level = current_category
                 .purchased_benedictions
                 .get(&benediction_id)
-                .copied()
+                .map(|level| level.into_inner())
                 .unwrap_or_default();
             let amount_to_remove = requested_amount.min(benediction_level);
             if amount_to_remove == 0 {
@@ -500,15 +537,17 @@ fn BenedictionRow(
                 .get_untracked()
                 .categories
                 .get(&category_id)
-                .map(|category| category.upgrade_level)
+                .map(|category| category.upgrade_level.into_inner())
                 .unwrap_or_default();
             let refundable_points = current_category
                 .upgrade_level
+                .into_inner()
                 .saturating_sub(confirmed_bought_points);
             let points_to_refund = amount_to_remove.min(refundable_points);
             let refund = (0..points_to_refund)
                 .filter_map(|offset| {
-                    category_specs.compute_price(current_category.upgrade_level - offset - 1)
+                    category_specs
+                        .compute_price(current_category.upgrade_level.into_inner() - offset - 1)
                 })
                 .map(|x| x.get())
                 .sum::<f64>()
@@ -524,7 +563,7 @@ fn BenedictionRow(
                 };
 
                 *upgrade_level = upgrade_level.saturating_sub(amount_to_remove);
-                if *upgrade_level == 0 {
+                if upgrade_level.into_inner() == 0 {
                     category.purchased_benedictions.remove(&benediction_id);
                 }
                 category.upgrade_level = category.upgrade_level.saturating_sub(points_to_refund);
@@ -707,7 +746,7 @@ pub fn are_benedictions_available() -> bool {
                     player_benedictions
                         .categories
                         .get(category_id)
-                        .map(|category| category.upgrade_level)
+                        .map(|category| category.upgrade_level.into_inner())
                         .unwrap_or_default()
                 });
             let next_price = category_specs.compute_price(bought_points);

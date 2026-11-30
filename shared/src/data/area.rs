@@ -92,9 +92,12 @@ fn default_item_rarity() -> ModifiableValue<f64> {
 pub struct AreaState {
     pub area_level: AreaLevel,
     pub is_boss: bool,
-    pub waves_done: u8,                 // TODO: could rename to current wave
-    pub max_area_level: AreaLevel,      // Max for this grind
-    pub max_area_level_ever: AreaLevel, // Max for all grind of this area
+
+    pub is_champion: bool,
+
+    pub current_wave: u8,
+    pub max_area_level: AreaLevel,             // Max for this grind
+    pub max_area_level_ever: AreaLevel,        // Max for all grind of this area
     pub max_power_shard_level_ever: AreaLevel, // Max for all grind of this area
     pub last_incense_drop: AreaLevel,
     pub demonic_incense: u16,
