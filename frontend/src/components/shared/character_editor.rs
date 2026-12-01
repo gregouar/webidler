@@ -162,15 +162,23 @@ pub fn CharacterEditor(
                 </CardInset>
 
                 <Show when=move || selected_character_id.read().is_none()>
-                    <CardInset class="h-fit">
-                        <div class="flex flex-col gap-2 text-left">
+                    <CardInset class="h-fit overflow-visible!">
+                        <div class="flex gap-2 justify-between">
                             <div class="flex items-center gap-2">
-                                <Checkbox
-                                    label="Legacy Character".to_string()
-                                    checked=Signal::derive(move || is_legacy_character.get())
-                                    on_change=move |checked| {
-                                        is_legacy_character.set(checked);
-                                    }
+                                <label
+                                    for="character-realm"
+                                    class="text-sm font-medium text-zinc-400"
+                                >
+                                    "Realm:"
+                                </label>
+                                <DropdownMenu
+                                    id="character-realm"
+                                    options=IndexMap::from([
+                                        (false, "Standard".to_string()),
+                                        (true, "Legacy".to_string()),
+                                    ])
+                                    chosen_option=is_legacy_character
+                                    width_class="w-40"
                                 />
 
                                 <HelpTooltip text="Legacy: this character plays in the permanent Legacy realm, with a separate economy and leaderboards." />
@@ -196,24 +204,28 @@ pub fn CharacterEditor(
                         <div class="grid grid-cols-1 gap-3 text-left xl:grid-cols-2 my-1 text-center">
                             <div class="flex flex-col gap-1.5">
                                 <span class="text-sm font-medium text-zinc-400">"Title"</span>
-                                {move || view! {
-                                    <DropdownMenu
-                                        options=cosmetic_options.read().1.clone()
-                                        chosen_option=selected_character_title
-                                        missing_text="-"
-                                        width_class="w-full"
-                                    />
+                                {move || {
+                                    view! {
+                                        <DropdownMenu
+                                            options=cosmetic_options.read().1.clone()
+                                            chosen_option=selected_character_title
+                                            missing_text="-"
+                                            width_class="w-full"
+                                        />
+                                    }
                                 }}
                             </div>
                             <div class="flex flex-col gap-1.5">
                                 <span class="text-sm font-medium text-zinc-400">"Badge"</span>
-                                {move || view! {
-                                    <DropdownMenu
-                                        options=cosmetic_options.read().2.clone()
-                                        chosen_option=selected_character_badge
-                                        missing_text="-"
-                                        width_class="w-full"
-                                    />
+                                {move || {
+                                    view! {
+                                        <DropdownMenu
+                                            options=cosmetic_options.read().2.clone()
+                                            chosen_option=selected_character_badge
+                                            missing_text="-"
+                                            width_class="w-full"
+                                        />
+                                    }
                                 }}
                             </div>
                         </div>
