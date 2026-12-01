@@ -14736,24 +14736,6 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
-                      "damage_type": null,
-                      "min_max": null,
-                      "is_hit": null
-                    }
-                  },
-                  {
-                    "StatusEscalation": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
                     "StatusFaster": {
                       "status_id": null,
                       "damage_type": null,
@@ -14770,6 +14752,24 @@
                       "skill_type": null,
                       "skill_id": null,
                       "min_max": null
+                    }
+                  },
+                  {
+                    "StatusEscalation": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": null,
+                      "min_max": null,
+                      "is_hit": null
                     }
                   },
                   {
@@ -14883,15 +14883,6 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
                     "StatusEscalation": {
                       "status_id": null,
                       "damage_type": null,
@@ -14911,6 +14902,15 @@
                     }
                   },
                   {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": null,
+                      "min_max": null,
+                      "is_hit": null
+                    }
+                  },
+                  {
                     "StatusFaster": {
                       "status_id": null,
                       "damage_type": null,
@@ -14920,12 +14920,12 @@
                     }
                   },
                   {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
+                    "StatusDuration": {
+                      "status_id": null,
                       "damage_type": null,
-                      "min_max": null,
-                      "is_hit": null
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
                     }
                   }
                 ],
@@ -15030,6 +15030,15 @@
                 },
                 "ignore_stat_effects": [
                   {
+                    "StatusFaster": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
                     "StatusDuration": {
                       "status_id": null,
                       "damage_type": null,
@@ -15039,7 +15048,7 @@
                     }
                   },
                   {
-                    "StatusFaster": {
+                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
@@ -15054,15 +15063,6 @@
                       "damage_type": null,
                       "min_max": null,
                       "is_hit": null
-                    }
-                  },
-                  {
-                    "StatusEscalation": {
-                      "status_id": null,
-                      "damage_type": null,
-                      "debuff": null,
-                      "skill_type": null,
-                      "skill_id": null
                     }
                   },
                   {
@@ -17909,8 +17909,8 @@
         "upgrade_extra_cost": 0
       },
       "f38a9d8c-d649-46e2-bcf5-e5285cc27c96": {
-        "name": "Curses Duration",
-        "icon": "passives/dripping_star.svg",
+        "name": "Curse Speed",
+        "icon": "passives/trap_mask.svg",
         "x": 180.0,
         "y": 70.0,
         "size": 0,
@@ -17919,16 +17919,13 @@
         "effects": [
           {
             "stat": {
-              "StatusDuration": {
-                "status_id": null,
-                "damage_type": null,
-                "debuff": null,
+              "Speed": {
                 "skill_type": "Curse",
                 "skill_id": null
               }
             },
             "modifier": "Increased",
-            "value": 15.0
+            "value": 8.0
           }
         ],
         "triggers": [],
@@ -17936,16 +17933,13 @@
         "upgrade_effects": [
           {
             "stat": {
-              "StatusDuration": {
-                "status_id": null,
-                "damage_type": null,
-                "debuff": null,
+              "Speed": {
                 "skill_type": "Curse",
                 "skill_id": null
               }
             },
             "modifier": "Increased",
-            "value": 5.0
+            "value": 4.0
           }
         ],
         "max_upgrade_level": 5,
