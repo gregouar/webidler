@@ -1,7 +1,6 @@
 use std::{collections::HashMap, sync::Arc};
 
 use codee::string::JsonSerdeCodec;
-use indexmap::IndexMap;
 use leptos::{html::*, prelude::*, task::spawn_local, web_sys};
 use leptos_router::hooks::use_navigate;
 
@@ -9,11 +8,10 @@ use leptos_use_storage::use_session_storage;
 use shared::{
     data::{
         area::AreaSpecs,
-        cosmetics::{CharacterCosmetics, CosmeticType},
+        cosmetics::CosmeticType,
         realms::Realm,
-        user::{UserCharacter, UserCharacterActivity, UserCharacterId, UserDetails, UserId},
+        user::{UserCharacter, UserCharacterActivity, UserCharacterId, UserDetails},
     },
-    http::client::{CreateCharacterRequest, UpdateCharacterRequest},
     types::Username,
 };
 
@@ -29,6 +27,7 @@ use crate::{
         shared::{
             account::AccountSettingsPanel,
             achievements::{AchievementsPanel, are_rewards_available},
+            character_editor::CharacterEditor,
             leaderboard::LeaderboardPanel,
             news::NewsInset,
             player_count::PlayerCount,
@@ -37,16 +36,12 @@ use crate::{
         ui::{
             ALink,
             buttons::{MenuButton, MenuButtonRed},
-            card::{Card, CardInset, CardTitle, MenuCard},
-            checkbox::Checkbox,
+            card::{Card, CardInset, CardTitle},
             confirm::ConfirmContext,
-            dropdown::DropdownMenu,
             header::BaseHeaderMenu,
-            input::ValidatedInput,
             loading_screen::LoadingScreen,
-            menu_panel::MenuPanel,
             toast::*,
-            tooltip::{HelpTooltip, StaticTooltip, StaticTooltipPosition},
+            tooltip::{StaticTooltip, StaticTooltipPosition},
         },
     },
 };
@@ -227,61 +222,22 @@ pub fn UserDashboardPage() -> impl IntoView {
                                         .then_with(|| b.updated_at.cmp(&a.updated_at))
                                 });
                             user_unlocks.set(user_unlocks_data);
-                            let cosmetics = data_context.cosmetics_specs.read_untracked();
-                            let portraits = cosmetics
-                                .iter()
-                                .filter(|(id, cosmetic)| {
-                                    matches!(
-                                        cosmetic,
-                                        CosmeticType::Portrait(specs)
-                                        if !specs.locked
-                                            || user_unlocks.read_untracked().cosmetics.contains(*id)
-                                    )
-                                })
-                                .map(|(id, _)| id.clone())
-                                .collect::<Vec<_>>();
-                            let titles = cosmetics
-                                .iter()
-                                .filter_map(|(id, cosmetic)| {
-                                    (user_unlocks.read_untracked().cosmetics.contains(id))
-                                        .then(|| match cosmetic {
-                                            CosmeticType::Title(title) => {
-                                                Some((id.clone(), title.clone()))
-                                            }
-                                            _ => None,
-                                        })
-                                        .flatten()
-                                })
-                                .collect::<Vec<_>>();
-                            let badges = cosmetics
-                                .iter()
-                                .filter_map(|(id, cosmetic)| {
-                                    (user_unlocks.read_untracked().cosmetics.contains(id))
-                                        .then(|| match cosmetic {
-                                            CosmeticType::Badge(badge) => {
-                                                Some((id.clone(), badge.name.clone()))
-                                            }
-                                            _ => None,
-                                        })
-                                        .flatten()
-                                })
-                                .collect::<Vec<_>>();
                             let areas = Arc::new(areas);
 
                             view! {
                                 <AchievementsPanel open=open_achievements user_unlocks />
-                                <CreateCharacterPanel
+                                <CharacterEditor
                                     open=open_character_panel
                                     user_id=user_details.user.user_id
-                                    refresh_trigger=refresh_trigger
+                                    on_saved=Callback::new(move |_| {
+                                        refresh_trigger.update(|n| *n += 1)
+                                    })
                                     selected_character_id
                                     selected_character_name
                                     selected_character_portrait
                                     selected_character_title
                                     selected_character_badge
-                                    available_portraits=portraits
-                                    available_titles=titles
-                                    available_badges=badges
+                                    user_unlocks
                                 />
                                 <div class="absolute inset-0 p-1 xl:p-4">
                                     <div class="relative w-full max-h-full flex justify-between gap-1 xl:gap-4 ">
@@ -710,262 +666,6 @@ fn CreateCharacterSlot() -> impl IntoView {
                 </div>
             </div>
         </div>
-    }
-}
-
-#[component]
-pub fn CreateCharacterPanel(
-    open: RwSignal<bool>,
-    user_id: UserId,
-    refresh_trigger: RwSignal<u64>,
-    selected_character_id: RwSignal<Option<UserCharacterId>>,
-    selected_character_name: RwSignal<Option<Username>>,
-    selected_character_portrait: RwSignal<Option<String>>,
-    selected_character_title: RwSignal<Option<String>>,
-    selected_character_badge: RwSignal<Option<String>>,
-    available_portraits: Vec<String>,
-    available_titles: Vec<(String, String)>,
-    available_badges: Vec<(String, String)>,
-) -> impl IntoView {
-    let processing = RwSignal::new(false);
-    let is_ssf_character = RwSignal::new(false);
-    let is_legacy_character = RwSignal::new(false);
-
-    Effect::new(move |_| {
-        if open.get() && selected_character_id.get().is_none() {
-            is_ssf_character.set(false);
-            is_legacy_character.set(false);
-            selected_character_title.set(None);
-            selected_character_badge.set(None);
-        }
-    });
-
-    let disable_submit = Signal::derive(move || {
-        processing.get()
-            || selected_character_name.read().is_none()
-            || selected_character_portrait.read().is_none()
-    });
-
-    let on_submit = {
-        let toaster = expect_context::<Toasts>();
-        let backend = expect_context::<BackendClient>();
-
-        move |_| {
-            if disable_submit.get() {
-                return;
-            }
-
-            processing.set(true);
-            spawn_local({
-                async move {
-                    match selected_character_id.get_untracked() {
-                        Some(character_id) => match backend
-                            .post_update_character(
-                                &character_id,
-                                &UpdateCharacterRequest {
-                                    name: selected_character_name.get_untracked().unwrap(),
-                                    portrait: selected_character_portrait.get_untracked().unwrap(),
-                                    cosmetics: CharacterCosmetics {
-                                        title: selected_character_title.get_untracked(),
-                                        badge: selected_character_badge.get_untracked(),
-                                    },
-                                },
-                            )
-                            .await
-                        {
-                            Ok(_) => {
-                                open.set(false);
-                                processing.set(false);
-                                refresh_trigger.update(|n| *n += 1);
-                            }
-                            Err(e) => {
-                                show_toast(
-                                    toaster,
-                                    format!("Character edit error: {e}"),
-                                    ToastVariant::Error,
-                                );
-                                processing.set(false);
-                            }
-                        },
-                        None => match backend
-                            .post_create_character(
-                                &user_id,
-                                &CreateCharacterRequest {
-                                    name: selected_character_name.get_untracked().unwrap(),
-                                    portrait: selected_character_portrait.get_untracked().unwrap(),
-                                    is_ssf: is_ssf_character.get_untracked(),
-                                    legacy: is_legacy_character.get_untracked(),
-                                },
-                            )
-                            .await
-                        {
-                            Ok(_) => {
-                                open.set(false);
-                                processing.set(false);
-                                refresh_trigger.update(|n| *n += 1);
-                            }
-                            Err(e) => {
-                                show_toast(
-                                    toaster,
-                                    format!("Character creation error: {e}"),
-                                    ToastVariant::Error,
-                                );
-                                processing.set(false);
-                            }
-                        },
-                    }
-                }
-            });
-        }
-    };
-
-    let data_context = expect_context::<DataContext>();
-    // let mut portraits = available_portraits;
-    // portraits.sort_unstable();
-    // portraits.dedup();
-    let portraits = StoredValue::new(available_portraits);
-    let mut title_options = IndexMap::from([(None, "None".to_string())]);
-    for (id, title) in available_titles {
-        title_options.insert(Some(id), title);
-    }
-    let title_options = StoredValue::new(title_options);
-    let mut badge_options = IndexMap::from([(None, "None".to_string())]);
-    for (id, badge) in available_badges {
-        badge_options.insert(Some(id), badge);
-    }
-    let badge_options = StoredValue::new(badge_options);
-
-    view! {
-        <MenuPanel open=open w_full=false h_full=false class:items-center>
-            <MenuCard class="w-xl xl:max-w-xl mx-auto">
-                <CardTitle>
-                    {move || match selected_character_id.read().is_some() {
-                        true => "Edit Character",
-                        false => "Create Character",
-                    }}
-                </CardTitle>
-
-                <CardInset class="h-fit">
-                    <ValidatedInput
-                        id="name"
-                        label="Character Name"
-                        input_type="text"
-                        bind=selected_character_name
-                        placeholder="Enter a name"
-                    />
-                </CardInset>
-
-                <Show when=move || selected_character_id.read().is_none()>
-                    <CardInset class="h-fit">
-                        <div class="flex flex-col gap-2 text-left">
-                            <div class="flex items-center gap-2">
-                                <Checkbox
-                                    label="Legacy Character".to_string()
-                                    checked=Signal::derive(move || is_legacy_character.get())
-                                    on_change=move |checked| {
-                                        is_legacy_character.set(checked);
-                                    }
-                                />
-
-                                <HelpTooltip text="Legacy: this character plays in the permanent Legacy realm, with a separate economy and leaderboards." />
-                            </div>
-
-                            <div class="flex items-center gap-2">
-                                <Checkbox
-                                    label="SSF Character".to_string()
-                                    checked=Signal::derive(move || is_ssf_character.get())
-                                    on_change=move |checked| {
-                                        is_ssf_character.set(checked);
-                                    }
-                                />
-
-                                <HelpTooltip text="Solo Self Found: this character cannot trade items with other players and plays in an isolated economy." />
-                            </div>
-                        </div>
-                    </CardInset>
-                </Show>
-
-                <CardInset class="flex-1 min-h-0">
-                    <Show when=move || selected_character_id.read().is_some()>
-                        <div class="grid grid-cols-1 gap-3 text-left xl:grid-cols-2 my-1 text-center">
-                            <div class="flex flex-col gap-1.5">
-                                <span class="text-sm font-medium text-zinc-400">"Title"</span>
-                                <DropdownMenu
-                                    options=title_options.get_value()
-                                    chosen_option=selected_character_title
-                                    missing_text="-"
-                                />
-                            </div>
-                            <div class="flex flex-col gap-1.5">
-                                <span class="text-sm font-medium text-zinc-400">"Badge"</span>
-                                <DropdownMenu
-                                    options=badge_options.get_value()
-                                    chosen_option=selected_character_badge
-                                    missing_text="-"
-                                />
-                            </div>
-                        </div>
-                    </Show>
-                    <span class="block text-sm font-medium text-zinc-400">"Choose a Portrait"</span>
-                    <div class="grid grid-cols-4 gap-1 xl:gap-2">
-                        <For
-                            each=move || portraits.get_value()
-                            key=|src| src.clone()
-                            children=move |src: String| {
-                                let image = data_context
-                                    .cosmetics_specs
-                                    .read_untracked()
-                                    .get(&src)
-                                    .and_then(|cosmetic| match cosmetic {
-                                        CosmeticType::Portrait(specs) => Some(specs.image.clone()),
-                                        _ => None,
-                                    })
-                                    .unwrap_or_else(|| src.clone());
-                                let selected_src = src.clone();
-                                let clicked_src = src.clone();
-                                let is_selected = Signal::derive(move || {
-                                    selected_character_portrait
-                                        .get()
-                                        .map(|portrait| portrait == selected_src)
-                                        .unwrap_or_default()
-                                });
-                                view! {
-                                    <div
-                                        class="relative aspect-square rounded-lg
-                                        overflow-clip border-2 cursor-pointer
-                                        transition hover:scale-105 active:scale-95"
-                                        style=format!(
-                                            "background-image: url('{}');",
-                                            img_asset("ui/paper_background.webp"),
-                                        )
-                                        class:border-amber-400=move || is_selected.get()
-                                        class:border-transparent=move || !is_selected.get()
-                                        class:brightness-30=move || !is_selected.get()
-                                        on:click=move |_| {
-                                            selected_character_portrait.set(Some(clicked_src.clone()));
-                                        }
-                                    >
-                                        <img
-                                            draggable="false"
-                                            src=img_asset(&image)
-                                            alt="Portrait"
-                                            class="object-cover"
-                                        />
-                                    </div>
-                                }
-                            }
-                        />
-                    </div>
-                </CardInset>
-
-                <div class="flex justify-between px-4">
-                    <MenuButtonRed on:click=move |_| { open.set(false) }>"Cancel"</MenuButtonRed>
-                    <MenuButton on:click=on_submit disabled=disable_submit>
-                        "Confirm"
-                    </MenuButton>
-                </div>
-            </MenuCard>
-        </MenuPanel>
     }
 }
 
