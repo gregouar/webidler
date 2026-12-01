@@ -813,7 +813,7 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
             skill_filter,
             apply_triggers: _,
         } => {
-            format!("{}Repeat/Chain", skill_filter_str(skill_filter, "", false))
+            format!("{}Repeat/Chain", skill_filter_str(skill_filter, "", true))
         }
         StatType::TriggerEffectModifier {
             stat,
@@ -1310,7 +1310,7 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         } => {
             format!(
                 "{}Repeat/Chain {} additional time{}",
-                skill_filter_str(skill_filter, "", false),
+                skill_filter_str(skill_filter, "", true),
                 format_flat_number(value, false),
                 if value.unwrap_or(2.0) > 1.0 { "s" } else { "" }
             )
