@@ -297,15 +297,25 @@ pub fn BattleSceneHeader() -> impl IntoView {
                 <StaticTooltip
                     position=StaticTooltipPosition::Left
                     tooltip=move || {
-                        if disable_rush.get() {
+                        if game_context.player_stamina.read().is_zero() {
                             view! {
                                 <div class="flex flex-col xl:space-y-1 w-[15vw] whitespace-normal">
                                     <div class="font-semibold text-white">"Rush Mode"</div>
                                     <span class="text-zinc-300">
-                                        "Unavailable, no Stamina left"
+                                        "Unavailable, no Stamina left."
                                     </span>
                                     <span class="text-xs italic text-zinc-400">
                                         "Go Offline while in a Grind to recuperate."
+                                    </span>
+                                </div>
+                            }
+                                .into_any()
+                        } else if game_context.area_state.read().incense_lit {
+                            view! {
+                                <div class="flex flex-col xl:space-y-1 w-[15vw] whitespace-normal">
+                                    <div class="font-semibold text-white">"Rush Mode"</div>
+                                    <span class="text-zinc-300">
+                                        "Cannot Rush when Demonic Incense is lit."
                                     </span>
                                 </div>
                             }
@@ -316,10 +326,10 @@ pub fn BattleSceneHeader() -> impl IntoView {
                                     <div class="font-semibold text-white">"Rush Mode"</div>
                                     <span class="text-zinc-300">
                                         {format_duration(game_context.player_stamina.get(), false)}
-                                        " Stamina left"
+                                        " Stamina left."
                                     </span>
                                     <span class="text-xs italic text-zinc-400">
-                                        "Stamina will be lost when Stopping the Grind."
+                                        "Part of Stamina will be lost when stopping the Grind."
                                     </span>
                                 </div>
                             }
