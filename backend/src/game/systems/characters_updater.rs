@@ -14,7 +14,6 @@ use shared::{
             EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType, ToDamageTypes,
             compare_options,
         },
-        trigger::TriggerEffectModifierSource,
         values::Damage,
     },
 };
@@ -667,49 +666,12 @@ pub fn extend_triggers_from_skills_and_statuses(
                     [].iter()
                 };
 
-                // Mandatory to compute skill effects even if modifier_effects is empty to
-                // initialize trigger status with base values
-                triggers_updater::compute_trigger_specs_effects(
+                triggers_updater::compute_status_trigger_specs_effects(
                     statuses_store,
                     &mut trigger_effect,
                     owner_effects.chain(player_effects),
+                    status_stacks,
                 );
-
-                // Compute modifiers effects as a second step in case we added some from owner effects
-                let modifier_effects: Vec<_> = trigger_effect
-                    .modifiers
-                    .iter()
-                    .filter_map(|modifier_effect| {
-                        let modifier_value = match modifier_effect.source {
-                            TriggerEffectModifierSource::TriggerStatusValue => status_stacks
-                                .iter()
-                                .map(|status_stack| status_stack.value.get())
-                                .sum(),
-                            TriggerEffectModifierSource::TriggerStatusDuration => status_stacks
-                                .iter()
-                                .map(|status_stack| status_stack.duration.get() * 0.1)
-                                .sum(),
-                            TriggerEffectModifierSource::TriggerStatusStacks { ignore_initial } => {
-                                status_stacks.len().saturating_sub(ignore_initial as usize) as f64
-                            }
-                            _ => 0.0,
-                        };
-
-                        (modifier_value > 0.0).then(|| StatEffect {
-                            stat: modifier_effect.stat.clone(),
-                            modifier: modifier_effect.modifier,
-                            value: modifier_value * modifier_effect.factor,
-                            bypass_ignore: true,
-                        })
-                    })
-                    .collect();
-                if !modifier_effects.is_empty() {
-                    triggers_updater::compute_trigger_specs_effects(
-                        statuses_store,
-                        &mut trigger_effect,
-                        modifier_effects.iter(),
-                    );
-                }
 
                 character_specs.triggers.push(
                     trigger_specs.trigger.clone(),
@@ -730,5 +692,79 @@ pub fn extend_triggers_from_skills_and_statuses(
             trigger_specs.trigger_effect.clone(),
             Some(character_id),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use shared::data::{
+        character_status::StatusState,
+        modifier::Modifier,
+        skill::SkillEffectType,
+        stat_effect::{StatConverterSpecs, StatSkillFilter},
+    };
+
+    #[test]
+    fn bees_converts_flat_damage_from_status_stacks() {
+        let statuses_store: StatusesStore =
+            serde_json::from_str(include_str!("../../../../data/skills/spells_statuses.json"))
+                .unwrap();
+        let attacker = CharacterId::Player;
+        let stacks = [100.0, 300.0].map(|value| StatusState {
+            owner: attacker,
+            value: value.into(),
+            duration: 50.0.into(),
+            skill_type: SkillType::Spell,
+            base_value: value.into(),
+            elapsed_escalation: Default::default(),
+            max_duration: 50.0.into(),
+            escalation: Default::default(),
+        });
+        let character_state = CharacterState {
+            statuses: [("bees".into(), stacks.to_vec())].into(),
+            ..Default::default()
+        };
+        let mut character_specs = CharacterSpecs::default();
+        let conversion = StatEffect {
+            stat: StatType::StatConverter(StatConverterSpecs {
+                source: StatConverterSource::Damage {
+                    damage_type: Some(DamageType::Physical),
+                    min_max: None,
+                },
+                stat: Box::new(StatType::Damage {
+                    skill_filter: Default::default(),
+                    damage_type: Some(DamageType::Fire.into()),
+                    min_max: None,
+                    is_hit: Some(true),
+                }),
+                is_extra: false,
+                skill_filter: StatSkillFilter {
+                    skill_type: Some(SkillType::Spell),
+                    skill_id: Some("bees".into()),
+                },
+                uncapped: false,
+            }),
+            modifier: Modifier::Flat,
+            value: 50.0,
+            bypass_ignore: false,
+        };
+
+        extend_triggers_from_skills_and_statuses(
+            &statuses_store,
+            CharacterId::Monster(0),
+            &mut character_specs,
+            &character_state,
+            &[conversion],
+        );
+
+        let trigger = character_specs.triggers.effects_iter_mut().next().unwrap();
+        let SkillEffectType::FlatDamage { damage, .. } = &trigger.effects[0].effect_type else {
+            panic!("Bees should trigger a hit");
+        };
+        let physical = damage.get(DamageType::Physical).unwrap();
+        let fire = damage.get(DamageType::Fire).unwrap();
+        assert_eq!((physical.min.get(), physical.max.get()), (2.0, 4.0));
+        assert_eq!((fire.min.get(), fire.max.get()), (2.0, 4.0));
     }
 }
