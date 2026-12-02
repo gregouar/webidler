@@ -12,6 +12,7 @@ use crate::{
         item_affix::{AffixEffect, AffixType},
         modifier::ModifiableValue,
         skill::DamageType,
+        stat_effect::Matchable,
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
@@ -130,6 +131,12 @@ pub enum ItemSlot {
     Gloves,
     Boots,
     Ring,
+}
+
+impl Matchable for ItemSlot {
+    fn is_match(&self, other: &Self) -> bool {
+        self == other
+    }
 }
 
 pub type ItemSlotSet = enumset::EnumSet<ItemSlot>;

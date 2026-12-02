@@ -9,7 +9,7 @@ use shared::data::{
     item::{ItemSlot, WeaponSpecs},
     item_affix::AffixEffectScope,
     modifier::{BaseModifiableValue, ModifiableValue, Modifier},
-    player::PlayerInventory,
+    player::{EquippedSlot, PlayerInventory},
     skill::{
         BaseSkillSpecs, DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource,
         RepeatedSkillEffect, SkillEffect, SkillEffectType, SkillSpecs, SkillState,
@@ -175,6 +175,26 @@ pub fn update_skill_specs(
                 .unwrap_or_default()
         })
         .unwrap_or(true)
+        || !base_skill_specs
+            .required_weapon
+            .map(|required_weapon| {
+                inventory
+                    .map(|inventory| {
+                        inventory
+                            .equipped
+                            .get(&required_weapon)
+                            .map(|item| {
+                                if let EquippedSlot::MainSlot(item_specs) = item {
+                                    item_specs.weapon_specs.is_some()
+                                } else {
+                                    false
+                                }
+                            })
+                            .unwrap_or_default()
+                    })
+                    .unwrap_or_default()
+            })
+            .unwrap_or(true)
     {
         skill_specs.usable = false;
     }

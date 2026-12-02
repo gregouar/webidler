@@ -330,6 +330,7 @@ fn new_skill_specs() -> BaseSkillSpecs {
         ignore_stat_effects: Default::default(),
         required_item: Default::default(),
         hidden: false,
+        required_weapon: None,
     }
 }
 

@@ -5,8 +5,7 @@ use shared::{
     computations,
     data::{item::ItemSlot, values::NonNegative},
     messages::client::{
-        EquipItemMessage, SellItemsMessage, SheathItemMessage, SortInventoryMessage,
-        UnequipItemMessage,
+        EquipItemMessage, SellItemsMessage, SortInventoryMessage, UnequipItemMessage,
     },
 };
 
@@ -39,14 +38,6 @@ pub fn GameInventoryPanel(open: RwSignal<bool>) -> impl IntoView {
         let conn = conn.clone();
         move |item_slot: ItemSlot| {
             conn.send(&UnequipItemMessage { item_slot }.into());
-        }
-    };
-
-    // Sheathe / unsheathe
-    let try_sheathe = {
-        let conn = conn.clone();
-        move |item_slot: ItemSlot| {
-            conn.send(&SheathItemMessage { item_slot }.into());
         }
     };
 
@@ -87,7 +78,6 @@ pub fn GameInventoryPanel(open: RwSignal<bool>) -> impl IntoView {
         player_inventory: game_context.player_inventory,
         on_loot_filter: Some(Arc::new(move || open_loot_filter.set(true))),
         on_unequip: Some(Arc::new(try_unequip)),
-        on_sheathe: Some(Arc::new(try_sheathe)),
         on_equip: Some(Arc::new(try_equip)),
         on_sell: Some(Arc::new(sell)),
         on_sort: Some(Arc::new(sort)),

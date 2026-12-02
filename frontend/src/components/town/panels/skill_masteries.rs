@@ -230,6 +230,11 @@ fn FavoriteSkillsPicker(
                             .cloned()
                             .unwrap_or_default();
                         let base_skill_specs = skill_specs.get(skill_id)?;
+                        if base_skill_specs.required_weapon.is_some()
+                            && mastery.experience.get() == 0.0
+                        {
+                            return None;
+                        }
                         let skill_specs = skill_specs_with_mastery(
                             skill_id.clone(),
                             base_skill_specs,
@@ -329,7 +334,11 @@ fn MasterySkillShop(
                     .filter(|mastery| mastery.experience.get() > 0.0)
                     .cloned();
                 let base_skill_specs = skill_specs.get(skill_id)?;
-                if mastery.is_none() && (!show_all_skills.get() || base_skill_specs.hidden) {
+                if mastery.is_none()
+                    && (!show_all_skills.get()
+                        || base_skill_specs.hidden
+                        || base_skill_specs.required_weapon.is_some())
+                {
                     return None;
                 }
 

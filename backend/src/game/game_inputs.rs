@@ -126,7 +126,6 @@ fn handle_client_message(
                 game_data.player_base_specs.mutate(),
                 game_data.player_inventory.mutate(),
                 &mut game_data.player_state,
-                &mut game_data.player_controller,
                 m.item_index,
             ) {
                 return Some(ErrorMessage {
@@ -146,10 +145,8 @@ fn handle_client_message(
         ClientMessage::UnequipItem(m) => {
             if let Err(err) = player_controller::unequip_item_to_bag(
                 &master_store.statuses_store,
-                game_data.player_base_specs.mutate(),
                 game_data.player_inventory.mutate(),
                 &mut game_data.player_state,
-                &mut game_data.player_controller,
                 m.item_slot,
             ) {
                 return Some(ErrorMessage {
@@ -164,22 +161,6 @@ fn handle_client_message(
                     &mut monster_state.character_state,
                     true,
                 )
-            }
-        }
-        ClientMessage::SheathItem(m) => {
-            if let Err(err) = player_controller::toggle_sheathe_item(
-                &master_store.skills_store,
-                game_data.player_base_specs.mutate(),
-                &mut game_data.player_state,
-                &mut game_data.player_controller,
-                game_data.player_inventory.mutate(),
-                m.item_slot,
-            ) {
-                return Some(ErrorMessage {
-                    error_type: ErrorType::Game,
-                    message: err.to_string(),
-                    must_disconnect: false,
-                });
             }
         }
         ClientMessage::SellItems(m) => {

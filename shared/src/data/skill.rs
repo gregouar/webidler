@@ -62,6 +62,9 @@ pub struct BaseSkillSpecs {
 
     #[serde(default)]
     pub hidden: bool,
+
+    #[serde(default)]
+    pub required_weapon: Option<ItemSlot>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

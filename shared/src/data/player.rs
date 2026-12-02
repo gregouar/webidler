@@ -24,6 +24,7 @@ pub struct PlayerBaseSpecs {
 
     pub max_skills: u8,
     pub skills: HashMap<String, PlayerBaseSkill>,
+    // TODO: Remove (deprecated)
     pub skills_in_use: Vec<String>,
     pub skill_masteries: PlayerSkillMasteries,
 
@@ -55,6 +56,7 @@ pub struct PlayerSpecs {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PlayerBaseSkill {
     pub base_skill_specs: BaseSkillSpecs,
+    // TODO: Remove (deprecated)
     pub item_slot: Option<ItemSlot>,
 
     pub upgrade_level: u16,
@@ -93,8 +95,8 @@ pub struct PlayerInventory {
     pub bag: Vec<ItemSpecs>,
     pub max_bag_size: u8,
 
-    // TODO: Have proper migration and have sheathed as part of EquippedSlot
-    #[serde(default)]
+    // TODO: Remove (deprecated)
+    #[serde(default, skip_serializing)]
     pub sheathed: ItemSlotSet,
 }
 
