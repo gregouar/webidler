@@ -35,7 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Install Rust Toolchain, with Clippy & Rustfmt
       - name: Install nightly Rust
         uses: dtolnay/rust-toolchain@stable
 
