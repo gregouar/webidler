@@ -701,9 +701,53 @@ mod tests {
     use shared::data::{
         character_status::StatusState,
         modifier::Modifier,
-        skill::SkillEffectType,
+        skill::{BaseSkillSpecs, SkillEffectType},
         stat_effect::{StatConverterSpecs, StatSkillFilter},
     };
+
+    #[test]
+    fn blast_charge_preview_keeps_the_status_damage_range() {
+        let statuses_store: StatusesStore = serde_json::from_str(include_str!(
+            "../../../../data/skills/attacks_statuses.json"
+        ))
+        .unwrap();
+        let mut skills: std::collections::HashMap<String, BaseSkillSpecs> =
+            serde_json::from_str(include_str!("../../../../data/skills/attacks.json")).unwrap();
+        let mut blast_arrow = skills.remove("blast_arrow").unwrap();
+        let mut application = blast_arrow
+            .targets
+            .iter_mut()
+            .flat_map(|target| target.effects.iter_mut())
+            .find(|effect| {
+                matches!(
+                    &effect.effect_type,
+                    SkillEffectType::ApplyStatus { status_id, .. } if status_id == "blast_charge"
+                )
+            })
+            .unwrap()
+            .clone();
+        skills_updater::compute_skill_specs_effects(
+            &statuses_store,
+            &"blast_arrow".into(),
+            SkillType::Attack,
+            &mut application,
+            std::iter::empty(),
+        );
+        let SkillEffectType::ApplyStatus {
+            computed_status_triggers: Some(previews),
+            ..
+        } = application.effect_type
+        else {
+            panic!("Blast Charge should have a trigger preview")
+        };
+        let preview = &previews["blast_charge"];
+        assert!(preview.modifiers.is_empty());
+        let SkillEffectType::FlatDamage { damage, .. } = &preview.effects[0].effect_type else {
+            panic!("Blast Charge should preview a hit");
+        };
+        let fire = damage.get(DamageType::Fire).unwrap();
+        assert_eq!((fire.min.get(), fire.max.get()), (5.0, 15.0));
+    }
 
     #[test]
     fn bees_converts_flat_damage_from_status_stacks() {

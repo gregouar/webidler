@@ -60,34 +60,44 @@ pub fn compute_trigger_specs_effects_with_extra<'a, 'b>(
     trigger_effect: &mut TriggerEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
     extra_effects: impl Iterator<Item = &'b StatEffect> + Clone,
-    status_value: Option<f64>,
+    status_value: Option<(f64, f64)>,
 ) {
     apply_trigger_effect_modifiers(trigger_effect, effects.clone());
     apply_trigger_effect_modifiers(trigger_effect, extra_effects.clone());
 
-    let Some(value) = status_value.filter(|value| {
-        *value > 0.0
+    let Some((min, max)) = status_value.filter(|&(_, max)| {
+        max > 0.0
             && trigger_effect
                 .effects
                 .iter()
                 .any(|effect| matches!(effect.effect_type, SkillEffectType::FlatDamage { .. }))
     }) else {
-        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects);
+        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects, None);
         return;
     };
 
     let mut extra_effects = Some(extra_effects);
     let mut combined_effects = Vec::new();
+    let mut upper_effects = Vec::new();
     trigger_effect.modifiers.retain(|modifier| {
         if modifier.source == TriggerEffectModifierSource::TriggerStatusValue
             && modifier.modifier == Modifier::Flat
             && matches!(modifier.stat, StatType::Damage { is_hit, .. } if is_hit != Some(false))
-            && let Some(effect) = resolve_trigger_modifier(modifier, value)
         {
             if let Some(extra_effects) = extra_effects.take() {
                 combined_effects.extend(extra_effects.map(Cow::Borrowed));
+                if min != max {
+                    upper_effects.extend_from_slice(&combined_effects);
+                }
             }
-            combined_effects.push(Cow::Owned(effect));
+            if let Some(effect) = resolve_trigger_modifier(modifier, min) {
+                combined_effects.push(Cow::Owned(effect));
+            }
+            if min != max
+                && let Some(effect) = resolve_trigger_modifier(modifier, max)
+            {
+                upper_effects.push(Cow::Owned(effect));
+            }
             // The tooltip displays the computed range for this modifier.
             return false;
         }
@@ -95,13 +105,14 @@ pub fn compute_trigger_specs_effects_with_extra<'a, 'b>(
     });
 
     if let Some(extra_effects) = extra_effects {
-        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects);
+        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects, None);
     } else {
         compute_trigger_skill_effects(
             statuses_store,
             trigger_effect,
             effects,
             combined_effects.iter().map(Cow::as_ref),
+            (!upper_effects.is_empty()).then_some(upper_effects.as_slice()),
         );
     }
 }
@@ -111,8 +122,23 @@ fn compute_trigger_skill_effects<'a, 'b>(
     trigger_effect: &mut TriggerEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
     extra_effects: impl Iterator<Item = &'b StatEffect> + Clone,
+    upper_effects: Option<&[Cow<'_, StatEffect>]>,
 ) {
     for skill_effect in trigger_effect.effects.iter_mut() {
+        let upper_hit = upper_effects
+            .filter(|_| matches!(skill_effect.effect_type, SkillEffectType::FlatDamage { .. }))
+            .map(|upper_effects| {
+                let mut hit = skill_effect.clone();
+                skills_updater::compute_skill_specs_effect_with_extra(
+                    statuses_store,
+                    &trigger_effect.trigger_id,
+                    trigger_effect.skill_type,
+                    &mut hit,
+                    effects.clone(),
+                    upper_effects.iter().map(Cow::as_ref),
+                );
+                hit
+            });
         skills_updater::compute_skill_specs_effect_with_extra(
             statuses_store,
             &trigger_effect.trigger_id,
@@ -121,6 +147,14 @@ fn compute_trigger_skill_effects<'a, 'b>(
             effects.clone(),
             extra_effects.clone(),
         );
+        if let Some(upper_hit) = upper_hit
+            && let SkillEffectType::FlatDamage { damage: upper, .. } = upper_hit.effect_type
+            && let SkillEffectType::FlatDamage { damage, .. } = &mut skill_effect.effect_type
+        {
+            for (kind, range) in upper {
+                damage.entry(kind).or_default().max = range.max;
+            }
+        }
     }
 }
 
@@ -188,6 +222,7 @@ pub(super) fn compute_status_trigger_specs_effects<'a>(
         trigger_effect,
         effects,
         stack_effects.iter(),
+        None,
     );
 }
 
