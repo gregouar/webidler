@@ -385,7 +385,7 @@ pub fn apply_skill_effects(
 
         for skill_effect in skill_effects.iter() {
             if !succeed && !skill_effect.independent_application {
-                break;
+                continue;
             }
 
             let skill_effect = if skill_effect.conditional_modifiers.is_empty() {

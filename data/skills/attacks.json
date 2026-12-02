@@ -1290,7 +1290,7 @@
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
-            "independent_application": false,
+            "independent_application": true,
             "optional_application": true,
             "description": null,
             "as_skill_type": null
