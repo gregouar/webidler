@@ -1256,6 +1256,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
 ) {
     let SkillEffectType::ApplyStatus {
         status_id,
+        value,
         computed_status_triggers,
         ..
     } = &mut skill_effect.effect_type
@@ -1283,6 +1284,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
                 &mut trigger_effect,
                 effects.clone(),
                 extra_effects.clone(),
+                Some(value.min.get().midpoint(value.max.get())),
             );
             result.insert(trigger_effect.trigger_id.clone(), trigger_effect);
         }

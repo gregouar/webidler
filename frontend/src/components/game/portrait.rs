@@ -7,7 +7,7 @@ use shared::data::{
     modifier::ModifiableValue,
     monster::MonsterRarity,
     skill::DamageType,
-    trigger::TriggerEffect,
+    trigger::TriggersMap,
     values::Damage,
 };
 
@@ -32,7 +32,7 @@ pub fn CharacterPortrait(
     #[prop(into)] just_evaded: Signal<bool>,
     #[prop(into)] is_dead: Signal<bool>,
     #[prop(into)] statuses: Signal<StatusMap>,
-    #[prop(optional)] character_triggers: Option<Memo<HashMap<String, TriggerEffect>>>,
+    #[prop(optional)] character_triggers: Option<Memo<TriggersMap>>,
 ) -> impl IntoView {
     let settings: SettingsContext = expect_context();
     let heavy_effects = move || settings.uses_heavy_effects();
@@ -185,7 +185,7 @@ pub fn CharacterPortrait(
                 "w-full h-full relative isolate
             border-[1.5px] xl:border-2
             before:pointer-events-none before:absolute before:inset-[1px]
-            before:border 
+            before:border
             after:pointer-events-none after:absolute after:inset-[4px]
             after:border-[1px]
             {}",
@@ -407,7 +407,7 @@ pub fn CharacterPortrait(
                 <div class=move || {
                     format!(
                         "pointer-events-none absolute
-                         -top-[3px] xl:-top-[5px] -left-[3px] xl:-left-[5px] 
+                         -top-[3px] xl:-top-[5px] -left-[3px] xl:-left-[5px]
                          z-2 h-[8px] xl:h-[12px] w-[8px] xl:w-[12px]
                          rotate-315 border {} {}",
                         if settings.uses_heavy_effects() {
@@ -421,7 +421,7 @@ pub fn CharacterPortrait(
                 <div class=move || {
                     format!(
                         "pointer-events-none absolute
-                         -top-[3px] xl:-top-[5px] -right-[3px] xl:-right-[5px] 
+                         -top-[3px] xl:-top-[5px] -right-[3px] xl:-right-[5px]
                          z-2 h-[8px] xl:h-[12px] w-[8px] xl:w-[12px]
                          rotate-315 border {} {}",
                         if settings.uses_heavy_effects() {
@@ -435,7 +435,7 @@ pub fn CharacterPortrait(
                 <div class=move || {
                     format!(
                         "pointer-events-none absolute
-                         -bottom-[3px] xl:-bottom-[5px] -left-[3px] xl:-left-[5px] 
+                         -bottom-[3px] xl:-bottom-[5px] -left-[3px] xl:-left-[5px]
                          z-2 h-[8px] xl:h-[12px] w-[8px] xl:w-[12px]
                          rotate-315 border {} {}",
                         if settings.uses_heavy_effects() {
@@ -449,7 +449,7 @@ pub fn CharacterPortrait(
                 <div class=move || {
                     format!(
                         "pointer-events-none absolute
-                         -bottom-[3px] xl:-bottom-[5px] -right-[3px] xl:-right-[5px] 
+                         -bottom-[3px] xl:-bottom-[5px] -right-[3px] xl:-right-[5px]
                          z-2 h-[8px] xl:h-[12px] w-[8px] xl:w-[12px]
                          rotate-315 border {} {}",
                         if settings.uses_heavy_effects() {
@@ -576,7 +576,7 @@ fn StatusIcon(
     status_specs: Option<StatusSpecs>,
     stack: Signal<(usize, Damage)>,
     tooltip_position: StaticTooltipPosition,
-    character_triggers: Option<Memo<HashMap<String, TriggerEffect>>>,
+    character_triggers: Option<Memo<TriggersMap>>,
 ) -> impl IntoView {
     let status_name = {
         let status_id = status_id.clone();
@@ -607,6 +607,7 @@ fn StatusIcon(
             match status_specs.clone() {
                 Some(status_specs) => {
                     let value = status_value_range(value);
+                    let effects = character_triggers.map(|effects| effects.read());
                     view! {
                         <div class="max-w-xl text-center list-none">
                             {format_status_effects(
@@ -616,9 +617,8 @@ fn StatusIcon(
                                 None,
                                 stacks,
                                 None,
-                                character_triggers
-                                    .map(|character_triggers| character_triggers.read())
-                                    .as_deref(),
+                                None,
+                                effects.as_deref(),
                                 None,
                             )}
                         </div>

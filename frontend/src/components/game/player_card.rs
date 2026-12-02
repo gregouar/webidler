@@ -257,15 +257,7 @@ pub fn PlayerCard() -> impl IntoView {
             .read()
             .character_specs
             .triggers
-            .iter()
-            .flat_map(|(_, owned_triggers)| owned_triggers.iter())
-            .map(|owned_trigger| {
-                (
-                    owned_trigger.trigger_effect.trigger_id.clone(),
-                    owned_trigger.trigger_effect.clone(),
-                )
-            })
-            .collect()
+            .clone()
     });
 
     // Effect::new({

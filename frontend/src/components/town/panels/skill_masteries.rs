@@ -1014,6 +1014,7 @@ fn format_mastery_upgrade_effect(
                     None,
                     None,
                     None,
+                    None,
                 )}
             }.into_any())
         },

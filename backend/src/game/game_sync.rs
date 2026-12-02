@@ -88,6 +88,7 @@ pub async fn sync_update_game(
                                     .iter()
                                     .map(|skills_specs| skills_specs.targets.clone())
                                     .collect(),
+                                triggers: monster_specs.character_specs.triggers.clone(),
                             },
                         )
                     })

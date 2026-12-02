@@ -5,6 +5,7 @@ use crate::data::{
     modifier::ModifiableValue,
     player::{CharacterSpecs, CharacterState},
     skill::SkillTargetsGroup,
+    trigger::TriggersMap,
     values::NonNegative,
 };
 
@@ -40,4 +41,5 @@ pub struct MonsterState {
 pub struct MonsterSpecsPatch {
     pub character_attrs: CharacterAttrs,
     pub skill_specs_targets: Vec<Vec<SkillTargetsGroup>>,
+    pub triggers: TriggersMap,
 }

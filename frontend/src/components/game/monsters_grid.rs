@@ -4,39 +4,36 @@ use std::sync::Arc;
 use leptos::{html::*, prelude::*};
 
 use rand::RngExt;
-use shared::data::monster::MonsterRarity;
-use shared::data::skill::{DamageType, SkillEffectType, SkillType};
-use shared::data::stat_effect::{StatSkillFilter, StatStatusFilter};
-use shared::data::trigger::TriggerEffect;
-use shared::data::{character::CharacterSize, monster::MonsterSpecs, skill::SkillSpecs};
+
+use shared::data::{
+    character::CharacterSize,
+    monster::{MonsterRarity, MonsterSpecs},
+    skill::{DamageType, SkillSpecs, SkillType},
+    stat_effect::{StatSkillFilter, StatStatusFilter},
+};
 use strum::IntoEnumIterator;
 
-use crate::assets::img_asset;
-use crate::components::icons::monster_tags::{
-    ArmorIcon, EvadeIcon, LifeRegenIcon, ResilientIcon, ShieldIcon,
-};
-use crate::components::settings::{GraphicsQuality, SettingsContext};
-use crate::components::shared::tooltips::effects_tooltip;
-use crate::components::shared::tooltips::skill_tooltip::skill_type_str;
-use crate::components::shared::{
-    resources::{ResourceReward, ResourceRewardOverlay, show_resource_reward},
-    skills::SkillProgressBar,
-};
-use crate::components::ui::progress_bars::predictive_cooldown;
-use crate::components::{
-    shared::tooltips::SkillTooltip,
-    ui::{
-        number::format_number,
-        progress_bars::HorizontalProgressBar,
-        tooltip::{
-            DynamicTooltipContext, DynamicTooltipPosition, StaticTooltip, StaticTooltipPosition,
-            TooltipLongPress,
+use crate::{
+    assets::img_asset,
+    components::{
+        game::{GameContext, portrait::CharacterPortrait},
+        icons::monster_tags::{ArmorIcon, EvadeIcon, LifeRegenIcon, ResilientIcon, ShieldIcon},
+        settings::{GraphicsQuality, SettingsContext},
+        shared::{
+            resources::{ResourceReward, ResourceRewardOverlay, show_resource_reward},
+            skills::SkillProgressBar,
+            tooltips::{SkillTooltip, effects_tooltip, skill_tooltip::skill_type_str},
+        },
+        ui::{
+            number::format_number,
+            progress_bars::{HorizontalProgressBar, predictive_cooldown},
+            tooltip::{
+                DynamicTooltipContext, DynamicTooltipPosition, StaticTooltip,
+                StaticTooltipPosition, TooltipLongPress,
+            },
         },
     },
 };
-
-use super::GameContext;
-use super::portrait::CharacterPortrait;
 
 #[component]
 pub fn MonstersGrid() -> impl IntoView {
@@ -76,32 +73,6 @@ pub fn MonstersGrid() -> impl IntoView {
         !game_context.player_state.read().character_state.is_alive
             || game_context.area_state.read().going_back != 0
             || game_context.grind_rewards.read().is_some()
-    });
-
-    let player_skill_triggers = Memo::new(move |_| {
-        game_context
-            .player_specs
-            .read()
-            .character_specs
-            .skills_specs
-            .iter()
-            .flat_map(|skill| &skill.targets)
-            .flat_map(|target| &target.effects)
-            .filter_map(|effect| match &effect.effect_type {
-                SkillEffectType::ApplyStatus {
-                    computed_status_triggers: Some(triggers),
-                    ..
-                } => Some(triggers),
-                _ => None,
-            })
-            .fold(HashMap::new(), |mut result, triggers| {
-                result.extend(
-                    triggers
-                        .iter()
-                        .map(|(id, effect)| (id.clone(), effect.clone())),
-                );
-                result
-            })
     });
 
     view! {
@@ -159,11 +130,7 @@ pub fn MonstersGrid() -> impl IntoView {
                                         x_pos,
                                         y_pos,
                                     )>
-                                        <MonsterCard
-                                            specs=specs
-                                            index=index
-                                            player_skill_triggers
-                                        />
+                                        <MonsterCard specs=specs index=index />
                                     </div>
                                 }
                             }}
@@ -252,13 +219,17 @@ fn MonsterFeedbackOverlay(
 }
 
 #[component]
-fn MonsterCard(
-    specs: MonsterSpecs,
-    index: usize,
-    player_skill_triggers: Memo<HashMap<String, TriggerEffect>>,
-) -> impl IntoView {
+fn MonsterCard(specs: MonsterSpecs, index: usize) -> impl IntoView {
     let game_context: GameContext = expect_context();
     let settings: SettingsContext = expect_context();
+    let character_triggers = Memo::new(move |_| {
+        game_context.monster_specs.with(|monsters| {
+            monsters
+                .get(index)
+                .map(|monster| monster.character_specs.triggers.clone())
+                .unwrap_or_default()
+        })
+    });
 
     let monster_name = specs.character_specs.character_static.name.clone();
     let is_big = match specs.character_specs.character_static.size {
@@ -558,7 +529,7 @@ fn MonsterCard(
                         just_evaded=just_evaded
                         is_dead=is_dead
                         statuses=statuses
-                        character_triggers=player_skill_triggers
+                        character_triggers
                     />
                 // enable_blink=true
                 </div>

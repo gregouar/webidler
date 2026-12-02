@@ -787,6 +787,7 @@ pub fn format_skill_effect(
                                 modifiers,
                                 // effects_map,
                                 computed_status_triggers.as_ref(),
+                                None,
                                 trigger_status_value,
                     );
 

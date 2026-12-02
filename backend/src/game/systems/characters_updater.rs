@@ -645,7 +645,7 @@ pub fn extend_triggers_from_skills_and_statuses(
             continue;
         };
 
-        for status_effect in status_specs.effects.iter() {
+        for status_effect in &status_specs.effects {
             if let StatusEffectType::Trigger {
                 trigger_specs,
                 inherit_owner_effects,
@@ -701,7 +701,7 @@ mod tests {
     use shared::data::{
         character_status::StatusState,
         modifier::Modifier,
-        skill::SkillEffectType,
+        skill::{SkillEffect, SkillEffectType},
         stat_effect::{StatConverterSpecs, StatSkillFilter},
     };
 
@@ -726,6 +726,17 @@ mod tests {
             ..Default::default()
         };
         let mut character_specs = CharacterSpecs::default();
+        let flat_damage = StatEffect {
+            stat: StatType::Damage {
+                skill_filter: Default::default(),
+                damage_type: Some(DamageType::Physical.into()),
+                min_max: None,
+                is_hit: Some(true),
+            },
+            modifier: Modifier::Flat,
+            value: 2.0,
+            bypass_ignore: false,
+        };
         let conversion = StatEffect {
             stat: StatType::StatConverter(StatConverterSpecs {
                 source: StatConverterSource::Damage {
@@ -749,13 +760,14 @@ mod tests {
             value: 50.0,
             bypass_ignore: false,
         };
+        let player_effects = [flat_damage, conversion];
 
         extend_triggers_from_skills_and_statuses(
             &statuses_store,
             CharacterId::Monster(0),
             &mut character_specs,
             &character_state,
-            &[conversion],
+            &player_effects,
         );
 
         let trigger = character_specs.triggers.effects_iter_mut().next().unwrap();
@@ -764,7 +776,140 @@ mod tests {
         };
         let physical = damage.get(DamageType::Physical).unwrap();
         let fire = damage.get(DamageType::Fire).unwrap();
-        assert_eq!((physical.min.get(), physical.max.get()), (2.0, 4.0));
-        assert_eq!((fire.min.get(), fire.max.get()), (2.0, 4.0));
+        assert_eq!((physical.min.get(), physical.max.get()), (3.0, 5.0));
+        assert_eq!((fire.min.get(), fire.max.get()), (3.0, 5.0));
+    }
+
+    #[test]
+    fn bees_status_effects_round_trip_with_converted_damage() {
+        let mut statuses: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/skills/spells_statuses.json"))
+                .unwrap();
+        let boots_statuses: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/statuses/items_boots.json"))
+                .unwrap();
+        statuses["storm_claquettes"] = boots_statuses["storm_claquettes"].clone();
+        let statuses_store: StatusesStore = serde_json::from_value(statuses).unwrap();
+        let helmets: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/items/helmets.json")).unwrap();
+        let crown = &helmets["treasure_crown"]["affixes"];
+        let mut storm_more = crown["unique_2"]["effects"][0].clone();
+        storm_more["value"] = storm_more["value"][1].clone();
+        let passives: serde_json::Value =
+            serde_json::from_str(include_str!("../../../../data/passives/passives.json")).unwrap();
+        let mut player_effects: Vec<StatEffect> = serde_json::from_value(
+            passives["default"]["nodes"]["453ed12d-79ee-421f-aaca-fc21f58dc2d9"]["effects"].clone(),
+        )
+        .unwrap();
+        player_effects.push(serde_json::from_value(storm_more).unwrap());
+        player_effects
+            .push(serde_json::from_value(crown["unique_4"]["effects"][0].clone()).unwrap());
+
+        let stack = |value: f64| StatusState {
+            owner: CharacterId::Player,
+            value: value.into(),
+            duration: 40.0.into(),
+            skill_type: SkillType::Spell,
+            base_value: value.into(),
+            elapsed_escalation: Default::default(),
+            max_duration: 40.0.into(),
+            escalation: Default::default(),
+        };
+        player_effects.extend(statuses_controller::generate_effects_from_statuses(
+            &statuses_store,
+            &[("storm_claquettes".into(), vec![stack(100.0)])].into(),
+        ));
+
+        let range = |damage: &shared::data::stat_effect::DamageMap, kind| {
+            let range = damage.get(kind).unwrap();
+            (range.min.get(), range.max.get())
+        };
+
+        let mut application: SkillEffect =
+            serde_json::from_str(r#"{"ApplyStatus":{"status_id":"bees","value":400}}"#).unwrap();
+        skills_updater::compute_skill_specs_effects(
+            &statuses_store,
+            &"summon_bees".into(),
+            SkillType::Spell,
+            &mut application,
+            player_effects.iter(),
+        );
+        let SkillEffectType::ApplyStatus {
+            computed_status_triggers: Some(previews),
+            ..
+        } = application.effect_type
+        else {
+            panic!("Bees should have a computed trigger preview");
+        };
+        let preview = &previews["bees"];
+        assert!(preview.modifiers.is_empty());
+        let SkillEffectType::FlatDamage {
+            damage: preview_damage,
+            ..
+        } = &preview.effects[0].effect_type
+        else {
+            panic!("Bees should preview a hit");
+        };
+
+        let sync_trigger = |status_id: &str, stacks: Vec<StatusState>| {
+            let status_id = status_id.into();
+            let status_specs = statuses_store.get(&status_id).unwrap();
+            let StatusEffectType::Trigger { trigger_specs, .. } =
+                &status_specs.effects[0].status_effect_type
+            else {
+                panic!("Bees should define a trigger");
+            };
+            let character_state = CharacterState {
+                statuses: [(status_id, stacks)].into(),
+                ..Default::default()
+            };
+            let mut character_specs = CharacterSpecs::default();
+            extend_triggers_from_skills_and_statuses(
+                &statuses_store,
+                CharacterId::Monster(0),
+                &mut character_specs,
+                &character_state,
+                &player_effects,
+            );
+            let patch = shared::data::monster::MonsterSpecsPatch {
+                character_attrs: character_specs.character_attrs,
+                skill_specs_targets: Vec::new(),
+                triggers: character_specs.triggers,
+            };
+            let payload = rmp_serde::to_vec(&patch).unwrap();
+            let patch: shared::data::monster::MonsterSpecsPatch =
+                rmp_serde::from_slice(&payload).unwrap();
+            patch
+                .triggers
+                .get(
+                    &trigger_specs.trigger,
+                    &trigger_specs.trigger_effect.trigger_id,
+                )
+                .unwrap()
+                .effects
+                .clone()
+        };
+        let effects = sync_trigger("bees", vec![stack(100.0), stack(300.0)]);
+        let SkillEffectType::FlatDamage { damage, .. } = &effects[0].effect_type else {
+            panic!("Bees should sync a computed hit");
+        };
+        assert_eq!(range(damage, DamageType::Physical), (4.0, 8.0));
+        assert_eq!(range(damage, DamageType::Storm), (2.0, 30.0));
+        for kind in [DamageType::Physical, DamageType::Storm] {
+            assert_eq!(range(preview_damage, kind), range(damage, kind));
+        }
+        assert_eq!(
+            damage.get(DamageType::Storm).unwrap().lucky_chance.get(),
+            100.0
+        );
+        let poison_effects = sync_trigger("bees_poison", vec![stack(400.0)]);
+        let SkillEffectType::ApplyStatus {
+            status_id, value, ..
+        } = &poison_effects[0].effect_type
+        else {
+            panic!("Stinging Bees should sync a computed status application");
+        };
+        assert_eq!(status_id.as_str(), "bees_poison_damage");
+        assert_eq!((value.min.get(), value.max.get()), (8.0, 16.0));
     }
 }

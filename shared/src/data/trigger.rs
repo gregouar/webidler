@@ -40,6 +40,14 @@ impl TriggersMap {
         self.0.iter()
     }
 
+    pub fn get(&self, event: &EventTrigger, trigger_id: &str) -> Option<&TriggerEffect> {
+        self.0
+            .get(event)?
+            .iter()
+            .map(|trigger| &trigger.trigger_effect)
+            .find(|effect| effect.trigger_id == trigger_id)
+    }
+
     pub fn effects_iter_mut(&mut self) -> impl Iterator<Item = &mut TriggerEffect> {
         self.0.values_mut().flat_map(|owned_effects| {
             owned_effects

@@ -1,6 +1,9 @@
+use std::borrow::Cow;
+
 use shared::data::{
     character_status::StatusState,
-    modifier::ModifiableValue,
+    modifier::{ModifiableValue, Modifier},
+    skill::SkillEffectType,
     stat_effect::{StatEffect, StatType},
     trigger::{TriggerEffect, TriggerEffectModifier, TriggerEffectModifierSource},
 };
@@ -18,6 +21,7 @@ pub fn compute_trigger_specs_effects<'a>(
         trigger_effect,
         effects,
         std::iter::empty(),
+        None,
     );
 }
 
@@ -56,10 +60,50 @@ pub fn compute_trigger_specs_effects_with_extra<'a, 'b>(
     trigger_effect: &mut TriggerEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
     extra_effects: impl Iterator<Item = &'b StatEffect> + Clone,
+    status_value: Option<f64>,
 ) {
     apply_trigger_effect_modifiers(trigger_effect, effects.clone());
     apply_trigger_effect_modifiers(trigger_effect, extra_effects.clone());
-    compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects);
+
+    let Some(value) = status_value.filter(|value| {
+        *value > 0.0
+            && trigger_effect
+                .effects
+                .iter()
+                .any(|effect| matches!(effect.effect_type, SkillEffectType::FlatDamage { .. }))
+    }) else {
+        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects);
+        return;
+    };
+
+    let mut extra_effects = Some(extra_effects);
+    let mut combined_effects = Vec::new();
+    trigger_effect.modifiers.retain(|modifier| {
+        if modifier.source == TriggerEffectModifierSource::TriggerStatusValue
+            && modifier.modifier == Modifier::Flat
+            && matches!(modifier.stat, StatType::Damage { is_hit, .. } if is_hit != Some(false))
+            && let Some(effect) = resolve_trigger_modifier(modifier, value)
+        {
+            if let Some(extra_effects) = extra_effects.take() {
+                combined_effects.extend(extra_effects.map(Cow::Borrowed));
+            }
+            combined_effects.push(Cow::Owned(effect));
+            // The tooltip displays the computed range for this modifier.
+            return false;
+        }
+        true
+    });
+
+    if let Some(extra_effects) = extra_effects {
+        compute_trigger_skill_effects(statuses_store, trigger_effect, effects, extra_effects);
+    } else {
+        compute_trigger_skill_effects(
+            statuses_store,
+            trigger_effect,
+            effects,
+            combined_effects.iter().map(Cow::as_ref),
+        );
+    }
 }
 
 fn compute_trigger_skill_effects<'a, 'b>(
@@ -132,12 +176,7 @@ pub(super) fn compute_status_trigger_specs_effects<'a>(
                 _ => return None,
             };
 
-            (source_value > 0.0).then(|| StatEffect {
-                stat: modifier.stat.clone(),
-                modifier: modifier.modifier,
-                value: source_value * modifier.factor,
-                bypass_ignore: true,
-            })
+            resolve_trigger_modifier(modifier, source_value)
         })
         .collect();
 
@@ -150,4 +189,13 @@ pub(super) fn compute_status_trigger_specs_effects<'a>(
         effects,
         stack_effects.iter(),
     );
+}
+
+fn resolve_trigger_modifier(modifier: &TriggerEffectModifier, value: f64) -> Option<StatEffect> {
+    (value > 0.0).then(|| StatEffect {
+        stat: modifier.stat.clone(),
+        modifier: modifier.modifier,
+        value: value * modifier.factor,
+        bypass_ignore: true,
+    })
 }
