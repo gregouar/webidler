@@ -5,13 +5,17 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
 
 use leptos_use_storage::use_session_storage;
-use shared::data::{
-    area::StartAreaConfig,
-    cosmetics::CosmeticType,
-    grind::QuestSpecs,
-    item::{ItemCategory, ItemSpecs},
-    pets::PetButton,
-    user::UserGrindArea,
+use shared::{
+    data::{
+        area::StartAreaConfig,
+        cosmetics::CosmeticType,
+        grind::QuestSpecs,
+        item::{ItemCategory, ItemSpecs},
+        pets::PetButton,
+        user::UserGrindArea,
+    },
+    http::client::UpdateCharacterRequest,
+    types::Username,
 };
 
 use crate::{
@@ -26,6 +30,7 @@ use crate::{
         },
         settings::SettingsContext,
         shared::{
+            character_editor::CharacterEditor,
             inventory::InventoryEquipFilter,
             pets::PetSprite,
             skills::{SkillMasteryCard, skill_specs_with_mastery},
@@ -50,6 +55,24 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
     let open_grind_panel = RwSignal::new(false);
     let selected_area = RwSignal::new(None);
 
+    let open_character_editor = RwSignal::new(false);
+    let selected_character_id = RwSignal::new(None);
+    let selected_character_name = RwSignal::new(None);
+    let selected_character_portrait = RwSignal::new(None);
+    let selected_character_title = RwSignal::new(None);
+    let selected_character_badge = RwSignal::new(None);
+    let edit_character = (!view_only).then(|| {
+        Callback::new(move |()| {
+            let character = town_context.character.read_untracked();
+            selected_character_id.set(Some(character.character_id));
+            selected_character_name.set(Username::try_new(&character.name).ok());
+            selected_character_portrait.set(Some(character.portrait.clone()));
+            selected_character_title.set(character.cosmetics.title.clone());
+            selected_character_badge.set(character.cosmetics.badge.clone());
+            open_character_editor.set(true);
+        })
+    });
+
     Effect::new(move || {
         if selected_area.read().is_some() {
             open_grind_panel.set(true)
@@ -58,12 +81,36 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
 
     view! {
         <StartGrindPanel open=open_grind_panel selected_area />
+        {edit_character.map(|_| {
+            view! {
+                <CharacterEditor
+                    open=open_character_editor
+                    user_id=town_context.character.read_untracked().user_id
+                    on_saved=Callback::new(move |update: Option<UpdateCharacterRequest>| {
+                        if let Some(update) = update {
+                            town_context.character_cosmetics.set(update.cosmetics.clone());
+                            town_context.character.update(|character| {
+                                character.name = update.name.to_string();
+                                character.portrait = update.portrait;
+                                character.cosmetics = update.cosmetics;
+                            });
+                        }
+                    })
+                    selected_character_id
+                    selected_character_name
+                    selected_character_portrait
+                    selected_character_title
+                    selected_character_badge
+                    user_unlocks=town_context.user_unlocks
+                />
+            }
+        })}
 
         <div class="absolute inset-0 p-1 xl:p-4">
             <div class="relative w-full max-h-full flex justify-between gap-1 xl:gap-4 ">
                 <div class="relative w-1/3 min-w-0">
                     <div class="absolute inset-0 flex flex-col gap-1 xl:gap-4">
-                        <PlayerCard />
+                        <PlayerCard on_edit=edit_character />
                         {if view_only {
                             view! { <ChatPanel pinnable=true /> }
                         } else {
@@ -185,7 +232,7 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
 }
 
 #[component]
-fn PlayerCard() -> impl IntoView {
+fn PlayerCard(#[prop(optional_no_strip)] on_edit: Option<Callback<()>>) -> impl IntoView {
     let town_context = expect_context::<TownContext>();
 
     view! {
@@ -194,7 +241,7 @@ fn PlayerCard() -> impl IntoView {
 
             <div class="flex-1 min-h-0 flex justify-around items-stretch gap-1 xl:gap-2">
                 <div class="flex flex-col gap-1 xl:gap-2">
-                    <div class="flex-1 min-h-0">
+                    <div class="relative flex-1 min-h-0">
                         {move || {
                             view! {
                                 <CharacterPortrait
@@ -209,6 +256,19 @@ fn PlayerCard() -> impl IntoView {
                                 />
                             }
                         }}
+                        {on_edit.map(|on_edit| {
+                            view! {
+                                <div class="absolute top-2 left-2 z-10 xl:top-3 xl:left-3">
+                                    <MenuButton
+                                        button_type="button"
+                                        title="Edit Character"
+                                        on:click=move |_| on_edit.run(())
+                                    >
+                                        "Edit"
+                                    </MenuButton>
+                                </div>
+                            }
+                        })}
                     </div>
                 </div>
             </div>

@@ -227,7 +227,12 @@
                     "OnReceiveStatus"       : {"status_id": "blast_charge", "is_max_stacks": true},
                     "effects"               : [
                         {
-                            "FlatDamage"         : { "crit_chance": 10, "crit_damage": 100, "damage": {"Fire": 0} },
+                            "FlatDamage"         : {
+                                "crit_chance": 10,
+                                "crit_damage": 100,
+                                "damage"     : {"Fire": 0},
+                                "unblockable": true
+                            },
                             "ignore_stat_effects": []
                         }
                     ],
@@ -255,7 +260,12 @@
                     "OnDeath"               : "Me",
                     "effects"               : [
                         {
-                            "FlatDamage"         : { "crit_chance": 10, "crit_damage": 100, "damage": {"Fire": 0} },
+                            "FlatDamage"         : {
+                                "crit_chance": 10,
+                                "crit_damage": 100,
+                                "damage"     : {"Fire": 0},
+                                "unblockable": true
+                            },
                             "ignore_stat_effects": []
                         }
                     ],

@@ -2,6 +2,7 @@ pub mod account;
 pub mod achievements;
 pub mod affix_filters;
 pub mod bag_grid;
+pub mod character_editor;
 pub mod inventory;
 pub mod item_card;
 pub mod item_filters;

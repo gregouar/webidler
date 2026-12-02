@@ -49,7 +49,7 @@ pub fn apply_trigger_effects(
         // tracing::warn!("{:#?}", trigger_context);
         let trigger_effect = trigger_context.owned_trigger.trigger_effect;
 
-        if trigger_context.trigger_depth > 3 {
+        if trigger_context.trigger_depth > 4 {
             tracing::error!(
                 "Trigger reached max depth: {:?}",
                 &trigger_effect.trigger_id

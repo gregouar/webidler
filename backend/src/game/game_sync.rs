@@ -2,6 +2,7 @@ use anyhow::Result;
 
 use shared::{
     data::{
+        character::CharacterSpecs,
         cosmetics::CharacterCosmetics,
         monster::MonsterSpecsPatch,
         passive::PurchasedNodes,
@@ -14,6 +15,79 @@ use shared::{
 use super::game_data::GameInstanceData;
 
 use crate::websocket::WebSocketConnection;
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MonsterSpecsPatchMask(u8);
+
+impl MonsterSpecsPatchMask {
+    pub fn is_empty(&self) -> bool {
+        self.0 == 0
+    }
+
+    pub fn insert(&mut self, index: usize) {
+        assert!(
+            index < u8::BITS as usize,
+            "monster index exceeds patch mask capacity"
+        );
+        self.0 |= 1 << index;
+    }
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub struct MonsterSpecsPatchMasks {
+    pub attrs: MonsterSpecsPatchMask,
+    pub skills: MonsterSpecsPatchMask,
+    pub triggers: MonsterSpecsPatchMask,
+}
+
+impl MonsterSpecsPatchMasks {
+    pub fn is_empty(&self) -> bool {
+        let Self {
+            attrs,
+            skills,
+            triggers,
+        } = self;
+
+        attrs.is_empty() && skills.is_empty() && triggers.is_empty()
+    }
+
+    pub fn insert_changes(
+        &mut self,
+        index: usize,
+        before: &CharacterSpecs,
+        after: &CharacterSpecs,
+    ) {
+        if before.character_attrs != after.character_attrs {
+            self.attrs.insert(index);
+        }
+        if before
+            .skills_specs
+            .iter()
+            .map(|skill| &skill.targets)
+            .ne(after.skills_specs.iter().map(|skill| &skill.targets))
+        {
+            self.skills.insert(index);
+        }
+        if before.triggers != after.triggers {
+            self.triggers.insert(index);
+        }
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (u8, bool, bool, bool)> + '_ {
+        let changed = self.attrs.0 | self.skills.0 | self.triggers.0;
+        (0..u8::BITS as u8)
+            .filter(move |&index| changed & (1 << index) != 0)
+            .map(|index| {
+                let bit = 1 << index;
+                (
+                    index,
+                    self.attrs.0 & bit != 0,
+                    self.skills.0 & bit != 0,
+                    self.triggers.0 & bit != 0,
+                )
+            })
+    }
+}
 
 #[allow(clippy::too_many_arguments)]
 pub async fn sync_init_game(
@@ -66,34 +140,35 @@ pub async fn sync_update_game(
         return Ok(false);
     }
 
-    let monster_specs_patch = (!game_data.monster_specs_to_patch.is_empty()).then(|| {
-        game_data
-            .monster_specs_to_patch
-            .take_indices()
-            .filter_map(|monster_idx| {
-                game_data
-                    .monster_specs
-                    .get(monster_idx as usize)
-                    .map(|monster_specs| {
-                        (
-                            monster_idx,
-                            MonsterSpecsPatch {
-                                character_attrs: monster_specs
-                                    .character_specs
-                                    .character_attrs
-                                    .clone(),
-                                skill_specs_targets: monster_specs
-                                    .character_specs
+    let monster_specs = game_data.monster_base_specs.sync();
+    let monster_specs_to_patch = std::mem::take(&mut game_data.monster_specs_to_patch);
+
+    let monster_specs_patch =
+        (!monster_specs_to_patch.is_empty() && monster_specs.is_none()).then(|| {
+            monster_specs_to_patch
+                .iter()
+                .filter_map(|(index, attrs, skills, triggers)| {
+                    let character_specs = &game_data
+                        .monster_specs
+                        .get(usize::from(index))?
+                        .character_specs;
+                    Some((
+                        index,
+                        MonsterSpecsPatch {
+                            character_attrs: attrs.then(|| character_specs.character_attrs.clone()),
+                            skill_specs_targets: skills.then(|| {
+                                character_specs
                                     .skills_specs
                                     .iter()
-                                    .map(|skills_specs| skills_specs.targets.clone())
-                                    .collect(),
-                            },
-                        )
-                    })
-            })
-            .collect()
-    });
+                                    .map(|skill| skill.targets.clone())
+                                    .collect()
+                            }),
+                            triggers: triggers.then(|| character_specs.triggers.clone()),
+                        },
+                    ))
+                })
+                .collect()
+        });
 
     let message = SyncGameStateMessage {
         area_state: game_data.area_state.sync(),
@@ -106,7 +181,7 @@ pub async fn sync_update_game(
         auto_skills: game_data.player_controller.auto_skills.sync(),
         player_resources: game_data.player_resources.sync(),
         player_stamina: game_data.player_stamina,
-        monster_specs: game_data.monster_base_specs.sync(),
+        monster_specs,
         monster_specs_patch,
         monster_states: game_data.monster_states.clone(),
         queued_loot: game_data.queued_loot.sync(),

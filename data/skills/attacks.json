@@ -47,6 +47,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": null,
+                "item_slot": null,
                 "range": null,
                 "shape": null,
                 "repeat": null
@@ -331,6 +332,7 @@
               "status_id": "poison_coating",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -494,6 +496,7 @@
               "status_id": "poison",
               "value": 0.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -562,6 +565,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": null,
+                "item_slot": null,
                 "range": null,
                 "shape": null,
                 "repeat": null
@@ -690,6 +694,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": null,
+                "item_slot": null,
                 "range": null,
                 "shape": null,
                 "repeat": null
@@ -867,6 +872,7 @@
               "status_id": "pyroclastic_infusion",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1284,7 +1290,7 @@
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
-            "independent_application": false,
+            "independent_application": true,
             "optional_application": true,
             "description": null,
             "as_skill_type": null
@@ -1301,6 +1307,7 @@
                 15.0
               ],
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1309,7 +1316,7 @@
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
-            "independent_application": false,
+            "independent_application": true,
             "optional_application": false,
             "description": null,
             "as_skill_type": null
@@ -1576,6 +1583,7 @@
               "status_id": "poison",
               "value": 0.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1660,6 +1668,7 @@
               "status_id": "sharpen_weapon",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1769,6 +1778,7 @@
               "status_id": "taunt",
               "value": 20.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,

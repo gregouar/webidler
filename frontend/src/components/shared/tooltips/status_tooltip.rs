@@ -1,4 +1,4 @@
-use std::{collections::HashMap, matches};
+use std::collections::HashMap;
 
 use leptos::{html::*, prelude::*};
 
@@ -7,7 +7,10 @@ use shared::data::{
     character_status::{StatusEffect, StatusEffectType, StatusId, StatusModifier, StatusSpecs},
     modifier::{ModifiableValue, Modifier},
     stat_effect::StatEffect,
-    trigger::{TriggerEffect, TriggerEffectModifier, TriggerSpecs},
+    trigger::{
+        TriggerEffect, TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs,
+        TriggersMap,
+    },
     values::Damage,
 };
 
@@ -31,7 +34,8 @@ pub fn format_status_effects(
     stacks: usize,
     modifiers: Option<&[TriggerEffectModifier]>,
     // effects_map: Option<&EffectsMap>,
-    character_triggers: Option<&HashMap<String, TriggerEffect>>,
+    preview_triggers: Option<&HashMap<String, TriggerEffect>>,
+    live_triggers: Option<&TriggersMap>,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
 ) -> Option<impl IntoView + use<>> {
     // let value_factor = effects_map.map(|effects_map| {
@@ -49,7 +53,11 @@ pub fn format_status_effects(
         return Some("".into_any());
     }
 
-    let effect_lines = group_status_triggers_by_id(status_specs.effects.clone())
+    let trigger_display = StatusTriggerDisplay {
+        preview: preview_triggers,
+        live: live_triggers,
+    };
+    let effect_lines = group_status_triggers_by_id(status_specs.effects)
         .into_iter()
         .filter_map(|status_effects| {
             if status_effects.len() == 1 {
@@ -63,7 +71,7 @@ pub fn format_status_effects(
                     value_factor,
                     modifiers,
                     // effects_map,
-                    character_triggers,
+                    trigger_display,
                     stacks,
                     trigger_status_value,
                 )
@@ -74,7 +82,7 @@ pub fn format_status_effects(
                     status_effects,
                     value,
                     modifiers,
-                    character_triggers,
+                    trigger_display,
                     stacks,
                 )
                 .map(|line| line.into_any())
@@ -138,12 +146,51 @@ fn group_status_triggers_by_id(status_effects: Vec<StatusEffect>) -> Vec<Vec<Sta
     groups
 }
 
+#[derive(Clone, Copy)]
+struct StatusTriggerDisplay<'a> {
+    preview: Option<&'a HashMap<String, TriggerEffect>>,
+    live: Option<&'a TriggersMap>,
+}
+
+impl StatusTriggerDisplay<'_> {
+    fn resolve(
+        self,
+        mut trigger: TriggerSpecs,
+        inherits_effects: bool,
+        show_base: bool,
+    ) -> Option<TriggerSpecs> {
+        let trigger_id = &trigger.trigger_effect.trigger_id;
+        if let Some(computed) = self
+            .live
+            .and_then(|triggers| triggers.get(&trigger.trigger, trigger_id))
+        {
+            trigger.trigger_effect.clone_from(computed);
+            trigger.trigger_effect.modifiers.retain(|modifier| {
+                !matches!(
+                    modifier.source,
+                    TriggerEffectModifierSource::TriggerStatusValue
+                        | TriggerEffectModifierSource::TriggerStatusDuration
+                        | TriggerEffectModifierSource::TriggerStatusStacks { .. }
+                )
+            });
+            return Some(trigger);
+        }
+        if inherits_effects
+            && let Some(computed) = self.preview.and_then(|triggers| triggers.get(trigger_id))
+        {
+            trigger.trigger_effect = computed.clone();
+            return Some(trigger);
+        }
+        show_base.then_some(trigger)
+    }
+}
+
 fn format_status_trigger_group(
     status_name: &str,
     status_effects: Vec<StatusEffect>,
     skill_value: &ChanceRange<ModifiableValue<Damage>>,
     modifiers: Option<&[TriggerEffectModifier]>,
-    character_triggers: Option<&HashMap<String, TriggerEffect>>,
+    trigger_display: StatusTriggerDisplay<'_>,
     stacks: usize,
 ) -> Option<impl IntoView + use<>> {
     let triggers = status_effects
@@ -159,17 +206,11 @@ fn format_status_trigger_group(
                 return None;
             };
 
-            if (inherit_owner_effects || inherit_player_effects)
-                && let Some(trigger_effect) = character_triggers
-                    .and_then(|triggers| triggers.get(&trigger_specs.trigger_effect.trigger_id))
-            {
-                return Some(TriggerSpecs {
-                    trigger_effect: trigger_effect.clone(),
-                    ..*trigger_specs
-                });
-            }
-
-            (value != (0.0, 0.0) || modifiers.is_some()).then_some(*trigger_specs)
+            trigger_display.resolve(
+                *trigger_specs,
+                inherit_owner_effects || inherit_player_effects,
+                value != (0.0, 0.0) || modifiers.is_some(),
+            )
         })
         .collect::<Vec<_>>();
 
@@ -185,7 +226,7 @@ fn format_status_effect_line(
     value_factor: Option<f64>,
     modifiers: Option<&[TriggerEffectModifier]>,
     // effects_map: Option<&EffectsMap>,
-    character_triggers: Option<&HashMap<String, TriggerEffect>>,
+    trigger_display: StatusTriggerDisplay<'_>,
     stacks: usize,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
 ) -> Option<impl IntoView + use<>> {
@@ -339,53 +380,12 @@ fn format_status_effect_line(
             inherit_owner_effects,
             inherit_player_effects,
         } => {
-            if (inherit_owner_effects || inherit_player_effects)
-                && let Some(character_triggers) = character_triggers
-                && let Some(trigger_effect) =
-                    character_triggers.get(&trigger_specs.trigger_effect.trigger_id)
-            // && let Some(owned_trigger) = character_triggers
-            //     .iter()
-            //     .flat_map(|(_, triggers)| triggers)
-            //     .find(|trigger| {
-            //         trigger.trigger_effect.trigger_id == trigger_specs.trigger_effect.trigger_id
-            //     })
-            {
-                return Some(
-                    format_trigger(
-                        TriggerSpecs {
-                            trigger_effect: trigger_effect.clone(),
-                            ..*trigger_specs
-                        },
-                        false,
-                        // effects_map,
-                        Some(status_name),
-                        Some(skill_value),
-                    )
-                    .into_any(),
-                );
-            }
-
-            if value == (0.0, 0.0) && modifiers.is_none() {
-                return None;
-            }
-
-            Some(
-                format_trigger(
-                    *trigger_specs,
-                    false,
-                    // effects_map,
-                    Some(status_name),
-                    Some(skill_value),
-                )
-                .into_any(),
-            )
-            // view! {
-            //     <span>
-            //         {format_min_max_f64(value.0, value.1)} " " {trigger_text(*trigger_specs)}
-            //         {trigger_value_str}
-            //     </span>
-            // }
-            // .into_any()
+            let trigger = trigger_display.resolve(
+                *trigger_specs,
+                inherit_owner_effects || inherit_player_effects,
+                value != (0.0, 0.0) || modifiers.is_some(),
+            )?;
+            Some(format_trigger(trigger, false, Some(status_name), Some(skill_value)).into_any())
         }
     }
 }

@@ -476,16 +476,19 @@
           }
         ]
       },
-      "crit_chance"   : {
-        "title"       : "Critical Hit Damage",
-        "base_cost"   : 2,
-        "upgrade_cost": 2,
-        "max_level"   : 10,
+      "unblockable"   : {
+        "title"       : "Unquenchable",
+        "base_cost"   : 5,
+        "upgrade_cost": 0,
+        "max_level"   : 1,
         "effects"     : [
           {
-            "value"        : 10,
-            "upgrade_value": 10,
-            "StatEffect"   : { "stat": {"CritDamage": {}}, "modifier": "More" }
+            "value"        : 1,
+            "upgrade_value": 0,
+            "StatEffect"   : {
+              "stat"    : { "SkillEffectModifier": {"skill_id": "fireball", "unblockable": true} },
+              "modifier": "Flat"
+            }
           }
         ]
       },
@@ -546,12 +549,12 @@
       "combustion"    : {
         "title"       : "Total Combustion",
         "base_cost"   : 10,
-        "upgrade_cost": 0,
-        "max_level"   : 1,
+        "upgrade_cost": 10,
+        "max_level"   : 3,
         "effects"     : [
           {
             "value"        : 1,
-            "upgrade_value": 0,
+            "upgrade_value": 1,
             "StatEffect"   : {
               "stat"    : {
                 "SkillConditionalModifier": {

@@ -14,7 +14,6 @@ use shared::{
             EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType, ToDamageTypes,
             compare_options,
         },
-        trigger::TriggerEffectModifierSource,
         values::Damage,
     },
 };
@@ -646,7 +645,7 @@ pub fn extend_triggers_from_skills_and_statuses(
             continue;
         };
 
-        for status_effect in status_specs.effects.iter() {
+        for status_effect in &status_specs.effects {
             if let StatusEffectType::Trigger {
                 trigger_specs,
                 inherit_owner_effects,
@@ -667,49 +666,12 @@ pub fn extend_triggers_from_skills_and_statuses(
                     [].iter()
                 };
 
-                // Mandatory to compute skill effects even if modifier_effects is empty to
-                // initialize trigger status with base values
-                triggers_updater::compute_trigger_specs_effects(
+                triggers_updater::compute_status_trigger_specs_effects(
                     statuses_store,
                     &mut trigger_effect,
                     owner_effects.chain(player_effects),
+                    status_stacks,
                 );
-
-                // Compute modifiers effects as a second step in case we added some from owner effects
-                let modifier_effects: Vec<_> = trigger_effect
-                    .modifiers
-                    .iter()
-                    .filter_map(|modifier_effect| {
-                        let modifier_value = match modifier_effect.source {
-                            TriggerEffectModifierSource::TriggerStatusValue => status_stacks
-                                .iter()
-                                .map(|status_stack| status_stack.value.get())
-                                .sum(),
-                            TriggerEffectModifierSource::TriggerStatusDuration => status_stacks
-                                .iter()
-                                .map(|status_stack| status_stack.duration.get() * 0.1)
-                                .sum(),
-                            TriggerEffectModifierSource::TriggerStatusStacks { ignore_initial } => {
-                                status_stacks.len().saturating_sub(ignore_initial as usize) as f64
-                            }
-                            _ => 0.0,
-                        };
-
-                        (modifier_value > 0.0).then(|| StatEffect {
-                            stat: modifier_effect.stat.clone(),
-                            modifier: modifier_effect.modifier,
-                            value: modifier_value * modifier_effect.factor,
-                            bypass_ignore: true,
-                        })
-                    })
-                    .collect();
-                if !modifier_effects.is_empty() {
-                    triggers_updater::compute_trigger_specs_effects(
-                        statuses_store,
-                        &mut trigger_effect,
-                        modifier_effects.iter(),
-                    );
-                }
 
                 character_specs.triggers.push(
                     trigger_specs.trigger.clone(),
@@ -730,5 +692,135 @@ pub fn extend_triggers_from_skills_and_statuses(
             trigger_specs.trigger_effect.clone(),
             Some(character_id),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use shared::data::{
+        character_status::StatusState,
+        modifier::Modifier,
+        skill::{BaseSkillSpecs, SkillEffectType},
+        stat_effect::{StatConverterSpecs, StatSkillFilter},
+    };
+
+    #[test]
+    fn blast_charge_preview_keeps_the_status_damage_range() {
+        let statuses_store: StatusesStore = serde_json::from_str(include_str!(
+            "../../../../data/skills/attacks_statuses.json"
+        ))
+        .unwrap();
+        let mut skills: std::collections::HashMap<String, BaseSkillSpecs> =
+            serde_json::from_str(include_str!("../../../../data/skills/attacks.json")).unwrap();
+        let mut blast_arrow = skills.remove("blast_arrow").unwrap();
+        let mut application = blast_arrow
+            .targets
+            .iter_mut()
+            .flat_map(|target| target.effects.iter_mut())
+            .find(|effect| {
+                matches!(
+                    &effect.effect_type,
+                    SkillEffectType::ApplyStatus { status_id, .. } if status_id == "blast_charge"
+                )
+            })
+            .unwrap()
+            .clone();
+        skills_updater::compute_skill_specs_effects(
+            &statuses_store,
+            &"blast_arrow".into(),
+            SkillType::Attack,
+            &mut application,
+            std::iter::empty(),
+        );
+        let SkillEffectType::ApplyStatus {
+            computed_status_triggers: Some(previews),
+            ..
+        } = application.effect_type
+        else {
+            panic!("Blast Charge should have a trigger preview")
+        };
+        let preview = &previews["blast_charge"];
+        assert!(preview.modifiers.is_empty());
+        let SkillEffectType::FlatDamage { damage, .. } = &preview.effects[0].effect_type else {
+            panic!("Blast Charge should preview a hit");
+        };
+        let fire = damage.get(DamageType::Fire).unwrap();
+        assert_eq!((fire.min.get(), fire.max.get()), (5.0, 15.0));
+    }
+
+    #[test]
+    fn bees_converts_flat_damage_from_status_stacks() {
+        let statuses_store: StatusesStore =
+            serde_json::from_str(include_str!("../../../../data/skills/spells_statuses.json"))
+                .unwrap();
+        let attacker = CharacterId::Player;
+        let stacks = [100.0, 300.0].map(|value| StatusState {
+            owner: attacker,
+            value: value.into(),
+            duration: 50.0.into(),
+            skill_type: SkillType::Spell,
+            base_value: value.into(),
+            elapsed_escalation: Default::default(),
+            max_duration: 50.0.into(),
+            escalation: Default::default(),
+        });
+        let character_state = CharacterState {
+            statuses: [("bees".into(), stacks.to_vec())].into(),
+            ..Default::default()
+        };
+        let mut character_specs = CharacterSpecs::default();
+        let flat_damage = StatEffect {
+            stat: StatType::Damage {
+                skill_filter: Default::default(),
+                damage_type: Some(DamageType::Physical.into()),
+                min_max: None,
+                is_hit: Some(true),
+            },
+            modifier: Modifier::Flat,
+            value: 2.0,
+            bypass_ignore: false,
+        };
+        let conversion = StatEffect {
+            stat: StatType::StatConverter(StatConverterSpecs {
+                source: StatConverterSource::Damage {
+                    damage_type: Some(DamageType::Physical),
+                    min_max: None,
+                },
+                stat: Box::new(StatType::Damage {
+                    skill_filter: Default::default(),
+                    damage_type: Some(DamageType::Fire.into()),
+                    min_max: None,
+                    is_hit: Some(true),
+                }),
+                is_extra: false,
+                skill_filter: StatSkillFilter {
+                    skill_type: Some(SkillType::Spell),
+                    skill_id: Some("bees".into()),
+                },
+                uncapped: false,
+            }),
+            modifier: Modifier::Flat,
+            value: 50.0,
+            bypass_ignore: false,
+        };
+        let player_effects = [flat_damage, conversion];
+
+        extend_triggers_from_skills_and_statuses(
+            &statuses_store,
+            CharacterId::Monster(0),
+            &mut character_specs,
+            &character_state,
+            &player_effects,
+        );
+
+        let trigger = character_specs.triggers.effects_iter_mut().next().unwrap();
+        let SkillEffectType::FlatDamage { damage, .. } = &trigger.effects[0].effect_type else {
+            panic!("Bees should trigger a hit");
+        };
+        let physical = damage.get(DamageType::Physical).unwrap();
+        let fire = damage.get(DamageType::Fire).unwrap();
+        assert_eq!((physical.min.get(), physical.max.get()), (3.0, 5.0));
+        assert_eq!((fire.min.get(), fire.max.get()), (3.0, 5.0));
     }
 }

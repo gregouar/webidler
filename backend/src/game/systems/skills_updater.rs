@@ -585,6 +585,9 @@ pub fn apply_effects_to_skill_specs<'a>(
     for target in skill_specs.targets.iter_mut() {
         let mut stats_converted = Vec::new();
         for skill_effect in target.effects.iter_mut() {
+            // if skill_effect.independent_application {
+            //     stats_converted.clear();
+            // }
             stats_converted.extend(compute_skill_specs_effect_with_extra(
                 statuses_store,
                 &skill_specs.skill_id,
@@ -1242,7 +1245,8 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
         statuses_store,
         skill_effect,
         effects.clone(),
-        extra_effects.clone(),
+        std::iter::empty(),
+        // extra_effects.clone(),
     );
 
     stats_converted
@@ -1256,6 +1260,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
 ) {
     let SkillEffectType::ApplyStatus {
         status_id,
+        value,
         computed_status_triggers,
         ..
     } = &mut skill_effect.effect_type
@@ -1283,6 +1288,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
                 &mut trigger_effect,
                 effects.clone(),
                 extra_effects.clone(),
+                Some((value.min.get(), value.max.get())),
             );
             result.insert(trigger_effect.trigger_id.clone(), trigger_effect);
         }

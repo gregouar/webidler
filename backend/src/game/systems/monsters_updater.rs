@@ -4,7 +4,7 @@ use shared::{
     constants::THREAT_EFFECT,
     data::{
         area::AreaThreat,
-        character::CharacterId,
+        character::{CharacterId, CharacterSpecs},
         modifier::Modifier,
         monster::{MonsterSpecs, MonsterState},
         stat_effect::{StatEffect, StatType},
@@ -59,8 +59,8 @@ pub fn update_monster_specs(
     monster_state: &MonsterState,
     player_effects: &[StatEffect],
     area_threat: &AreaThreat,
-) {
-    monster_specs.character_specs = characters_updater::update_character_specs(
+) -> CharacterSpecs {
+    let mut character_specs = characters_updater::update_character_specs(
         statuses_store,
         area_threat,
         &base_specs.character_specs,
@@ -73,14 +73,13 @@ pub fn update_monster_specs(
                 min_max: None,
                 is_hit: None,
             },
-            modifier: Modifier::Increased,
+            modifier: Modifier::More,
             value: ((1.0 + THREAT_EFFECT).powf(area_threat.threat_level as f64) - 1.0) * 100.0,
             bypass_ignore: false,
         }]
         .into(),
     );
-
-    let effects = &monster_specs.character_specs.effects;
+    let effects = &character_specs.effects;
 
     monster_specs.gold_reward = base_specs.gold_reward;
     for effect in effects.iter() {
@@ -89,7 +88,7 @@ pub fn update_monster_specs(
         }
     }
 
-    for skill_specs in monster_specs.character_specs.skills_specs.iter_mut() {
+    for skill_specs in character_specs.skills_specs.iter_mut() {
         skills_updater::apply_effects_to_skill_specs(
             statuses_store,
             skill_specs,
@@ -98,7 +97,7 @@ pub fn update_monster_specs(
         );
     }
 
-    for trigger_effect in monster_specs.character_specs.triggers.effects_iter_mut() {
+    for trigger_effect in character_specs.triggers.effects_iter_mut() {
         triggers_updater::compute_trigger_specs_effects(
             statuses_store,
             trigger_effect,
@@ -109,8 +108,9 @@ pub fn update_monster_specs(
     characters_updater::extend_triggers_from_skills_and_statuses(
         statuses_store,
         character_id,
-        &mut monster_specs.character_specs,
+        &mut character_specs,
         &monster_state.character_state,
         player_effects,
     );
+    std::mem::replace(&mut monster_specs.character_specs, character_specs)
 }

@@ -25,6 +25,7 @@ use crate::{
     db::characters::CharacterAreaEntry,
     game::{
         data::{DataInit, area::AreaBlueprint, master_store},
+        game_sync::MonsterSpecsPatchMasks,
         systems::{
             area_controller, passives_controller, player_controller::PlayerController,
             player_updater, skills_updater,
@@ -32,28 +33,6 @@ use crate::{
         utils::LazySyncer,
     },
 };
-
-#[derive(Debug, Clone, Copy, Default)]
-pub struct MonsterSpecsPatchMask(u8);
-
-impl MonsterSpecsPatchMask {
-    pub fn is_empty(&self) -> bool {
-        self.0 == 0
-    }
-
-    pub fn insert(&mut self, index: usize) {
-        assert!(
-            index < u8::BITS as usize,
-            "monster index exceeds patch mask capacity"
-        );
-        self.0 |= 1 << index;
-    }
-
-    pub fn take_indices(&mut self) -> impl Iterator<Item = u8> {
-        let bits = std::mem::take(&mut self.0);
-        (0..u8::BITS as u8).filter(move |index| bits & (1 << index) != 0)
-    }
-}
 
 #[derive(Debug, Clone)]
 pub struct GameInstanceData {
@@ -85,7 +64,7 @@ pub struct GameInstanceData {
     // Probably need to split more between static and computed specs
     pub monster_base_specs: LazySyncer<Vec<MonsterSpecs>>,
     pub monster_specs: Vec<MonsterSpecs>, // Only use internally, except for MonsterSpecsPatch
-    pub monster_specs_to_patch: MonsterSpecsPatchMask,
+    pub monster_specs_to_patch: MonsterSpecsPatchMasks,
     pub monster_states: Vec<MonsterState>,
     pub monster_wave_delay: Duration,
 
@@ -268,7 +247,7 @@ impl GameInstanceData {
 
             monster_base_specs: LazySyncer::new(Vec::with_capacity(6)),
             monster_specs: Vec::with_capacity(6),
-            monster_specs_to_patch: MonsterSpecsPatchMask::default(),
+            monster_specs_to_patch: Default::default(),
             monster_states: Vec::with_capacity(6),
             monster_wave_delay: Default::default(),
 

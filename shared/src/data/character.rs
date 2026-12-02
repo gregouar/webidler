@@ -85,7 +85,7 @@ pub struct CharacterStatic {
     pub position_y: u8,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq)]
 pub struct CharacterAttrs {
     pub max_life: ModifiableValue<AtLeastOne>,
     #[serde(default)]

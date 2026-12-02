@@ -48,7 +48,7 @@ pub const MAX_ITEM_QUALITY: f32 = 25.0;
 
 pub const THREAT_COOLDOWN: f64 = 20.0;
 pub const THREAT_BOSS_COOLDOWN: f64 = 60.0;
-pub const THREAT_EFFECT: f64 = 0.5;
+pub const THREAT_EFFECT: f64 = 0.3;
 
 pub const ITEM_REWARD_MIN_SLOTS: u8 = 2;
 pub const ITEM_REWARD_MIN_PICKS: u8 = 1;

@@ -11,6 +11,7 @@ use crate::components::{
 pub fn DropdownMenu<T>(
     options: IndexMap<T, String>,
     chosen_option: RwSignal<T>,
+    #[prop(optional)] id: Option<&'static str>,
     #[prop(default = "Select an option")] missing_text: &'static str,
     #[prop(default = "w-60")] width_class: &'static str,
 ) -> impl IntoView
@@ -18,6 +19,7 @@ where
     T: Clone + std::hash::Hash + Eq + Send + Sync + 'static,
 {
     let node_ref = NodeRef::new();
+    let button_ref = NodeRef::<leptos::html::Button>::new();
     let is_open = RwSignal::new(false);
     let settings: SettingsContext = expect_context();
 
@@ -26,6 +28,9 @@ where
     let select_option = move |opt| {
         is_open.set(false);
         chosen_option.set(opt);
+        if let Some(button) = button_ref.get_untracked() {
+            let _ = button.focus();
+        }
     };
 
     view! {
@@ -34,6 +39,10 @@ where
             node_ref=node_ref
         >
             <button
+                id=id
+                type="button"
+                node_ref=button_ref
+                aria-expanded=move || is_open.get().to_string()
                 on:click=toggle
                 class=move || {
                     let quality = settings.graphics_quality();
@@ -44,7 +53,7 @@ where
                         tracking-[0.08em] text-stone-100 font-extrabold
                         {}
                         {}
-                        focus:outline-none {}",
+                        focus-visible:outline focus-visible:outline-amber-400 {}",
                         if quality.uses_surface_effects() {
                             "text-shadow shadow-black/90"
                         } else {
@@ -128,6 +137,7 @@ where
             </button>
 
             <ul
+                inert=move || !is_open.get()
                 class=move || {
                     let quality = settings.graphics_quality();
                     format!(
@@ -164,12 +174,16 @@ where
                     .into_iter()
                     .map(|(opt, text)| {
                         view! {
-                            <li
-                                on:click=move |_| select_option(opt.clone())
-                                class="cursor-pointer px-4 py-2 text-zinc-200 border-b border-black/20
-                                hover:bg-[#3a3430] hover:text-[#f1e4c4] last:border-b-0"
-                            >
-                                {text}
+                            <li class="border-b border-black/20 last:border-b-0">
+                                <button
+                                    type="button"
+                                    on:click=move |_| select_option(opt.clone())
+                                    class="block w-full cursor-pointer px-4 py-2 text-zinc-200
+                                    hover:bg-[#3a3430] hover:text-[#f1e4c4]
+                                    focus-visible:bg-[#3a3430] focus-visible:text-[#f1e4c4]"
+                                >
+                                    {text}
+                                </button>
                             </li>
                         }
                     })

@@ -110,7 +110,7 @@ fn update_monster_specs(game_data: &mut GameInstanceData, master_store: &MasterS
         {
             if monster_state.character_state.dirty_specs {
                 monster_state.character_state.dirty_specs = false;
-                monsters_updater::update_monster_specs(
+                let previous_specs = monsters_updater::update_monster_specs(
                     &master_store.statuses_store,
                     CharacterId::Monster(i),
                     base_specs,
@@ -119,7 +119,12 @@ fn update_monster_specs(game_data: &mut GameInstanceData, master_store: &MasterS
                     &game_data.player_specs.read().character_specs.effects,
                     &game_data.area_threat,
                 );
-                game_data.monster_specs_to_patch.insert(i);
+
+                game_data.monster_specs_to_patch.insert_changes(
+                    i,
+                    &previous_specs,
+                    &monster_specs.character_specs,
+                );
             }
         }
     }
