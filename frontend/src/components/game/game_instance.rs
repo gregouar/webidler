@@ -300,13 +300,20 @@ fn sync_game(game_context: &GameContext, sync_message: SyncGameStateMessage) {
                         skill_specs_targets,
                         triggers,
                     } = monster_specs_patch;
-                    monster_specs.character_specs.character_attrs = character_attrs;
-                    monster_specs.character_specs.triggers = triggers;
-                    for (targets_patch, skill_specs) in skill_specs_targets
-                        .into_iter()
-                        .zip(monster_specs.character_specs.skills_specs.iter_mut())
-                    {
-                        skill_specs.targets = targets_patch;
+
+                    if let Some(character_attrs) = character_attrs {
+                        monster_specs.character_specs.character_attrs = character_attrs;
+                    }
+                    if let Some(triggers) = triggers {
+                        monster_specs.character_specs.triggers = triggers;
+                    }
+                    if let Some(skill_specs_targets) = skill_specs_targets {
+                        for (targets_patch, skill_specs) in skill_specs_targets
+                            .into_iter()
+                            .zip(monster_specs.character_specs.skills_specs.iter_mut())
+                        {
+                            skill_specs.targets = targets_patch;
+                        }
                     }
                 }
             }

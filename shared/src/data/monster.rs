@@ -39,7 +39,7 @@ pub struct MonsterState {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct MonsterSpecsPatch {
-    pub character_attrs: CharacterAttrs,
-    pub skill_specs_targets: Vec<Vec<SkillTargetsGroup>>,
-    pub triggers: TriggersMap,
+    pub character_attrs: Option<CharacterAttrs>,
+    pub skill_specs_targets: Option<Vec<Vec<SkillTargetsGroup>>>,
+    pub triggers: Option<TriggersMap>,
 }
