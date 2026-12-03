@@ -1,5 +1,5 @@
 use leptos::{html::*, prelude::*};
-use shared::data::temple::BenedictionEffect;
+use shared::data::{passive::PassiveNodeId, temple::BenedictionEffect};
 
 use crate::components::{
     chat::chat_context::ChatContext,
@@ -23,6 +23,8 @@ use crate::components::{
         wiki::WikiButton,
     },
 };
+
+const LUCKY_START_NODE_ID: PassiveNodeId = uuid::uuid!("853715cd-ce16-4b22-96cb-ba6d2d83e3e7");
 
 #[component]
 pub fn HeaderMenu() -> impl IntoView {
@@ -86,6 +88,22 @@ pub fn HeaderMenu() -> impl IntoView {
     let gold = Signal::derive(move || town_context.character.read().resource_gold.get());
     let gems = Signal::derive(move || town_context.character.read().resource_gems.get());
     let shards = Signal::derive(move || town_context.character.read().resource_shards.get());
+    let can_upgrade_lucky_start = Signal::derive(move || {
+        let tree = data_context.passives_tree_specs.read();
+        let Some(node) = tree.nodes.get(&LUCKY_START_NODE_ID) else {
+            return false;
+        };
+        let level = town_context
+            .passives_tree_ascension
+            .read()
+            .ascended_nodes
+            .get(&LUCKY_START_NODE_ID)
+            .copied()
+            .unwrap_or_default();
+
+        level < node.max_upgrade_level.unwrap_or(u8::MAX)
+            && shards.get() >= f64::from(node.next_ascend_cost(level))
+    });
 
     let navigate_quit = {
         let navigate = leptos_router::hooks::use_navigate();
@@ -252,7 +270,7 @@ pub fn HeaderMenu() -> impl IntoView {
                         on:click=move |_| open_ascend()
                         disabled=disable_panels
                     >
-                        <PassivesIcon />
+                        <PassivesIcon class:text-amber-300=move || can_upgrade_lucky_start.get() />
                     // <span class="inline xl:hidden">"Pas"</span>
                     // <span class="hidden xl:inline font-variant:small-caps">"Passives"</span>
                     </MenuButton>
