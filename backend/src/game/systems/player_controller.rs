@@ -349,17 +349,10 @@ pub fn equip_base_skill(
     skill_id: String,
     base_skill_specs: BaseSkillSpecs,
     auto_use: bool,
-    item_slot: Option<ItemSlot>,
 ) -> bool {
-    if player_base_specs.skills_in_use.len() >= player_base_specs.max_skills as usize {
+    if player_base_specs.skills.len() >= player_base_specs.max_skills as usize {
         return false;
     }
-
-    let index = if item_slot.is_some() {
-        0
-    } else {
-        player_base_specs.skills_in_use.len()
-    };
 
     player_base_specs
         .skills
@@ -368,7 +361,6 @@ pub fn equip_base_skill(
             player_base_skill.base_skill_specs = base_skill_specs.clone()
         })
         .or_insert(PlayerBaseSkill {
-            item_slot,
             upgrade_level: 1,
             next_upgrade_cost: base_skill_specs.upgrade_cost,
             base_skill_specs,
@@ -377,39 +369,34 @@ pub fn equip_base_skill(
     player_state
         .character_state
         .skills_states
-        .insert(index, Default::default());
+        .push(Default::default());
 
-    player_base_specs.skills_in_use.insert(index, skill_id);
-
-    player_controller
-        .auto_skills
-        .mutate()
-        .insert(index, auto_use);
+    player_controller.auto_skills.mutate().push(auto_use);
 
     true
 }
 
-pub fn unequip_base_skill(
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-    skill_index: usize,
-) {
-    if skill_index < player_base_specs.skills_in_use.len() {
-        player_base_specs.skills_in_use.remove(skill_index);
-    }
+// pub fn unequip_base_skill(
+//     player_base_specs: &mut PlayerBaseSpecs,
+//     player_state: &mut PlayerState,
+//     player_controller: &mut PlayerController,
+//     skill_index: usize,
+// ) {
+//     if skill_index < player_base_specs.skills_in_use.len() {
+//         player_base_specs.skills_in_use.remove(skill_index);
+//     }
 
-    if skill_index < player_state.character_state.skills_states.len() {
-        player_state
-            .character_state
-            .skills_states
-            .remove(skill_index);
-    }
+//     if skill_index < player_state.character_state.skills_states.len() {
+//         player_state
+//             .character_state
+//             .skills_states
+//             .remove(skill_index);
+//     }
 
-    if skill_index < player_controller.auto_skills.read().len() {
-        player_controller.auto_skills.mutate().remove(skill_index);
-    }
-}
+//     if skill_index < player_controller.auto_skills.read().len() {
+//         player_controller.auto_skills.mutate().remove(skill_index);
+//     }
+// }
 
 pub fn add_skill(
     skills_store: &SkillsStore,
@@ -432,7 +419,6 @@ pub fn add_skill(
             skill_id.to_string(),
             base_skill_specs.clone(),
             true,
-            None,
         )
     } else {
         false

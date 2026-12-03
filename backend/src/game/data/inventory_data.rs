@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 use shared::data::{
-    item::{ItemModifiers, ItemSlot, ItemSlotSet},
+    item::{ItemModifiers, ItemSlot},
     player::PlayerInventory,
 };
 
@@ -16,10 +16,6 @@ pub struct InventoryData {
     pub equipped: HashMap<ItemSlot, ItemModifiers>,
     pub bag: Vec<ItemModifiers>,
     pub max_bag_size: u8,
-
-    // TODO: Remove (deprecated)
-    #[serde(default, skip_serializing)]
-    pub sheathed: ItemSlotSet,
 }
 
 pub fn inventory_data_to_player_inventory(
@@ -34,7 +30,6 @@ pub fn inventory_data_to_player_inventory(
             .filter_map(|item_modifiers| init_item_specs_from_store(items_store, item_modifiers))
             .collect(),
         max_bag_size: inventory_data.max_bag_size,
-        sheathed: Default::default(),
     };
 
     for item_specs in inventory_data

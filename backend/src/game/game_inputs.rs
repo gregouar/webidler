@@ -91,8 +91,9 @@ fn handle_client_message(
         ClientMessage::LevelUpSkill(m) => {
             for _ in 0..m.amount {
                 let player_base_specs = game_data.player_base_specs.mutate();
-                if let Some(skill_id) = player_base_specs.skills_in_use.get(m.skill_index as usize)
-                    && let Some(player_base_skill) = player_base_specs.skills.get_mut(skill_id)
+                if let Some((_, player_base_skill)) = player_base_specs
+                    .skills
+                    .get_index_mut(m.skill_index as usize)
                 {
                     skills_controller::level_up_skill(
                         player_base_skill,
