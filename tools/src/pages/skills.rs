@@ -295,7 +295,6 @@ fn SkillPreview(
                                     Arc::new(PlayerBaseSkill {
                                         next_upgrade_cost: base_skill_specs.upgrade_cost,
                                         base_skill_specs,
-                                        item_slot: None,
                                         upgrade_level: 0,
                                     }),
                                 );
@@ -330,6 +329,7 @@ fn new_skill_specs() -> BaseSkillSpecs {
         ignore_stat_effects: Default::default(),
         required_item: Default::default(),
         hidden: false,
+        required_weapon: None,
     }
 }
 

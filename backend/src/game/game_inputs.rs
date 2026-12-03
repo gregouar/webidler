@@ -91,8 +91,9 @@ fn handle_client_message(
         ClientMessage::LevelUpSkill(m) => {
             for _ in 0..m.amount {
                 let player_base_specs = game_data.player_base_specs.mutate();
-                if let Some(skill_id) = player_base_specs.skills_in_use.get(m.skill_index as usize)
-                    && let Some(player_base_skill) = player_base_specs.skills.get_mut(skill_id)
+                if let Some((_, player_base_skill)) = player_base_specs
+                    .skills
+                    .get_index_mut(m.skill_index as usize)
                 {
                     skills_controller::level_up_skill(
                         player_base_skill,
@@ -126,7 +127,6 @@ fn handle_client_message(
                 game_data.player_base_specs.mutate(),
                 game_data.player_inventory.mutate(),
                 &mut game_data.player_state,
-                &mut game_data.player_controller,
                 m.item_index,
             ) {
                 return Some(ErrorMessage {
@@ -146,10 +146,8 @@ fn handle_client_message(
         ClientMessage::UnequipItem(m) => {
             if let Err(err) = player_controller::unequip_item_to_bag(
                 &master_store.statuses_store,
-                game_data.player_base_specs.mutate(),
                 game_data.player_inventory.mutate(),
                 &mut game_data.player_state,
-                &mut game_data.player_controller,
                 m.item_slot,
             ) {
                 return Some(ErrorMessage {
@@ -164,22 +162,6 @@ fn handle_client_message(
                     &mut monster_state.character_state,
                     true,
                 )
-            }
-        }
-        ClientMessage::SheathItem(m) => {
-            if let Err(err) = player_controller::toggle_sheathe_item(
-                &master_store.skills_store,
-                game_data.player_base_specs.mutate(),
-                &mut game_data.player_state,
-                &mut game_data.player_controller,
-                game_data.player_inventory.mutate(),
-                m.item_slot,
-            ) {
-                return Some(ErrorMessage {
-                    error_type: ErrorType::Game,
-                    message: err.to_string(),
-                    must_disconnect: false,
-                });
             }
         }
         ClientMessage::SellItems(m) => {

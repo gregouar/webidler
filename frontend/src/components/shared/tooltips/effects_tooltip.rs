@@ -311,8 +311,9 @@ fn is_empty_status_filter(status_filter: &StatStatusFilter) -> bool {
     *status_filter == Default::default()
 }
 
-fn status_damage_type_str(damage_type: StatusDamageType) -> &'static str {
+pub(super) fn status_damage_type_str(damage_type: StatusDamageType) -> &'static str {
     match damage_type {
+        StatusDamageType::None => "Non-damaging Status Effects",
         StatusDamageType::Any => damage_over_time_type_str(None),
         StatusDamageType::Physical => damage_over_time_type_str(Some(DamageType::Physical)),
         StatusDamageType::Fire => damage_over_time_type_str(Some(DamageType::Fire)),

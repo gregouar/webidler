@@ -317,7 +317,7 @@ pub fn LootQueue() -> impl IntoView {
                                         item_specs=Arc::new(loot.item_specs)
                                         tooltip_position=DynamicTooltipPosition::TopLeft
                                         class:shadow-lg
-                                        max_item_level=Signal::derive(|| AreaLevel::MAX)
+                                        power_level=Signal::derive(|| AreaLevel::MAX)
                                         can_sell
                                     />
                                 </div>

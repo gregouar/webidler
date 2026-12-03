@@ -38,7 +38,7 @@ pub fn ItemTooltip(
     #[prop(default = false)] show_affixes: bool,
     #[prop(default = false)] can_sell: bool,
     #[prop(default = ComparableType::NotComparable)] comparable: ComparableType,
-    #[prop(default = Signal::derive(|| AreaLevel::MAX))] max_item_level: Signal<AreaLevel>,
+    #[prop(default = Signal::derive(|| AreaLevel::MAX))] power_level: Signal<AreaLevel>,
     // #[prop(default = Signal::derive(|| AreaLevel::MAX))] max_item_level: RwSignal<AreaLevel>,
 ) -> impl IntoView {
     let palette = tooltip_rarity_palette(item_specs.modifiers.rarity);
@@ -50,7 +50,7 @@ pub fn ItemTooltip(
                 item_specs=item_specs.clone()
                 show_affixes
                 comparable
-                max_item_level
+                power_level
                 can_sell
             />
         </TooltipFrame>
@@ -64,7 +64,7 @@ pub fn ItemTooltipContent(
     #[prop(default = false)] hide_description: bool,
     #[prop(default = false)] can_sell: bool,
     #[prop(default = ComparableType::NotComparable)] comparable: ComparableType,
-    max_item_level: Signal<AreaLevel>,
+    power_level: Signal<AreaLevel>,
     // #[prop(default = Signal::derive(|| AreaLevel::MAX))] max_item_level: RwSignal<AreaLevel>,
 ) -> impl IntoView {
     let data_context: DataContext = expect_context();
@@ -280,7 +280,7 @@ pub fn ItemTooltipContent(
                 <li class="text-xs xl:text-sm text-zinc-400">
                     "Required Power Level: "
                     <span class=move || {
-                        if max_item_level.get() < required_level {
+                        if power_level.get() < required_level {
                             "font-bold text-red-500"
                         } else {
                             "text-stone-100"

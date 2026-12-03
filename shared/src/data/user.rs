@@ -45,7 +45,7 @@ pub struct UserCharacter {
     pub name: String,
     pub portrait: String,
     pub cosmetics: CharacterCosmetics,
-    pub max_area_level: AreaLevel,
+    pub power_level: AreaLevel,
 
     pub is_ssf: bool,
 

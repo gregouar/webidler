@@ -236,7 +236,7 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
     .into();
     let stash_capacity = Signal::derive(move || stash.get().read().max_items);
     let common_bag = BagConfig {
-        max_item_level: Signal::derive(move || town.character.read().max_area_level),
+        power_level: Signal::derive(move || town.character.read().power_level),
         comparable_item: Some(equipped_item_comparison(town.inventory)),
         selected,
         ..Default::default()

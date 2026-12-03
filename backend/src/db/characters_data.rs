@@ -82,7 +82,6 @@ pub async fn save_character_inventory<'c>(
             .map(|item_specs| item_specs.modifiers.clone())
             .collect(),
         max_bag_size: inventory.max_bag_size,
-        sheathed: inventory.sheathed,
     };
 
     Ok(
@@ -102,9 +101,9 @@ pub(in crate::db) async fn upsert_character_inventory_data<'c>(
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "INSERT INTO characters_data (character_id, data_version, inventory_data) VALUES ($1, $2, $3)
-         ON CONFLICT(character_id) DO UPDATE SET 
+         ON CONFLICT(character_id) DO UPDATE SET
             data_version = $2,
-            inventory_data = EXCLUDED.inventory_data, 
+            inventory_data = EXCLUDED.inventory_data,
             updated_at = CURRENT_TIMESTAMP",
         character_id,
         DATA_VERSION,
@@ -137,7 +136,7 @@ pub(in crate::db) async fn upsert_character_skill_masteries_data<'c>(
     sqlx::query!(
         "UPDATE characters_data SET
             data_version = $2,
-            skill_masteries_data = $3, 
+            skill_masteries_data = $3,
             updated_at = CURRENT_TIMESTAMP
         WHERE character_id = $1",
         character_id,
@@ -171,7 +170,7 @@ pub(in crate::db) async fn upsert_character_passives_data<'c>(
     sqlx::query!(
         "UPDATE characters_data SET
             data_version = $2,
-            passives_data = $3, 
+            passives_data = $3,
             updated_at = CURRENT_TIMESTAMP
         WHERE character_id = $1",
         character_id,
@@ -205,7 +204,7 @@ async fn upsert_character_benedictions_data<'c>(
     sqlx::query!(
         "UPDATE characters_data SET
             data_version = $2,
-            benedictions_data = $3, 
+            benedictions_data = $3,
             updated_at = CURRENT_TIMESTAMP
         WHERE character_id = $1",
         character_id,

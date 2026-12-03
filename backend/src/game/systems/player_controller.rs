@@ -11,8 +11,8 @@ use shared::{
         modifier::{BaseModifiableValue, Modifier},
         monster::{MonsterRarity, MonsterSpecs},
         player::{
-            EquippedSlot, PlayerBaseSkill, PlayerBaseSpecs, PlayerInventory, PlayerResources,
-            PlayerSpecs, PlayerState,
+            PlayerBaseSkill, PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs,
+            PlayerState,
         },
         skill::{BaseSkillSpecs, SkillType},
         values::NonNegative,
@@ -32,7 +32,7 @@ use crate::{
     rest::AppError,
 };
 
-use super::{characters_controller::Target, items_controller, skills_controller};
+use super::{characters_controller::Target, skills_controller};
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PlayerController {
@@ -278,33 +278,13 @@ pub fn equip_item_from_bag(
     player_base_specs: &mut PlayerBaseSpecs,
     player_inventory: &mut PlayerInventory,
     player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
     item_index: u8,
 ) -> Result<(), AppError> {
-    let (new_item, old_item) = inventory_controller::equip_item_from_bag(
-        player_base_specs.max_area_level,
+    inventory_controller::equip_item_from_bag(
+        player_base_specs.power_level,
         player_inventory,
         item_index,
     )?;
-
-    if let Some(old_item) = old_item
-        && let Some(slot) = old_item.slot
-    {
-        unequip_weapon(player_base_specs, player_state, player_controller, slot);
-    }
-
-    if new_item.weapon_specs.is_some()
-        && let Some(slot) = new_item.slot
-    {
-        equip_weapon(
-            &master_store.skills_store,
-            player_base_specs,
-            player_inventory,
-            player_state,
-            player_controller,
-            slot,
-        );
-    }
 
     characters_controller::reset_statuses(
         &master_store.statuses_store,
@@ -317,63 +297,12 @@ pub fn equip_item_from_bag(
 
 pub fn unequip_item_to_bag(
     statuses_store: &StatusesStore,
-    player_base_specs: &mut PlayerBaseSpecs,
     player_inventory: &mut PlayerInventory,
     player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
     item_slot: ItemSlot,
 ) -> Result<(), AppError> {
     inventory_controller::unequip_item_to_bag(player_inventory, item_slot)?;
-    if !player_inventory.sheathed.remove(item_slot) {
-        unequip_weapon(
-            player_base_specs,
-            player_state,
-            player_controller,
-            item_slot,
-        );
-    }
-
     characters_controller::reset_statuses(statuses_store, &mut player_state.character_state, false);
-
-    Ok(())
-}
-
-pub fn toggle_sheathe_item(
-    skills_store: &SkillsStore,
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-    player_inventory: &mut PlayerInventory,
-    item_slot: ItemSlot,
-) -> Result<(), AppError> {
-    let Some(EquippedSlot::MainSlot(item_specs)) = player_inventory.equipped.get(&item_slot) else {
-        return Err(AppError::NotFound);
-    };
-
-    if item_specs.weapon_specs.is_none() {
-        return Err(AppError::UserError("item is not a weapon".into()));
-    };
-
-    if !player_inventory.sheathed.contains(item_slot) {
-        player_inventory.sheathed.insert(item_slot);
-        unequip_weapon(
-            player_base_specs,
-            player_state,
-            player_controller,
-            item_slot,
-        )
-    } else if !equip_weapon(
-        skills_store,
-        player_base_specs,
-        player_inventory,
-        player_state,
-        player_controller,
-        item_slot,
-    ) {
-        return Err(AppError::UserError(
-            "No empty Skill Slot is available.".into(),
-        ));
-    }
 
     Ok(())
 }
@@ -413,90 +342,6 @@ pub fn sell_item(
     (item_specs.gold_price, gems_reward)
 }
 
-pub fn init_skills_from_inventory(
-    skills_store: &SkillsStore,
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_inventory: &mut PlayerInventory,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-) {
-    let weapons = player_inventory
-        .equipped_items()
-        .filter(|(_, equipped_item)| equipped_item.weapon_specs.is_some())
-        .map(|(item_slot, _)| item_slot)
-        .collect::<Vec<_>>();
-
-    for item_slot in weapons {
-        if !player_inventory.sheathed.contains(item_slot)
-            && !equip_weapon(
-                skills_store,
-                player_base_specs,
-                player_inventory,
-                player_state,
-                player_controller,
-                item_slot,
-            )
-        {
-            player_inventory.sheathed.insert(item_slot);
-        }
-    }
-}
-
-fn unequip_weapon(
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-    item_slot: ItemSlot,
-) {
-    let to_remove: Vec<_> = player_base_specs
-        .skills_in_use
-        .iter()
-        .enumerate()
-        .flat_map(|(i, skill_id)| Some(i).zip(player_base_specs.skills.get(skill_id)))
-        .filter_map(|(i, player_skill)| (player_skill.item_slot? == item_slot).then_some(i))
-        .collect();
-
-    for skill_index in to_remove.into_iter().rev() {
-        unequip_base_skill(
-            player_base_specs,
-            player_state,
-            player_controller,
-            skill_index,
-        );
-    }
-}
-
-fn equip_weapon(
-    skills_store: &SkillsStore,
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_inventory: &mut PlayerInventory,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-    item_slot: ItemSlot,
-) -> bool {
-    if let Some((skill_id, base_skill_specs)) =
-        items_controller::make_weapon_skill(skills_store, item_slot)
-    {
-        if equip_base_skill(
-            player_base_specs,
-            player_state,
-            player_controller,
-            skill_id,
-            base_skill_specs,
-            true,
-            Some(item_slot),
-        ) {
-            player_inventory.sheathed.remove(item_slot);
-            true
-        } else {
-            player_inventory.sheathed.insert(item_slot);
-            false
-        }
-    } else {
-        true
-    }
-}
-
 pub fn equip_base_skill(
     player_base_specs: &mut PlayerBaseSpecs,
     player_state: &mut PlayerState,
@@ -504,17 +349,10 @@ pub fn equip_base_skill(
     skill_id: String,
     base_skill_specs: BaseSkillSpecs,
     auto_use: bool,
-    item_slot: Option<ItemSlot>,
 ) -> bool {
-    if player_base_specs.skills_in_use.len() >= player_base_specs.max_skills as usize {
+    if player_base_specs.skills.len() >= player_base_specs.max_skills as usize {
         return false;
     }
-
-    let index = if item_slot.is_some() {
-        0
-    } else {
-        player_base_specs.skills_in_use.len()
-    };
 
     player_base_specs
         .skills
@@ -523,7 +361,6 @@ pub fn equip_base_skill(
             player_base_skill.base_skill_specs = base_skill_specs.clone()
         })
         .or_insert(PlayerBaseSkill {
-            item_slot,
             upgrade_level: 1,
             next_upgrade_cost: base_skill_specs.upgrade_cost,
             base_skill_specs,
@@ -532,39 +369,34 @@ pub fn equip_base_skill(
     player_state
         .character_state
         .skills_states
-        .insert(index, Default::default());
+        .push(Default::default());
 
-    player_base_specs.skills_in_use.insert(index, skill_id);
-
-    player_controller
-        .auto_skills
-        .mutate()
-        .insert(index, auto_use);
+    player_controller.auto_skills.mutate().push(auto_use);
 
     true
 }
 
-pub fn unequip_base_skill(
-    player_base_specs: &mut PlayerBaseSpecs,
-    player_state: &mut PlayerState,
-    player_controller: &mut PlayerController,
-    skill_index: usize,
-) {
-    if skill_index < player_base_specs.skills_in_use.len() {
-        player_base_specs.skills_in_use.remove(skill_index);
-    }
+// pub fn unequip_base_skill(
+//     player_base_specs: &mut PlayerBaseSpecs,
+//     player_state: &mut PlayerState,
+//     player_controller: &mut PlayerController,
+//     skill_index: usize,
+// ) {
+//     if skill_index < player_base_specs.skills_in_use.len() {
+//         player_base_specs.skills_in_use.remove(skill_index);
+//     }
 
-    if skill_index < player_state.character_state.skills_states.len() {
-        player_state
-            .character_state
-            .skills_states
-            .remove(skill_index);
-    }
+//     if skill_index < player_state.character_state.skills_states.len() {
+//         player_state
+//             .character_state
+//             .skills_states
+//             .remove(skill_index);
+//     }
 
-    if skill_index < player_controller.auto_skills.read().len() {
-        player_controller.auto_skills.mutate().remove(skill_index);
-    }
-}
+//     if skill_index < player_controller.auto_skills.read().len() {
+//         player_controller.auto_skills.mutate().remove(skill_index);
+//     }
+// }
 
 pub fn add_skill(
     skills_store: &SkillsStore,
@@ -587,7 +419,6 @@ pub fn add_skill(
             skill_id.to_string(),
             base_skill_specs.clone(),
             true,
-            None,
         )
     } else {
         false

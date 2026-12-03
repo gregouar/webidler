@@ -1,23 +1,23 @@
 Uniques:
 
-Amulets: 7 + 1
+Amulets: 8
 Body: 7
-Boots: 7 + 1
+Boots: 8
 Cloak: 7
-Focus: 5 + 3
-Gloves: 6 + 1
-Helmet: 6 + 1
-Rings: 6 + 1
-Shields: 5 + 1
-1h: 8 + 1
+Focus: 8
+Gloves: 7
+Helmet: 7
+Rings: 7
+Shields: 6
+1h: 9
 2h: 7
-Ranged: 5 + 2
+Ranged: 7
 Wand: 7
 ----
-Total: 83 + 12
+Total: 95
 
-Runes: 9 + 5
-Maps: 9 + 3
+Runes: 14
+Maps: 12
 
 
 

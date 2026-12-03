@@ -29,7 +29,6 @@ impl_into_message! {
 
         EquipItem(EquipItemMessage),
         UnequipItem(UnequipItemMessage),
-        SheathItem(SheathItemMessage),
         SellItems(SellItemsMessage),
         SortInventory(SortInventoryMessage),
 
@@ -103,11 +102,6 @@ pub struct EquipItemMessage {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct UnequipItemMessage {
-    pub item_slot: ItemSlot,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct SheathItemMessage {
     pub item_slot: ItemSlot,
 }
 

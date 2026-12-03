@@ -394,8 +394,15 @@
                                 {
                                     "success_chance"     : 10,
                                     "ApplyStatus"        : {"status_id": "burn", "value": 0},
-                                    "ignore_stat_effects": [ {"StatusPower": {}}, {"Damage": {}} ],
-                                    "description"        : "Apply an extra Stack of Burn"
+                                    "ignore_stat_effects": [
+                                        {"StatusPower": {}},
+                                        {"StatusDuration": {}},
+                                        {"StatusFaster": {}},
+                                        {"StatusEscalation": {}},
+                                        {"StatusStacks": {}},
+                                        {"Damage": {}}
+                                    ],
+                                    "description": "Apply an extra Stack of Burn"
                                 }
                             ],
                             "modifiers"    : [

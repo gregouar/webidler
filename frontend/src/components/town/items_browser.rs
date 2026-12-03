@@ -130,7 +130,7 @@ pub fn InventoryItemGrid(
     let config = BagConfig {
         items: Memo::new(move |_| town.inventory.read().bag.clone()).into(),
         capacity: Signal::derive(move || town.inventory.read().max_bag_size as usize),
-        max_item_level: Signal::derive(move || town.character.read().max_area_level),
+        power_level: Signal::derive(move || town.character.read().power_level),
         comparable_item: Some(equipped_item_comparison(town.inventory)),
         context_tooltip_right: true,
         dimmed: Some(Callback::new(move |index: usize| {
@@ -198,7 +198,7 @@ pub fn MarketItemsGrid(
     #[prop(into)] capacity: Signal<usize>,
 ) -> impl IntoView {
     let town_context = expect_context::<TownContext>();
-    let max_item_level = Signal::derive(move || town_context.character.read().max_area_level);
+    let power_level = Signal::derive(move || town_context.character.read().power_level);
     let config = BagConfig {
         items: Memo::new(move |_| {
             items_list.with(|items| {
@@ -210,7 +210,7 @@ pub fn MarketItemsGrid(
         })
         .into(),
         capacity,
-        max_item_level,
+        power_level,
         comparable_item: Some(equipped_item_comparison(town_context.inventory)),
         context_tooltip_right: true,
         on_select: Some(Callback::new(move |index: usize| {
@@ -267,7 +267,7 @@ pub fn ItemsBrowser(
     #[prop(default = true)] show_filter_hint: bool,
 ) -> impl IntoView {
     let town_context = expect_context::<TownContext>();
-    let max_item_level = Signal::derive(move || town_context.character.read().max_area_level);
+    let power_level = Signal::derive(move || town_context.character.read().power_level);
     let el = NodeRef::<Div>::new();
     if let Some(reached_end_of_list) = reached_end_of_list {
         use_infinite_scroll_with_options(
@@ -297,7 +297,7 @@ pub fn ItemsBrowser(
                             highlight=move || selected_item.with(|selected_item| matches!(selected_item, SelectedItem::InMarket(selected_market_item) if selected_market_item.index == item.index))
                             special_offer=item.recipient.is_some()
                             rejected=item.rejected
-                            max_item_level
+                            power_level
                         />
                     }
                 }}
@@ -331,7 +331,7 @@ pub fn ItemRow(
     highlight: impl Fn() -> bool + Send + Sync + 'static,
     #[prop(default = false)] special_offer: bool,
     #[prop(default = false)] rejected: bool,
-    max_item_level: Signal<AreaLevel>,
+    power_level: Signal<AreaLevel>,
 ) -> impl IntoView {
     let is_highlighted = Signal::derive(highlight);
     let row_state_class = Signal::derive(move || {
@@ -379,24 +379,18 @@ pub fn ItemRow(
         >
             <div class="flex w-full items-center justify-between gap-3 px-3 py-3">
                 <div class="relative h-28 xl:h-32 aspect-[2/3] flex-shrink-0">
-                    <ItemCard
-                        item_specs=item_specs.clone()
-                        class:pointer-events-none
-                        max_item_level
-                    />
+                    <ItemCard item_specs=item_specs.clone() class:pointer-events-none power_level />
                 </div>
 
                 <div class="min-w-0 flex flex-col w-full">
                     <ItemTooltipContent
                         item_specs=item_specs.clone()
                         hide_description=true
-                        max_item_level
+                        power_level
                     />
                 </div>
 
-                {item_specs
-                    .slot
-                    .map(|slot| view! { <ItemCompare item_slot=slot max_item_level /> })}
+                {item_specs.slot.map(|slot| view! { <ItemCompare item_slot=slot power_level /> })}
 
                 {(price > 0.0)
                     .then(|| {
@@ -427,7 +421,7 @@ pub fn ItemDetails(
     #[prop(default = false)] compact: bool,
 ) -> impl IntoView {
     let town_context: TownContext = expect_context();
-    let max_item_level = Signal::derive(move || town_context.character.read().max_area_level);
+    let power_level = Signal::derive(move || town_context.character.read().power_level);
 
     let selected_specs = Signal::derive(move || match selected_item.get() {
         SelectedItem::InMarket(selected_item) => Some(selected_item.item_specs.clone()),
@@ -435,7 +429,7 @@ pub fn ItemDetails(
     });
 
     view! {
-        <ItemDetailsPanel item_specs=selected_specs show_affixes max_item_level compact>
+        <ItemDetailsPanel item_specs=selected_specs show_affixes power_level compact>
             "No Item Selected"
         </ItemDetailsPanel>
     }
@@ -446,7 +440,7 @@ pub fn ItemDetailsPanel(
     #[prop(into)] item_specs: Signal<Option<Arc<ItemSpecs>>>,
     #[prop(default = false)] show_affixes: bool,
     #[prop(default = false)] compact: bool,
-    max_item_level: Signal<AreaLevel>,
+    power_level: Signal<AreaLevel>,
     #[prop(optional, into)] selected: Option<Signal<bool>>,
     #[prop(optional, into)] on_click: Option<Callback<()>>,
     children: ChildrenFn,
@@ -508,7 +502,7 @@ pub fn ItemDetailsPanel(
                                             <ItemCard
                                                 item_specs=item_specs
                                                 class:pointer-events-none
-                                                max_item_level
+                                                power_level
                                             />
                                         }
                                             .into_any()
@@ -530,7 +524,7 @@ pub fn ItemDetailsPanel(
                                             item_specs
                                             class:select-text
                                             show_affixes
-                                            max_item_level
+                                            power_level
                                         />
                                     }
                                         .into_any()
@@ -552,7 +546,7 @@ pub fn ItemDetailsPanel(
 }
 
 #[component]
-pub fn ItemCompare(item_slot: ItemSlot, max_item_level: Signal<AreaLevel>) -> impl IntoView {
+pub fn ItemCompare(item_slot: ItemSlot, power_level: Signal<AreaLevel>) -> impl IntoView {
     let tooltip_context: DynamicTooltipContext = expect_context();
     let tooltip_id = RwSignal::new(0);
     let town_context: TownContext = expect_context();
@@ -569,8 +563,7 @@ pub fn ItemCompare(item_slot: ItemSlot, max_item_level: Signal<AreaLevel>) -> im
             let item_specs = Arc::new(*item_specs);
             tooltip_id.set(tooltip_context.set_content(
                 move || {
-                    view! { <ItemTooltip item_specs=item_specs.clone() max_item_level /> }
-                        .into_any()
+                    view! { <ItemTooltip item_specs=item_specs.clone() power_level /> }.into_any()
                 },
                 DynamicTooltipPosition::Auto,
             ));

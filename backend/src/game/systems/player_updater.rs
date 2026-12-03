@@ -55,13 +55,13 @@ pub fn base_player_character_attrs(level: u8) -> CharacterAttrs {
 pub fn init_player_base_specs(
     character_name: String,
     character_portrait: String,
-    max_area_level: AreaLevel,
+    power_level: AreaLevel,
     effects: Vec<StatEffect>,
     skill_masteries: PlayerSkillMasteries,
     max_skills: u8,
 ) -> PlayerBaseSpecs {
     PlayerBaseSpecs {
-        max_area_level,
+        power_level,
         character_static: CharacterStatic {
             name: character_name,
             portrait: character_portrait,
@@ -72,7 +72,6 @@ pub fn init_player_base_specs(
         character_attrs: base_player_character_attrs(1),
         effects,
         max_skills,
-        skills_in_use: Default::default(),
         skills: Default::default(),
         level: 1,
         experience_needed: 20.0.into(),
@@ -256,36 +255,32 @@ fn compute_player_specs(
         .apply_modifier(total_block as f64, Modifier::Flat);
 
     let skills_specs: Vec<_> = player_base_specs
-        .skills_in_use
+        .skills
         .iter()
-        .flat_map(|skill_id| {
-            player_base_specs
-                .skills
-                .get(skill_id)
-                .map(|player_base_skill| {
-                    (
-                        player_base_skill,
-                        skills_updater::init_skill_specs(
-                            skill_id.to_string(),
-                            &player_base_skill.base_skill_specs,
-                            &effects,
-                        ),
-                    )
-                })
+        .map(|(skill_id, player_base_skill)| {
+            skills_updater::init_skill_specs(
+                skill_id.to_string(),
+                &player_base_skill.base_skill_specs,
+                &effects,
+            )
         })
         .collect();
 
-    effects.extend(EffectsMap::combine_all(skills_specs.iter().map(
-        |(player_base_skill, skill_specs)| {
-            skills_updater::compute_skill_upgrade_effects(
-                &player_base_skill.base_skill_specs,
-                player_base_skill
-                    .upgrade_level
-                    .saturating_add(skill_specs.level_modifier),
-                AffixEffectScope::Global,
-            )
-        },
-    )));
+    effects.extend(EffectsMap::combine_all(
+        player_base_specs
+            .skills
+            .values()
+            .zip(skills_specs.iter())
+            .map(|(player_base_skill, skill_specs)| {
+                skills_updater::compute_skill_upgrade_effects(
+                    &player_base_skill.base_skill_specs,
+                    player_base_skill
+                        .upgrade_level
+                        .saturating_add(skill_specs.level_modifier),
+                    AffixEffectScope::Global,
+                )
+            }),
+    ));
 
     player_specs.character_specs = characters_updater::update_character_specs(
         statuses_store,
@@ -471,7 +466,8 @@ fn compute_player_specs(
 
     player_specs.character_specs.skills_specs = skills_specs
         .into_iter()
-        .map(|(player_base_skill, skill_specs)| {
+        .zip(player_base_specs.skills.values())
+        .map(|(skill_specs, player_base_skill)| {
             let skill_mastery = skill_masteries_store.get(&skill_specs.skill_id).zip(
                 player_base_specs
                     .skill_masteries

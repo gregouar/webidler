@@ -192,7 +192,7 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                             <div class="mx-1">"Reroll"</div>
                         </TabButton>
                         {move || {
-                            if town_context.character.read().max_area_level < 100 {
+                            if town_context.character.read().power_level < 100 {
                                 view! {
                                     <StaticTooltip
                                         position=StaticTooltipPosition::Bottom
@@ -452,7 +452,7 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
         move |affix_type| {
             let do_add_affix =
                 Arc::new(move || do_affix_operation(ForgeAffixOperation::Add(affix_type)));
-            if town_context.character.read_untracked().max_area_level < item_level() {
+            if town_context.character.read_untracked().power_level < item_level() {
                 (confirm_context
                         .confirm)(
                         "Your Character Power Level is lower than this item's level. Forging an Affix may make it unusable for your character. Continue?"
@@ -487,8 +487,7 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
             if auto_confirm_destructive_actions.get_untracked() {
                 do_replace_affix();
             } else {
-                let message = if town_context.character.read_untracked().max_area_level
-                    < item_level()
+                let message = if town_context.character.read_untracked().power_level < item_level()
                 {
                     "Replacing an affix is random and cannot be undone. The new affix may make this item unusable for your character. Continue?"
                 } else {
@@ -1467,7 +1466,7 @@ pub fn UpgradeUniqueDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoV
                 }
                 _ => None,
             });
-            let character_power_level = town_context.character.read_untracked().max_area_level;
+            let character_power_level = town_context.character.read_untracked().power_level;
 
             if let Some(next_power_level) = next_power_level
                 && next_power_level > character_power_level
@@ -1647,7 +1646,7 @@ pub fn GambleDetails(
 
     let gamble_price = move || {
         forge::gamble_price(
-            town_context.character.read().max_area_level,
+            town_context.character.read().power_level,
             gamble_category.get(),
         )
         .get()

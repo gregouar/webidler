@@ -551,8 +551,8 @@ fn CharacterSlot(
                     </div>
 
                     <div class="text-sm text-zinc-300 truncate">
-                        {if character.max_area_level > 0 {
-                            format!("Power Level: {}", character.max_area_level)
+                        {if character.power_level > 0 {
+                            format!("Power Level: {}", character.power_level)
                         } else {
                             "Newbie".to_string()
                         }}

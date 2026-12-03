@@ -178,8 +178,7 @@ pub fn HeaderMenu() -> impl IntoView {
         }
     };
 
-    let disable_inventory =
-        Signal::derive(move || town_context.character.read().max_area_level == 0);
+    let disable_inventory = Signal::derive(move || town_context.character.read().power_level == 0);
 
     view! {
         <BaseHeaderMenu>

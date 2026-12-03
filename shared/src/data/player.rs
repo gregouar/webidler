@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 
@@ -14,7 +15,7 @@ use crate::data::{
 };
 
 pub use super::character::{CharacterSpecs, CharacterState};
-use super::item::{ItemSlot, ItemSlotSet, ItemSpecs};
+use super::item::{ItemSlot, ItemSpecs};
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct PlayerBaseSpecs {
@@ -23,8 +24,7 @@ pub struct PlayerBaseSpecs {
     pub effects: Vec<StatEffect>,
 
     pub max_skills: u8,
-    pub skills: HashMap<String, PlayerBaseSkill>,
-    pub skills_in_use: Vec<String>,
+    pub skills: IndexMap<String, PlayerBaseSkill>,
     pub skill_masteries: PlayerSkillMasteries,
 
     pub level: u8,
@@ -35,7 +35,7 @@ pub struct PlayerBaseSpecs {
     pub gold_find: NonNegative,
     pub threat_gain: NonNegative,
 
-    pub max_area_level: AreaLevel,
+    pub power_level: AreaLevel,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -55,7 +55,6 @@ pub struct PlayerSpecs {
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct PlayerBaseSkill {
     pub base_skill_specs: BaseSkillSpecs,
-    pub item_slot: Option<ItemSlot>,
 
     pub upgrade_level: u16,
     pub next_upgrade_cost: NonNegative,
@@ -92,10 +91,6 @@ pub struct PlayerInventory {
 
     pub bag: Vec<ItemSpecs>,
     pub max_bag_size: u8,
-
-    // TODO: Have proper migration and have sheathed as part of EquippedSlot
-    #[serde(default)]
-    pub sheathed: ItemSlotSet,
 }
 
 impl PlayerInventory {

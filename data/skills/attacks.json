@@ -126,7 +126,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": true
+    "hidden": false,
+    "required_weapon": "Gloves"
   },
   "helmet_skill": {
     "name": "Cactus Thorn",
@@ -267,7 +268,8 @@
     ],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": true
+    "hidden": false,
+    "required_weapon": "Helmet"
   },
   "poison_coating": {
     "name": "Poison Coating",
@@ -359,7 +361,8 @@
         }
       }
     ],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "retaliate": {
     "name": "Retaliate",
@@ -515,7 +518,8 @@
     ],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "double_strike": {
     "name": "Second Strike",
@@ -644,7 +648,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "weapon_skill": {
     "name": "Weapon Attack",
@@ -773,7 +778,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": true
+    "hidden": false,
+    "required_weapon": "Weapon"
   },
   "pyroclastic_infusion": {
     "name": "Pyroclastic Infusion",
@@ -899,7 +905,8 @@
         }
       }
     ],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "ground_slam": {
     "name": "Ground Slam",
@@ -1004,7 +1011,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "rain_arrows": {
     "name": "Rain of Arrows",
@@ -1128,7 +1136,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blast_arrow": {
     "name": "Blast Arrow",
@@ -1228,7 +1237,7 @@
               }
             },
             "modifier": "Flat",
-            "value": 1.0
+            "value": 100.0
           }
         ],
         "source": {
@@ -1327,7 +1336,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blast_charge": {
     "name": "Blast Charge",
@@ -1344,7 +1354,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": true
+    "hidden": true,
+    "required_weapon": null
   },
   "whirlwind": {
     "name": "Whirlwind",
@@ -1452,7 +1463,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "shield_bash": {
     "name": "Shield Bash",
@@ -1603,7 +1615,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "sharpen_weapon": {
     "name": "Sharpen Weapon",
@@ -1695,7 +1708,8 @@
         }
       }
     ],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "taunt": {
     "name": "Taunt",
@@ -1805,6 +1819,7 @@
         }
       }
     ],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   }
 }

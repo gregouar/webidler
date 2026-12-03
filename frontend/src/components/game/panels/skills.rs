@@ -67,7 +67,9 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
             .skill_specs
             .get()
             .into_iter()
-            .filter(|(_, base_skill_specs)| !base_skill_specs.hidden)
+            .filter(|(_, base_skill_specs)| {
+                !base_skill_specs.hidden && base_skill_specs.required_weapon.is_none()
+            })
             .map(|(skill_id, base_skill_specs)| {
                 let skill_specs = skill_specs_with_mastery(
                     skill_id.clone(),
@@ -122,6 +124,37 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
                 .collect::<Vec<_>>()
         })
     });
+    let item_skills = Memo::new(move |_| {
+        let inventory = game_context.player_inventory.read();
+        let player_base_specs = game_context.player_base_specs.read();
+        let skill_mastery_skill_specs = game_context.skill_mastery_skill_specs.read();
+        let mut skills = data_context.skill_specs.with(|base_skill_specs| {
+            base_skill_specs
+                .iter()
+                .filter(|(skill_id, skill)| {
+                    !skill.hidden
+                        && !player_base_specs.skills.contains_key(*skill_id)
+                        && skill.required_weapon.is_some_and(|required_slot| {
+                            inventory.equipped_items().any(|(slot, item)| {
+                                slot == required_slot && item.weapon_specs.is_some()
+                            })
+                        })
+                })
+                .map(|(skill_id, skill)| {
+                    (
+                        skill_id.clone(),
+                        skill_specs_with_mastery(
+                            skill_id.clone(),
+                            skill,
+                            &skill_mastery_skill_specs,
+                        ),
+                    )
+                })
+                .collect::<Vec<_>>()
+        });
+        skills.sort_by(|(_, left), (_, right)| left.name.cmp(&right.name));
+        skills
+    });
     let favorite_skills = Memo::new(move |_| {
         let skill_mastery_skill_specs = game_context.skill_mastery_skill_specs.get();
         let base_skill_specs = data_context.skill_specs.get();
@@ -133,7 +166,7 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
                 .filter(|skill_id| !player_base_specs.skills.contains_key(*skill_id))
                 .filter_map(|skill_id| {
                     let base_skill_specs = base_skill_specs.get(skill_id)?;
-                    if base_skill_specs.hidden {
+                    if base_skill_specs.hidden || base_skill_specs.required_weapon.is_some() {
                         return None;
                     }
                     let skill_specs = skill_specs_with_mastery(
@@ -147,14 +180,7 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
         })
     });
     let next_favorite_skill = Memo::new(move |_| {
-        game_context.player_base_specs.with(|player_base_specs| {
-            player_base_specs
-                .skill_masteries
-                .favorite_skills
-                .iter()
-                .find(|skill_id| !player_base_specs.skills.contains_key(*skill_id))
-                .cloned()
-        })
+        favorite_skills.with(|skills| skills.first().map(|(skill_id, _)| skill_id.clone()))
     });
 
     Effect::new(move || {
@@ -197,26 +223,40 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
                     })
             }}
             {move || {
-                skill_sections
+                let item_skills = item_skills.get();
+                let item_section = (!item_skills.is_empty())
+                    .then_some(("Item Skills", "text-slate-200", "via-slate-300/75", item_skills));
+                let regular_sections = skill_sections
                     .get()
                     .into_iter()
-                    .map(move |(skill_type, unbought_skills)| {
+                    .map(|(skill_type, skills)| {
+                        (
+                            skill_type_title(skill_type),
+                            skill_type_title_color(skill_type),
+                            skill_type_glow(skill_type),
+                            skills,
+                        )
+                    });
+                item_section
+                    .into_iter()
+                    .chain(regular_sections)
+                    .map(move |(title, title_color, glow, unbought_skills)| {
                         view! {
                             <div class="space-y-3 xl:space-y-4">
                                 <div class="flex items-center gap-3 px-1">
                                     <div class=format!(
                                         "h-[2px] flex-1 rounded-full bg-gradient-to-r from-transparent {} to-transparent",
-                                        skill_type_glow(skill_type),
+                                        glow,
                                     )></div>
                                     <h3 class=format!(
                                         "font-display text-sm xl:text-base tracking-[0.14em] uppercase {}",
-                                        skill_type_title_color(skill_type),
+                                        title_color,
                                     )>
-                                        {skill_type_title(skill_type)}
+                                        {title}
                                     </h3>
                                     <div class=format!(
                                         "h-[2px] flex-1 rounded-full bg-gradient-to-r from-transparent {} to-transparent",
-                                        skill_type_glow(skill_type),
+                                        glow,
                                     )></div>
                                 </div>
 
@@ -256,6 +296,7 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
         </div>
     }
 }
+
 #[component]
 fn SkillCard(
     skill_id: String,
