@@ -57,10 +57,10 @@ impl TooltipLongPress {
                 }
             },
             TOOLTIP_LONG_PRESS_DURATION,
-        )
-            && let Some(Some(handle)) = self.timeout_handle.try_set(Some(handle)) {
-                handle.clear();
-            }
+        ) && let Some(Some(handle)) = self.timeout_handle.try_set(Some(handle))
+        {
+            handle.clear();
+        }
     }
 
     pub fn show(self) {

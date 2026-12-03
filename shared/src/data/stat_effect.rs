@@ -97,15 +97,15 @@ pub enum StatusDamageType {
     Fire,
     Storm,
     Poison,
+    None,
 }
 
 impl Matchable for StatusDamageType {
     fn is_match(&self, other: &Self) -> bool {
-        use StatusDamageType::*;
         match (self, other) {
-            (Any, _) | (_, Any) => true,
-            (x, y) if x == y => true,
-            _ => false,
+            (Self::None, _) | (_, Self::None) => self == other,
+            (Self::Any, _) | (_, Self::Any) => true,
+            _ => self == other,
         }
     }
 }
@@ -136,11 +136,7 @@ impl Matchable for StatStatusFilter {
     fn is_match(&self, second: &StatStatusFilter) -> bool {
         compare_options(&self.status_id, &second.status_id)
             && compare_options(&self.debuff, &second.debuff)
-            && match (self.damage_type, second.damage_type) {
-                (None, None) => true,
-                (None, Some(_)) | (Some(_), None) => false,
-                (Some(damage_type), Some(damage_type_2)) => damage_type.is_match(&damage_type_2),
-            }
+            && compare_options(&self.damage_type, &second.damage_type)
     }
 }
 
@@ -158,9 +154,12 @@ impl StatStatusFilter {
             && self
                 .damage_type
                 .as_ref()
-                .map(|filter_damage_type| match damage_type {
-                    None => false, // not damage over time
-                    Some(damage_type) => filter_damage_type.is_match(&damage_type.into()),
+                .map(|filter_damage_type| {
+                    filter_damage_type.is_match(
+                        &damage_type
+                            .map(StatusDamageType::from)
+                            .unwrap_or(StatusDamageType::None),
+                    )
                 })
                 .unwrap_or(true)
             && self
@@ -965,6 +964,42 @@ pub fn compare_options<T: Matchable>(first: &Option<T>, second: &Option<T>) -> b
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn status_damage_type_filters_distinguish_wildcard_from_non_damaging() {
+        let filters = [
+            r#"{"damage_type":null}"#,
+            r#"{"damage_type":"Any"}"#,
+            r#"{"damage_type":"Physical"}"#,
+            r#"{"damage_type":"Fire"}"#,
+            r#"{"damage_type":"None"}"#,
+        ]
+        .map(|json| serde_json::from_str::<StatStatusFilter>(json).unwrap());
+        let expected = [
+            [true, true, true, true, true],
+            [true, true, true, true, false],
+            [true, true, true, false, false],
+            [true, true, false, true, false],
+            [true, false, false, false, true],
+        ];
+        let actual_damage_types = [Some(DamageType::Physical), Some(DamageType::Fire), None];
+        let status_id = "status".into();
+
+        assert_eq!(
+            serde_json::from_str::<StatStatusFilter>("{}").unwrap(),
+            filters[0]
+        );
+        for (index, filter) in filters.iter().enumerate() {
+            assert_eq!(
+                filters.each_ref().map(|other| filter.is_match(other)),
+                expected[index]
+            );
+            assert_eq!(
+                actual_damage_types.map(|kind| filter.is_match_with_status(&status_id, kind, true)),
+                [expected[index][2], expected[index][3], expected[index][4]],
+            );
+        }
+    }
 
     #[test]
     fn test_more_multipliers() {
