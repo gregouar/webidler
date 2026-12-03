@@ -79,7 +79,7 @@ pub fn MarketPanel(open: RwSignal<bool>) -> impl IntoView {
     let stash = town_context.market_stash;
 
     let filters = RwSignal::new(MarketFilters {
-        max_req_level: Some(town_context.character.read_untracked().max_area_level),
+        max_req_level: Some(town_context.character.read_untracked().power_level),
         ..Default::default()
     });
 

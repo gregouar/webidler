@@ -281,7 +281,7 @@ pub fn equip_item_from_bag(
     item_index: u8,
 ) -> Result<(), AppError> {
     inventory_controller::equip_item_from_bag(
-        player_base_specs.max_area_level,
+        player_base_specs.power_level,
         player_inventory,
         item_index,
     )?;

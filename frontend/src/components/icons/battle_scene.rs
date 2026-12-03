@@ -119,7 +119,7 @@ pub fn EdictIcon(map_item: ItemSpecs) -> impl IntoView {
         let item_specs = item_specs.clone();
         tooltip_id.set(tooltip_context.set_content(
             move || {
-                view! { <ItemTooltip item_specs=item_specs.clone() max_item_level=Signal::derive(|| 9999) /> }
+                view! { <ItemTooltip item_specs=item_specs.clone() power_level=Signal::derive(|| 9999) /> }
                     .into_any()
             },
             DynamicTooltipPosition::BottomLeft,

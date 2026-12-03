@@ -82,9 +82,7 @@ pub fn GameInventoryPanel(open: RwSignal<bool>) -> impl IntoView {
         on_sell: Some(Arc::new(sell)),
         on_sort: Some(Arc::new(sort)),
         sell_reward,
-        max_item_level: Signal::derive(move || {
-            game_context.player_base_specs.read().max_area_level
-        }),
+        power_level: Signal::derive(move || game_context.player_base_specs.read().power_level),
         equip_filter: Signal::derive(move || InventoryEquipFilter::Slot),
     };
 

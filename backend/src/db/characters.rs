@@ -136,7 +136,7 @@ pub async fn get_character_by_name<'c>(
 ) -> Result<Option<UserCharacterId>, sqlx::Error> {
     sqlx::query_scalar!(
         r#"
-        SELECT 
+        SELECT
             character_id as "character_id: UserCharacterId"
         FROM characters
         WHERE LOWER(character_name) = LOWER($1) AND deleted_at IS NULL
@@ -228,7 +228,7 @@ pub async fn read_character_area_completed<'c>(
             elapsed_time_seconds as "elapsed_time_seconds!: i64",
             created_at,
             updated_at
-         FROM character_area_completed 
+         FROM character_area_completed
          WHERE character_id = $1 AND area_id = $2
          "#,
         character_id,
@@ -296,7 +296,7 @@ pub async fn read_all_user_characters<'c>(
             deleted_at as "deleted_at: UtcDateTime",
             saved_game_instances.area_id as "area_id?",
             saved_game_instances.area_level as "area_level?: i32"
-        FROM characters 
+        FROM characters
         LEFT OUTER JOIN saved_game_instances
         ON characters.character_id = saved_game_instances.character_id
         WHERE user_id = $1 AND deleted_at IS NULL
@@ -333,11 +333,11 @@ pub async fn update_character<'c>(
 ) -> Result<Option<()>, sqlx::Error> {
     let res = sqlx::query!(
         r#"
-        UPDATE characters 
+        UPDATE characters
         SET
             character_name = $2,
             portrait = $3,
-            cosmetic_title = $4, 
+            cosmetic_title = $4,
             cosmetic_badge = $5
         WHERE
             character_id = $1
@@ -481,21 +481,21 @@ pub async fn set_character_stamina<'c>(
     Ok(())
 }
 
-pub async fn update_character_max_area_level<'c>(
+pub async fn update_character_power_level<'c>(
     executor: &mut Transaction<'c, Database>,
     character_id: &UserCharacterId,
-    max_area_level: i32,
+    power_level: i32,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
         r#"
         UPDATE characters
-        SET 
+        SET
             max_area_level = CASE WHEN max_area_level > $2 THEN max_area_level ELSE $2 END,
-            updated_at = CURRENT_TIMESTAMP 
+            updated_at = CURRENT_TIMESTAMP
         WHERE character_id = $1
         "#,
         character_id,
-        max_area_level,
+        power_level,
     )
     .execute(&mut **executor)
     .await?;
@@ -515,7 +515,7 @@ pub async fn update_character_area_progress<'c>(
             monsters_killed, champion_monsters_killed, bosses_killed, areas_completed,
             edicts_spent, gems_obtained, player_deaths, elapsed_time_seconds
          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
-         ON CONFLICT(character_id, area_id) DO UPDATE 
+         ON CONFLICT(character_id, area_id) DO UPDATE
          SET max_area_level = CASE
             WHEN EXCLUDED.max_area_level > character_area_completed.max_area_level
             THEN EXCLUDED.max_area_level
@@ -568,9 +568,9 @@ pub async fn delete_character(
     sqlx::query!(
         r#"
         UPDATE characters
-        SET 
+        SET
             deleted_at = CURRENT_TIMESTAMP,
-            updated_at = CURRENT_TIMESTAMP 
+            updated_at = CURRENT_TIMESTAMP
         WHERE character_id = $1
         "#,
         character_id,

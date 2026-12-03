@@ -55,13 +55,13 @@ pub fn base_player_character_attrs(level: u8) -> CharacterAttrs {
 pub fn init_player_base_specs(
     character_name: String,
     character_portrait: String,
-    max_area_level: AreaLevel,
+    power_level: AreaLevel,
     effects: Vec<StatEffect>,
     skill_masteries: PlayerSkillMasteries,
     max_skills: u8,
 ) -> PlayerBaseSpecs {
     PlayerBaseSpecs {
-        max_area_level,
+        power_level,
         character_static: CharacterStatic {
             name: character_name,
             portrait: character_portrait,

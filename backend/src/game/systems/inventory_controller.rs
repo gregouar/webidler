@@ -23,7 +23,7 @@ pub fn store_item_to_bag(
 
 // Return equipped item, and removed item if any
 pub fn equip_item_from_bag(
-    max_item_level: AreaLevel,
+    power_level: AreaLevel,
     player_inventory: &mut PlayerInventory,
     item_index: u8,
 ) -> Result<(ItemSpecs, Option<ItemSpecs>), AppError> {
@@ -34,7 +34,7 @@ pub fn equip_item_from_bag(
         .ok_or(AppError::NotFound)?
         .clone();
 
-    if item_specs.required_level > max_item_level {
+    if item_specs.required_level > power_level {
         return Err(AppError::UserError("level too low".into()));
     }
 

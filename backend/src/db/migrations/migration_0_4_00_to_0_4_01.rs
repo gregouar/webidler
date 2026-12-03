@@ -325,7 +325,7 @@ impl From<OldPlayerBaseSpecs> for PlayerBaseSpecs {
             movement_cooldown,
             gold_find,
             threat_gain,
-            max_area_level,
+            power_level: max_area_level,
         }
     }
 }

@@ -35,7 +35,7 @@ pub struct PlayerBaseSpecs {
     pub gold_find: NonNegative,
     pub threat_gain: NonNegative,
 
-    pub max_area_level: AreaLevel,
+    pub power_level: AreaLevel,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]

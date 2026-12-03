@@ -226,7 +226,7 @@ async fn new_game_instance(
                     return Err(anyhow::anyhow!("missing map item"));
                 }
 
-                if map_item.required_level > player_base_specs.max_area_level {
+                if map_item.required_level > player_base_specs.power_level {
                     return Err(anyhow::anyhow!("power level too low"));
                 }
 

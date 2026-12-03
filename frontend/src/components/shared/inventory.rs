@@ -51,7 +51,7 @@ pub struct InventoryConfig {
     pub on_sell: Option<Arc<dyn Fn(Vec<u8>) + Send + Sync>>,
     pub on_sort: Option<Arc<dyn Fn(InventorySortType) + Send + Sync>>,
     pub sell_reward: RwSignal<ResourceReward>,
-    pub max_item_level: Signal<AreaLevel>,
+    pub power_level: Signal<AreaLevel>,
     pub equip_filter: Signal<InventoryEquipFilter>,
 }
 
@@ -241,7 +241,7 @@ fn EquippedItemEquippedSlot(
                     }
                 }
                 tooltip_position=DynamicTooltipPosition::Auto
-                max_item_level=inventory.max_item_level
+                power_level=inventory.power_level
             />
 
             <Show when=move || is_being_unequipped.get()>
@@ -312,7 +312,7 @@ fn EquippedItemEquippedSlot(
                                     >
                                         <ItemTooltip
                                             item_specs=item_specs.clone()
-                                            max_item_level=inventory.max_item_level
+                                            power_level=inventory.power_level
                                         />
                                     </div>
                                 }
@@ -454,7 +454,7 @@ fn inventory_bag_config(inventory: &InventoryConfig, sell_queue: SellQueue) -> B
     BagConfig {
         items: items.into(),
         capacity: Signal::derive(move || player_inventory.read().max_bag_size as usize),
-        max_item_level: inventory.max_item_level,
+        power_level: inventory.power_level,
         comparable_item: Some(equipped_item_comparison(player_inventory)),
         dimmed: Some(Callback::new(move |index| !can_equip.run(index))),
         sell_badge: Some(Callback::new(move |index| {

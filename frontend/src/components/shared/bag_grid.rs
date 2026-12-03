@@ -65,7 +65,7 @@ impl Default for BagAction {
 pub struct BagConfig {
     pub items: Signal<Vec<ItemSpecs>>,
     pub capacity: Signal<usize>,
-    pub max_item_level: Signal<AreaLevel>,
+    pub power_level: Signal<AreaLevel>,
     pub actions: Vec<BagAction>,
     /// Select directly and open a Cancel-only menu without a tooltip.
     pub on_select: Option<Callback<usize>>,
@@ -113,7 +113,7 @@ fn BagItem(config: Arc<BagConfig>, item_index: usize) -> impl IntoView {
     let chat: ChatContext = expect_context();
     let accessibility: AccessibilityContext = expect_context();
 
-    let max_item_level = config.max_item_level;
+    let power_level = config.power_level;
     let show_sell_price = config.show_sell_price;
     let context_tooltip_right = config.context_tooltip_right;
     let selection_key = (config.menu_id, item_index);
@@ -221,7 +221,7 @@ fn BagItem(config: Arc<BagConfig>, item_index: usize) -> impl IntoView {
                                     } else {
                                         DynamicTooltipPosition::AutoLeft
                                     }
-                                    max_item_level
+                                    power_level
                                     can_sell=show_sell_price
                                 />
                                 {overlay
@@ -289,7 +289,7 @@ fn BagItem(config: Arc<BagConfig>, item_index: usize) -> impl IntoView {
                                         <BagContextTooltip
                                             item_ref
                                             item_specs=maybe_item.get().unwrap()
-                                            max_item_level
+                                            power_level
                                             right=context_tooltip_right
                                         />
                                     </Show>
@@ -309,7 +309,7 @@ fn BagItem(config: Arc<BagConfig>, item_index: usize) -> impl IntoView {
 fn BagContextTooltip(
     item_ref: NodeRef<Div>,
     item_specs: Arc<ItemSpecs>,
-    max_item_level: Signal<AreaLevel>,
+    power_level: Signal<AreaLevel>,
     right: bool,
 ) -> impl IntoView {
     view! {
@@ -356,7 +356,7 @@ fn BagContextTooltip(
                         class="fixed left-0 z-50 transition-opacity duration-150 text-center px-2"
                         style=position
                     >
-                        <ItemTooltip item_specs=item_specs.clone() max_item_level />
+                        <ItemTooltip item_specs=item_specs.clone() power_level />
                     </div>
                 }
             }
@@ -391,8 +391,8 @@ pub fn BagSortButton(
 pub(super) fn EmptySlot(#[prop(optional)] children: Option<Children>) -> impl IntoView {
     view! {
         <div class="relative isolate flex items-center justify-center w-full h-full overflow-clip
-        rounded-[4px] xl:rounded-[6px] opacity-80 border border-[#56462f]/80 
-        shadow-[0_3px_7px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(214,177,102,0.06),inset_0_-1px_0_rgba(0,0,0,0.38)] 
+        rounded-[4px] xl:rounded-[6px] opacity-80 border border-[#56462f]/80
+        shadow-[0_3px_7px_rgba(0,0,0,0.24),inset_0_1px_0_rgba(214,177,102,0.06),inset_0_-1px_0_rgba(0,0,0,0.38)]
         bg-[linear-gradient(180deg,rgba(214,177,102,0.03),rgba(0,0,0,0.12)),linear-gradient(135deg,rgba(39,38,44,0.94),rgba(15,15,18,1))]">
             <div class="pointer-events-none absolute inset-[1px] rounded-[3px] xl:rounded-[5px] border border-white/5"></div>
             <div class="relative z-10 flex h-full w-full items-center justify-center p-1">

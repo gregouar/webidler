@@ -174,7 +174,7 @@ pub fn TownInventoryPanel(
             on_sell: Some(Arc::new(on_sell)),
             on_sort: Some(Arc::new(on_sort)),
             sell_reward,
-            max_item_level: Signal::derive(move || town_context.character.read().max_area_level),
+            power_level: Signal::derive(move || town_context.character.read().power_level),
             equip_filter: town_context.equip_filter.into(),
         }
     };

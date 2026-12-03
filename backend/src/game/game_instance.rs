@@ -230,7 +230,7 @@ impl<'a> GameInstance<'a> {
         let context = AchievementContext {
             counters: &self.game_data.achievements_counters,
             area_levels: &area_levels,
-            power_level: self.game_data.player_base_specs.read().max_area_level,
+            power_level: self.game_data.player_base_specs.read().power_level,
             player_level: self.game_data.player_base_specs.read().level,
             skill_masteries: &self.game_data.player_base_specs.read().skill_masteries,
             ascension: &self.game_data.passives_tree_state.read().ascension,
@@ -347,10 +347,10 @@ impl<'a> GameInstance<'a> {
             )
             .await?;
 
-            db::characters::update_character_max_area_level(
+            db::characters::update_character_power_level(
                 &mut tx,
                 self.character_id,
-                self.game_data.player_base_specs.read().max_area_level as i32,
+                self.game_data.player_base_specs.read().power_level as i32,
             )
             .await?;
 
@@ -458,7 +458,7 @@ impl<'a> GameInstance<'a> {
                     _ => {}
                 }
 
-                let power_level = self.game_data.player_base_specs.read().max_area_level;
+                let power_level = self.game_data.player_base_specs.read().power_level;
                 match db::leaderboard::update_leaderboard(
                     &mut tx,
                     self.character_id,

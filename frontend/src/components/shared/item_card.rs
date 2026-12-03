@@ -23,7 +23,7 @@ pub fn ItemCard(
     item_specs: Arc<ItemSpecs>,
     #[prop(default=None)] comparable_item_specs: Option<Arc<ItemSpecs>>,
     #[prop(default=DynamicTooltipPosition::Auto)] tooltip_position: DynamicTooltipPosition,
-    #[prop(default=Signal::derive(|| AreaLevel::MAX))] max_item_level: Signal<AreaLevel>,
+    #[prop(default=Signal::derive(|| AreaLevel::MAX))] power_level: Signal<AreaLevel>,
     #[prop(default = false)] can_sell: bool,
 ) -> impl IntoView {
     let settings: SettingsContext = expect_context();
@@ -94,7 +94,7 @@ pub fn ItemCard(
                                                 item_specs=comparable_item_specs.clone()
                                                 show_affixes
                                                 comparable=ComparableType::Equipped
-                                                max_item_level
+                                                power_level
                                             />
                                         }
                                     })
@@ -111,7 +111,7 @@ pub fn ItemCard(
                             } else {
                                 ComparableType::NotComparable
                             }
-                            max_item_level
+                            power_level
                             can_sell
                         />
 

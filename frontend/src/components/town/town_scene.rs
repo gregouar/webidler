@@ -81,30 +81,33 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
 
     view! {
         <StartGrindPanel open=open_grind_panel selected_area />
-        {edit_character.map(|_| {
-            view! {
-                <CharacterEditor
-                    open=open_character_editor
-                    user_id=town_context.character.read_untracked().user_id
-                    on_saved=Callback::new(move |update: Option<UpdateCharacterRequest>| {
-                        if let Some(update) = update {
-                            town_context.character_cosmetics.set(update.cosmetics.clone());
-                            town_context.character.update(|character| {
-                                character.name = update.name.to_string();
-                                character.portrait = update.portrait;
-                                character.cosmetics = update.cosmetics;
-                            });
-                        }
-                    })
-                    selected_character_id
-                    selected_character_name
-                    selected_character_portrait
-                    selected_character_title
-                    selected_character_badge
-                    user_unlocks=town_context.user_unlocks
-                />
-            }
-        })}
+        {edit_character
+            .map(|_| {
+                view! {
+                    <CharacterEditor
+                        open=open_character_editor
+                        user_id=town_context.character.read_untracked().user_id
+                        on_saved=Callback::new(move |update: Option<UpdateCharacterRequest>| {
+                            if let Some(update) = update {
+                                town_context.character_cosmetics.set(update.cosmetics.clone());
+                                town_context
+                                    .character
+                                    .update(|character| {
+                                        character.name = update.name.to_string();
+                                        character.portrait = update.portrait;
+                                        character.cosmetics = update.cosmetics;
+                                    });
+                            }
+                        })
+                        selected_character_id
+                        selected_character_name
+                        selected_character_portrait
+                        selected_character_title
+                        selected_character_badge
+                        user_unlocks=town_context.user_unlocks
+                    />
+                }
+            })}
 
         <div class="absolute inset-0 p-1 xl:p-4">
             <div class="relative w-full max-h-full flex justify-between gap-1 xl:gap-4 ">
@@ -256,19 +259,20 @@ fn PlayerCard(#[prop(optional_no_strip)] on_edit: Option<Callback<()>>) -> impl 
                                 />
                             }
                         }}
-                        {on_edit.map(|on_edit| {
-                            view! {
-                                <div class="absolute top-2 left-2 z-10 xl:top-3 xl:left-3">
-                                    <MenuButton
-                                        button_type="button"
-                                        title="Edit Character"
-                                        on:click=move |_| on_edit.run(())
-                                    >
-                                        "Edit"
-                                    </MenuButton>
-                                </div>
-                            }
-                        })}
+                        {on_edit
+                            .map(|on_edit| {
+                                view! {
+                                    <div class="absolute top-2 left-2 z-10 xl:top-3 xl:left-3">
+                                        <MenuButton
+                                            button_type="button"
+                                            title="Edit Character"
+                                            on:click=move |_| on_edit.run(())
+                                        >
+                                            "Edit"
+                                        </MenuButton>
+                                    </div>
+                                }
+                            })}
                     </div>
                 </div>
             </div>
@@ -288,7 +292,7 @@ fn PlayerCard(#[prop(optional_no_strip)] on_edit: Option<Callback<()>>) -> impl 
 pub fn PlayerName() -> impl IntoView {
     let town_context = expect_context::<TownContext>();
     let data_context = expect_context::<DataContext>();
-    let max_area_level = move || town_context.character.read().max_area_level;
+    let power_level = move || town_context.character.read().power_level;
 
     let character_name = move || town_context.character.read().name.clone();
     view! {
@@ -341,12 +345,12 @@ pub fn PlayerName() -> impl IntoView {
                     </div>
                     <div class="hidden xl:block text-sm text-zinc-300">
                         {move || {
-                            (max_area_level() > 0)
+                            (power_level() > 0)
                                 .then(|| {
                                     view! {
                                         <span class="text-shadow-md shadow-gray-950 text-amber-200 text-base xl:text-lg">
                                             "Power Level: "
-                                            <span class="font-semibold">{max_area_level()}</span>
+                                            <span class="font-semibold">{power_level()}</span>
                                         </span>
                                     }
                                 })
@@ -465,7 +469,7 @@ fn GrindingAreaCard(
     });
 
     let locked = move || {
-        town_context.character.read().max_area_level < area_specs.read().required_level
+        town_context.character.read().power_level < area_specs.read().required_level
             || area_specs.read().coming_soon
     };
 
@@ -667,7 +671,7 @@ pub fn StartGrindPanel(
         })
     };
 
-    let max_item_level = Signal::derive(move || town_context.character.read().max_area_level);
+    let power_level = Signal::derive(move || town_context.character.read().power_level);
 
     let selected_map = Signal::derive(move || {
         town_context
@@ -705,7 +709,7 @@ pub fn StartGrindPanel(
         selected_map
             .read()
             .as_ref()
-            .map(|map| map.required_level > town_context.character.read().max_area_level)
+            .map(|map| map.required_level > town_context.character.read().power_level)
             .unwrap_or_default()
     });
 
@@ -800,7 +804,7 @@ pub fn StartGrindPanel(
                                     <div class="w-full h-full px-4 flex items-center justify-center">
                                         <ItemDetailsPanel
                                             item_specs=selected_map
-                                            max_item_level
+                                            power_level
                                             selected=Signal::derive(move || {
                                                 selected_map.get().is_some()
                                             })
