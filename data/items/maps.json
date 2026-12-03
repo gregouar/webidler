@@ -390,7 +390,17 @@
               "avoidable": null,
               "replace_on_value_only": false
             },
-            "ignore_stat_effects": [],
+            "ignore_stat_effects": [
+              {
+                "Damage": {
+                  "skill_type": null,
+                  "skill_id": null,
+                  "damage_type": null,
+                  "min_max": null,
+                  "is_hit": null
+                }
+              }
+            ],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,

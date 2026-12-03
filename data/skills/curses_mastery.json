@@ -395,8 +395,12 @@
                                     "success_chance"     : 10,
                                     "ApplyStatus"        : {"status_id": "burn", "value": 0},
                                     "ignore_stat_effects": [
-                                        { "StatusPower": {"damage_type": "Fire"}               },
-                                        {                                         "Damage": {} }
+                                        {"StatusPower": {}},
+                                        {"StatusDuration": {}},
+                                        {"StatusFaster": {}},
+                                        {"StatusEscalation": {}},
+                                        {"StatusStacks": {}},
+                                        {"Damage": {}}
                                     ],
                                     "description": "Apply an extra Stack of Burn"
                                 }
