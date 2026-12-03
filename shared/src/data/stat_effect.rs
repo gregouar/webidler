@@ -507,6 +507,16 @@ impl Matchable for StatType {
                 },
             ) => status_filter.is_match(status_filter_2) && skill_filter.is_match(skill_filter_2),
             (
+                StatusStacks {
+                    status_filter,
+                    skill_filter,
+                },
+                StatusStacks {
+                    status_filter: status_filter_2,
+                    skill_filter: skill_filter_2,
+                },
+            ) => status_filter.is_match(status_filter_2) && skill_filter.is_match(skill_filter_2),
+            (
                 StatusResistance {
                     status_id,
                     skill_type,
