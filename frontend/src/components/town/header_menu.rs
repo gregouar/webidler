@@ -94,7 +94,7 @@ pub fn HeaderMenu() -> impl IntoView {
         }
     };
 
-    let disable_panels = Signal::derive(move || town_context.character.read().max_area_level == 0);
+    let disable_panels = Signal::derive(move || town_context.character.read().power_level == 0);
     let disable_trade = Signal::derive(move || town_context.character.read().is_ssf);
 
     let switch_panel = move |open_signal: RwSignal<bool>| {

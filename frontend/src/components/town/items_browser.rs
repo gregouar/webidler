@@ -130,7 +130,7 @@ pub fn InventoryItemGrid(
     let config = BagConfig {
         items: Memo::new(move |_| town.inventory.read().bag.clone()).into(),
         capacity: Signal::derive(move || town.inventory.read().max_bag_size as usize),
-        power_level: Signal::derive(move || town.character.read().max_area_level),
+        power_level: Signal::derive(move || town.character.read().power_level),
         comparable_item: Some(equipped_item_comparison(town.inventory)),
         context_tooltip_right: true,
         dimmed: Some(Callback::new(move |index: usize| {
@@ -198,7 +198,7 @@ pub fn MarketItemsGrid(
     #[prop(into)] capacity: Signal<usize>,
 ) -> impl IntoView {
     let town_context = expect_context::<TownContext>();
-    let power_level = Signal::derive(move || town_context.character.read().max_area_level);
+    let power_level = Signal::derive(move || town_context.character.read().power_level);
     let config = BagConfig {
         items: Memo::new(move |_| {
             items_list.with(|items| {
