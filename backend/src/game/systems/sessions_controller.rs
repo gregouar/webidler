@@ -137,6 +137,8 @@ async fn new_game_instance(
     let character_data =
         db::characters_data::load_character_data(db_pool, &character.character_id).await?;
 
+    let new_character = character_data.is_none();
+
     let (
         mut player_inventory,
         passives_tree_state,
@@ -265,7 +267,8 @@ async fn new_game_instance(
         db::character_achievements::read_achievements(db_pool, &character.character_id).await?;
 
     let player_controller = PlayerController::init(&player_base_specs);
-    let game_data = GameInstanceData::init_from_store(
+
+    let mut game_data = GameInstanceData::init_from_store(
         master_store,
         Realm::from(&character.realm_id),
         area_id,
@@ -287,6 +290,16 @@ async fn new_game_instance(
 
     if game_data.area_specs.coming_soon {
         return Err(anyhow!("forbidden area"));
+    }
+
+    if new_character {
+        player_controller::add_skill(
+            &master_store.skills_store,
+            game_data.player_base_specs.mutate(),
+            &mut game_data.player_state,
+            &mut game_data.player_controller,
+            "weapon_skill",
+        );
     }
 
     db::game_instances::save_game_instance_data(
