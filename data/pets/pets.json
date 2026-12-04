@@ -9,6 +9,7 @@
     "pet_octopus"    : {"name": "Octopoulpi",    "icon": "pets/pet_octopus_llod.webp"    },
     "pet_mosquito"   : {"name": "Blood Sucker",  "icon": "pets/pet_mosquito.webp"        },
     "pet_crab"       : {"name": "Treasure Crab", "icon": "pets/pet_crab.webp"            },
+    "pet_kitsune"    : {"name": "Kitsu",         "icon": "pets/pet_kitsune.webp"         },
     "pet_scarab"     : {"name": "Desert Scarab", "icon": "pets/pet_scarab.webp"          },
     "pet_witch"      : {"name": "Witchderling",  "icon": "pets/pet_witch.webp"           },
     "pet_dragon_duck": {"name": "Sir Duckwyrm",  "icon": "pets/pet_dragon_duck_llod.webp"},

@@ -665,7 +665,7 @@
     "upgrade_levels": [],
     "upgrade_effects": []
   },
-  "edict_ghost": {
+  "edict_ghosts": {
     "name": "Extinguished Lantern",
     "icon": "items/maps/edict_ghosts.webp",
     "description": "The light is gone... what will protect us against the ghosts now?",
@@ -681,7 +681,7 @@
         "effects": [
           {
             "stat": {
-              "Description": "The Garden is Invaded by Ghosts"
+              "Description": "There are more Ghosts in the Gardens"
             },
             "modifier": "Flat",
             "scope": "Local",

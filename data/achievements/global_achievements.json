@@ -28,6 +28,14 @@
         ],
         "rewards": [ {"Pet": "pet_octopus"} ]
     },
+    "player_level_70"        : {
+        "category"   : "Global",
+        "icon"       : "achievements/todo.svg",
+        "name"       : "TODO",
+        "description": "Reach Player Level 70 during a Grind.",
+        "goals"      : [ {"PlayerLevel": 70} ],
+        "rewards"    : []
+    },
     "power_level_600"        : {
         "category"   : "Global",
         "icon"       : "achievements/trophy.svg",
@@ -203,6 +211,7 @@
             { "AreaLevel": {"value": 50, "area_id": "castle_music.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "island_treasure.json"} },
             { "AreaLevel": {"value": 50, "area_id": "peaks_dragon.json"   } },
+            { "AreaLevel": {"value": 50, "area_id": "yokai_ghosts.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "desert_mummy.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "farwest_wanted.json" } },
             { "AreaLevel": {"value": 50, "area_id": "mythos_stars.json"   } },
@@ -255,6 +264,16 @@
             { "EquippedItem": {"item_id": "treasure_compass"} }
         ],
         "rewards": [ {"Pet": "pet_crab"}, {"Cosmetic": "title_treasure_hunter"} ]
+    },
+    "edict_ghosts"           : {
+        "category"   : "Global",
+        "icon"       : "achievements/lantern.svg",
+        "name"       : "TODO",
+        "description": "Reach Area Level 500 during the Season of Ghosts.",
+        "goals"      : [
+            { "AreaLevel": {"value": 500, "area_id": "yokai_ghosts.json"} }
+        ],
+        "rewards": [ {"Pet": "pet_kitsune"} ]
     },
     "edict_mummy"            : {
         "category"   : "Global",
