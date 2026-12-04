@@ -11,7 +11,7 @@
     {
       "name"      : "Chomp",
       "icon"      : "skills/stone_block.svg",
-      "cooldown"  : 30,
+      "cooldown"  : 60,
       "skill_type": "Attack",
       "targets"   : [
         {
