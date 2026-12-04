@@ -205,6 +205,7 @@
               "status_id": "cheese",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1001,6 +1002,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": "burning_ray",
+                "item_slot": null,
                 "range": null,
                 "shape": null,
                 "repeat": {
@@ -1195,7 +1197,24 @@
             },
             "modifier": "More",
             "scope": "Global",
-            "value": 100.0
+            "value": [
+              100.0,
+              200.0
+            ]
+          },
+          {
+            "stat": {
+              "StatusEscalation": {
+                "status_id": "poison",
+                "damage_type": null,
+                "debuff": null,
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": -1e+300
           }
         ],
         "is_unique": true
@@ -1215,7 +1234,10 @@
             },
             "modifier": "Increased",
             "scope": "Global",
-            "value": 100.0
+            "value": [
+              300.0,
+              400.0
+            ]
           }
         ],
         "is_unique": true
