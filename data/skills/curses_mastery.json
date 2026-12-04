@@ -399,7 +399,6 @@
                                         {"StatusDuration": {}},
                                         {"StatusFaster": {}},
                                         {"StatusEscalation": {}},
-                                        {"StatusStacks": {}},
                                         {"Damage": {}}
                                     ],
                                     "description": "Apply an extra Stack of Burn"

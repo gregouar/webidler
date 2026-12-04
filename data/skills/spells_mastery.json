@@ -1443,17 +1443,9 @@
             "value"        : 20,
             "upgrade_value": 20,
             "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "bees"} },
-              "modifier": "More"
-            }
-          },
-          {
-            "value"        : 20,
-            "upgrade_value": 20,
-            "hidden"       : true,
-            "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "bees_poison"} },
-              "modifier": "More"
+              "stat"    : { "Damage": {"skill_id": "bees"} },
+              "modifier": "More",
+              "scope"   : "Global"
             }
           }
         ]
