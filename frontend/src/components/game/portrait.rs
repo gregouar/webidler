@@ -610,17 +610,22 @@ fn StatusIcon(
                     let effects = character_triggers.map(|effects| effects.read());
                     view! {
                         <div class="max-w-xl text-center list-none">
-                            {format_status_effects(
-                                &status_id,
-                                status_specs,
-                                &value,
-                                None,
-                                stacks,
-                                None,
-                                None,
-                                effects.as_deref(),
-                                None,
-                            )}
+                            {if status_id == "stun" {
+                                view! { "Stunned" }.into_any()
+                            } else {
+                                format_status_effects(
+                                        &status_id,
+                                        status_specs,
+                                        &value,
+                                        None,
+                                        stacks,
+                                        None,
+                                        None,
+                                        effects.as_deref(),
+                                        None,
+                                    )
+                                    .into_any()
+                            }}
                         </div>
                     }
                     .into_any()
