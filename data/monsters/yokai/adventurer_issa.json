@@ -1,0 +1,43 @@
+{
+  "name"              : "Issa",
+  "portrait"          : "monsters/yokai/issa.webp",
+  "rarity"            : "Boss",
+  "max_life"          : 300,
+  "armor"             : {"Physical": 200, "Fire": 200, "Storm": 200, "Poison": 200},
+  "evade"             : {"Physical": 80, "Fire": 80, "Storm": 80, "Poison": 80},
+  "stun_lockout"      : 3.0,
+  "status_resistances": [ {"status_id": "stun", "value": 30} ],
+  "skills"            : [
+    {
+      "name"      : "High Kick",
+      "icon"      : "skills/kick.svg",
+      "cooldown"  : 30,
+      "skill_type": "Attack",
+      "targets"   : [
+        {
+          "effects": [
+            {
+              "FlatDamage": {
+                "damage": { "Physical": [10, 20] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name"      : "Trance",
+      "icon"      : "skills/meditation.svg",
+      "skill_type": "Blessing",
+      "cooldown"  : 100,
+      "targets"   : [
+        {
+          "target_type": "Me",
+          "effects"    : [
+            { "ApplyStatus": {"status_id": "trance", "value": 50} }
+          ]
+        }
+      ]
+    }
+  ]
+}

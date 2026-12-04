@@ -45,5 +45,42 @@
                 "modifier"    : "Percent"
             }
         ]
+    },
+    "trance"       : {
+        "name"      : "Trance",
+        "icon"      : "skills/meditation.svg",
+        "debuff"    : false,
+        "duration"  : 50,
+        "max_stacks": 1,
+        "effects"   : [
+            {
+                "StatModifier": {
+                    "stat"    : { "Damage": {"damage_type": "Storm", "min_max": "Max"} },
+                    "modifier": "Flat",
+                    "debuff"  : false
+                },
+                "value"       : 100,
+                "modifier"    : "Percent"
+            }
+        ]
+    },
+    "carapace"     : {
+        "name"      : "Carapace",
+        "icon"      : "skills/turtle_shell.svg",
+        "debuff"    : false,
+        "duration"  : 40,
+        "max_stacks": 1,
+        "effects"   : [
+            {
+                "StatModifier": { "stat": {"Block": "Attack"}, "modifier": "Flat", "debuff": false },
+                "value"       : 100,
+                "modifier"    : "Percent"
+            },
+            {
+                "StatModifier": { "stat": {"Block": "Spell"}, "modifier": "Flat", "debuff": false },
+                "value"       : 100,
+                "modifier"    : "Percent"
+            }
+        ]
     }
 }

@@ -18,20 +18,36 @@
     {
       "level"   : 50,
       "interval": 50,
-      "spawns"  : [ {"monster": "gashadokuro.json", "quantity": 1} ]
+      "spawns"  : [
+        {"monster": "adventurer_bozo.json",     "quantity": 1},
+        {"monster": "adventurer_issa.json",     "quantity": 1},
+        {"monster": "adventurer_nao.json",      "quantity": 1},
+        {"monster": "adventurer_belmoche.json", "quantity": 1},
+        {"monster": "adventurer_lukia.json",    "quantity": 1}
+      ]
     }
   ],
   "waves"      : [
     {
       "weight": 2000,
       "spawns": [
-        { "monster": "yokai_ghost.json", "quantity": [1, 2] }
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] },
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] },
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] }
       ]
     },
     {
       "weight": 2000,
       "spawns": [
-        { "monster": "yokai_ghost.json", "quantity": [1, 2] }
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] },
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] },
+        { "monster": "yokai_ghost.json", "quantity": [1, 2] },
+        { "monster": "yurei.json",       "quantity": [1, 2] }
       ]
     },
     {

@@ -1,0 +1,43 @@
+{
+  "name"              : "Bozo",
+  "portrait"          : "monsters/yokai/bozo.webp",
+  "rarity"            : "Boss",
+  "max_life"          : 300,
+  "block"             : {"Attack": 80, "Spell": 80},
+  "stun_lockout"      : 5,
+  "status_resistances": [ {"status_id": "stun", "value": 30} ],
+  "skills"            : [
+    {
+      "name"      : "Claws",
+      "icon"      : "skills/claw.svg",
+      "cooldown"  : 30,
+      "skill_type": "Attack",
+      "targets"   : [
+        {
+          "effects": [
+            {
+              "FlatDamage": {
+                "damage": { "Physical": [10, 20] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name"      : "Raise Carapace",
+      "icon"      : "skills/turtle_shell.svg",
+      "cooldown"  : 80,
+      "skill_type": "Blessing",
+      "targets"   : [
+        {
+          "target_type": "Friend",
+          "shape"      : "All",
+          "effects"    : [
+            { "ApplyStatus": {"status_id": "carapace", "value": 50} }
+          ]
+        }
+      ]
+    }
+  ]
+}

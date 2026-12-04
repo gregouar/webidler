@@ -6,7 +6,7 @@
   "skills"  : [
     {
       "name"      : "Haunting",
-      "icon"      : "skills/curse_conductivity.svg",
+      "icon"      : "skills/haunting.svg",
       "skill_type": "Spell",
       "cooldown"  : 30,
       "targets"   : [

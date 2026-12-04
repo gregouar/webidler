@@ -1,0 +1,30 @@
+{
+  "name"              : "Belmoche",
+  "portrait"          : "monsters/yokai/belmoche.webp",
+  "rarity"            : "Boss",
+  "size"              : "Large",
+  "max_life"          : 600,
+  "stun_lockout"      : 5,
+  "armor"             : {"Physical": 500, "Fire": 500, "Storm": 500, "Poison": 500},
+  "status_resistances": [ {"status_id": "stun", "value": 30} ],
+  "skills"            : [
+    {
+      "name"      : "Chomp",
+      "icon"      : "skills/stone_block.svg",
+      "cooldown"  : 30,
+      "skill_type": "Attack",
+      "targets"   : [
+        {
+          "effects": [
+            {
+              "FlatDamage": {
+                "damage": { "Physical": [20, 40] }
+              }
+            },
+            { "ApplyStatus": {"status_id": "stun", "value": 100} }
+          ]
+        }
+      ]
+    }
+  ]
+}
