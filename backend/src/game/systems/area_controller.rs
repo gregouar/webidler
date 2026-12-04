@@ -194,12 +194,19 @@ pub fn init_area_specs(
                             replace_on_value_only: false,
                             computed_status_triggers: None,
                         },
-                        ignore_stat_effects: [StatType::Damage {
-                            skill_filter: Default::default(),
-                            damage_type: Default::default(),
-                            min_max: Default::default(),
-                            is_hit: Some(true),
-                        }]
+                        ignore_stat_effects: [
+                            StatType::Damage {
+                                skill_filter: Default::default(),
+                                damage_type: Default::default(),
+                                min_max: Default::default(),
+                                is_hit: Some(true),
+                            },
+                            StatType::StatusPower {
+                                status_filter: Default::default(),
+                                skill_filter: Default::default(),
+                                min_max: Default::default(),
+                            },
+                        ]
                         .into(),
                         conditional_modifiers: Default::default(),
                         independent_application: false,

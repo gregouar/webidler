@@ -9,7 +9,7 @@
     "restrictions": ["Map"],
     "item_level"  : 100,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 40 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 20 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 20 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value": 10 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  4 }
@@ -25,7 +25,7 @@
     "restrictions": ["Map"],
     "item_level"  : 200,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 80 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 40 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 40 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value": 20 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  8 }
@@ -41,10 +41,10 @@
     "restrictions": ["Map"],
     "item_level"  : 300,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 120 },
-      { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value":  60 },
-      { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  30 },
-      { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  12 }
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 60 },
+      { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 60 },
+      { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value": 30 },
+      { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value": 12 }
     ]
   },
   "map_inc_damage_t4": {
@@ -57,10 +57,10 @@
     "restrictions": ["Map"],
     "item_level"  : 400,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 160 },
-      { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value":  80 },
-      { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  40 },
-      { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  16 }
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 80 },
+      { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 80 },
+      { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value": 40 },
+      { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value": 16 }
     ]
   },
   "map_inc_damage_t5": {
@@ -73,7 +73,7 @@
     "restrictions": ["Map"],
     "item_level"  : 500,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 200 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 100 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 100 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  50 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  20 }
@@ -89,7 +89,7 @@
     "restrictions": ["Map"],
     "item_level"  : 600,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 240 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 120 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 120 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  60 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  24 }
@@ -105,7 +105,7 @@
     "restrictions": ["Map"],
     "item_level"  : 700,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 280 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 140 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 140 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  70 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  28 }
@@ -121,7 +121,7 @@
     "restrictions": ["Map"],
     "item_level"  : 800,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 320 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 160 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 160 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value":  80 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  32 }
@@ -137,7 +137,7 @@
     "restrictions": ["Map"],
     "item_level"  : 900,
     "effects"     : [
-      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 400 },
+      { "scope": "Local",  "stat": {"Damage": {}}, "modifier": "More",      "value": 200 },
       { "scope": "Global", "stat": "ItemRarity",   "modifier": "Increased", "value": 200 },
       { "scope": "Global", "stat": "GemsFind",     "modifier": "Increased", "value": 100 },
       { "scope": "Global", "stat": "ItemLevel",    "modifier": "Flat",      "value":  40 }
