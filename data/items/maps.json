@@ -665,6 +665,73 @@
     "upgrade_levels": [],
     "upgrade_effects": []
   },
+  "edict_ghost": {
+    "name": "Extinguished Lantern",
+    "icon": "items/maps/edict_ghosts.webp",
+    "description": "The light is gone... what will protect us against the ghosts now?",
+    "slot": null,
+    "extra_slots": [],
+    "categories": [
+      "Map"
+    ],
+    "min_area_level": 410,
+    "rarity": "Unique",
+    "affixes": {
+      "unique_1": {
+        "effects": [
+          {
+            "stat": {
+              "Description": "The Garden is Invaded by Ghosts"
+            },
+            "modifier": "Flat",
+            "scope": "Local",
+            "value": 1.0
+          }
+        ],
+        "is_unique": true
+      },
+      "unique_4": {
+        "effects": [
+          {
+            "stat": "ItemLevel",
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": 40.0
+          }
+        ],
+        "is_unique": true
+      },
+      "unique_5": {
+        "effects": [
+          {
+            "stat": "ItemRarity",
+            "modifier": "Increased",
+            "scope": "Global",
+            "value": [
+              100.0,
+              150.0
+            ]
+          }
+        ],
+        "is_unique": true
+      }
+    },
+    "triggers": [],
+    "weapon_specs": null,
+    "armor_specs": null,
+    "rune_specs": null,
+    "map_specs": {
+      "area_id": "yokai.json",
+      "reward_picks": 1,
+      "reward_slots": 1,
+      "max_power_shard_level": null,
+      "replace_area_id": "yokai_ghosts.json",
+      "reward_loot_table": "edict_ghosts.json"
+    },
+    "ignore_quality": true,
+    "upgrade_levels": [],
+    "upgrade_effects": []
+  },
   "edict_mummy": {
     "name": "Page from the Book of the Dead",
     "icon": "items/maps/edict_mummy.webp",
