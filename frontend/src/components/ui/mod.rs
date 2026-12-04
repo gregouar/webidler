@@ -12,7 +12,6 @@ pub mod list_row;
 pub mod loading_screen;
 pub mod menu_panel;
 pub mod number;
-pub mod pannable;
 pub mod progress_bars;
 mod separator;
 pub mod toast;

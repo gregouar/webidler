@@ -16,7 +16,8 @@ use frontend::components::{
     data_context::DataContext,
     events::{EventsContext, Key},
     shared::passives::{
-        Connection, MetaStatus, Node, NodeStatus, NodeTooltipContent, PurchaseStatus, node_text,
+        Connection, MetaStatus, Node, NodeStatus, NodeTooltipContent, PassiveTreeCanvas,
+        PurchaseStatus, node_text,
     },
     ui::{
         buttons::{MenuButton, TabButton},
@@ -24,7 +25,6 @@ use frontend::components::{
         confirm::ConfirmContext,
         dropdown::SearchableDropdownMenu,
         input::{Input, ValidatedInput},
-        pannable::Pannable,
     },
     utils::file_loader::{save_json, use_json_loader},
 };
@@ -179,10 +179,10 @@ pub fn PassivesPage() -> impl IntoView {
             />
             <HeaderMenu />
             <div class="relative flex-1">
-                <div class="absolute inset-0 flex p-1 xl:p-4 items-center gap-4">
-                    <div class="min-w-0 flex-1 h-full">
+                <div class="absolute inset-0 flex flex-col xl:flex-row p-1 xl:p-4 items-center gap-1 xl:gap-4">
+                    <div class="min-w-0 min-h-0 flex-1 w-full xl:h-full">
                         <Card class="h-full min-w-0 min-h-0">
-                            <div class="flex justify-between mx-4 items-center">
+                            <div class="flex flex-wrap gap-y-1 justify-between mx-1 xl:mx-4 items-center">
                                 <div class="flex flex-row items-center gap-1 xl:gap-2">
                                     <CardTitle>"Passives"</CardTitle>
                                     <span class="text-shadow-md shadow-gray-950 text-zinc-400 text-xs xl:text-base font-medium">
@@ -197,7 +197,7 @@ pub fn PassivesPage() -> impl IntoView {
 
                                 <div class="flex-1" />
 
-                                <div class="flex gap-2 -mb-4 items-end">
+                                <div class="flex gap-2 items-end">
                                     <TabButton
                                         is_active=Signal::derive(move || {
                                             tool_mode.get() == ToolMode::Add
@@ -306,16 +306,22 @@ pub fn PassivesPage() -> impl IntoView {
                         </Card>
                     </div>
 
-                    // {move || match tool_mode.get() {
-                    // ToolMode::Edit => {
-                    <Card class="h-full w-2xl">
-                        <EditNodeMenu
-                            passives_tree_specs
-                            passives_history_tracker
-                            selected_node
-                            clipboard_node
-                        />
-                    </Card>
+                    <div class=move || {
+                        let show_on_mobile = matches!(*selected_node.read(), SelectedNode::Single(_));
+                        format!(
+                            "h-2/5 w-full xl:h-full xl:w-2xl xl:shrink-0 {}",
+                            if show_on_mobile { "" } else { "max-xl:hidden" },
+                        )
+                    }>
+                        <Card class="h-full w-full">
+                            <EditNodeMenu
+                                passives_tree_specs
+                                passives_history_tracker
+                                selected_node
+                                clipboard_node
+                            />
+                        </Card>
+                    </div>
 
                 </div>
             </div>
@@ -366,36 +372,30 @@ fn PassiveSkillTree(
     let selection_rectangle = RwSignal::new(None);
 
     view! {
-        <Pannable
+        <PassiveTreeCanvas
             mouse_position
             max_dezoom=8.0
-            on:click=move |ev| {
-                if ev.button() == 0 {
-                    handle_click_outside(
-                        mouse_position,
-                        passives_tree_specs,
-                        passives_history_tracker,
-                        selected_node,
-                        tool_mode,
-                    )
-                }
-            }
-            on:contextmenu=move |ev| {
-                ev.prevent_default();
-            }
-            on:mousedown=move |ev| {
-                if ev.button() == 0 {
-                    handle_mousedown(mouse_position, tool_mode, selection_rectangle)
-                }
-            }
-            on:mouseup=move |ev| {
-                if ev.button() == 0 {
-                    handle_mouseup(tool_mode, selection_rectangle)
-                }
-            }
+            show_grid=true
+            on_background_click=Callback::new(move |()| {
+                handle_click_outside(
+                    mouse_position,
+                    passives_tree_specs,
+                    passives_history_tracker,
+                    selected_node,
+                    tool_mode,
+                )
+            })
+            on_background_press=Callback::new(move |()| {
+                handle_mousedown(mouse_position, tool_mode, selection_rectangle)
+            })
+            on_background_release=Callback::new(move |()| {
+                handle_mouseup(tool_mode, selection_rectangle)
+            })
             disable_left_click_panning=Signal::derive(move || tool_mode.get() == ToolMode::Select)
+            selection=Signal::derive(move || {
+                selection_rectangle.get().map(|start| (start, mouse_position.get()))
+            })
         >
-            <rect x="-5000" y="-5000" width="10000" height="10000" fill="url(#grid)" />
             <For
                 each=move || { passives_tree_specs.read().connections.clone().into_iter() }
                 key=|conn| (conn.from, conn.to)
@@ -428,7 +428,7 @@ fn PassiveSkillTree(
                 selection_rectangle
                 tool_mode
             />
-        </Pannable>
+        </PassiveTreeCanvas>
     }
 }
 
@@ -541,9 +541,8 @@ fn ToolNode(
         }
     });
 
-    let on_mousedown = move |ev: web_sys::MouseEvent| {
-        if ev.button() == 0
-            && let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked()
+    let on_mousedown = move || {
+        if let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked()
             && dragging.get_untracked().is_none()
             && selected_node.read().is_selected(&node_id)
         {
@@ -551,10 +550,8 @@ fn ToolNode(
         }
     };
 
-    let on_mouseup = move |ev: web_sys::MouseEvent| {
-        if ev.button() == 0
-            && let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked()
-        {
+    let on_mouseup = move || {
+        if let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked() {
             if let Some(old_node_pos) = dragging_start.get_untracked() {
                 let node_specs = node_specs_untracked();
                 if old_node_pos != (node_specs.x, node_specs.y) {
@@ -585,22 +582,19 @@ fn ToolNode(
     });
 
     view! {
-        {move || {
-            view! {
-                <Node
-                    node_specs=node_specs.get()
-                    node_status
-                    node_level
-                    on_click=on_click
-                    on_right_click=move || {}
-                    show_upgrade=true
-                    on:mousedown=on_mousedown
-                    on:mouseup=on_mouseup
-                    search_node
-                    socketable=false
-                />
-            }
-        }}
+        <Node
+            node_id
+            node_specs
+            node_status
+            node_level
+            on_click
+            on_right_click=|| {}
+            show_upgrade=true
+            on_press=Callback::new(move |()| on_mousedown())
+            on_release=Callback::new(move |()| on_mouseup())
+            search_node
+            socketable=false
+        />
     }
 }
 
@@ -998,29 +992,7 @@ fn SelectionRectangle(
         }
     });
 
-    view! {
-        {move || {
-            selection_rectangle
-                .get()
-                .map(|selection_rectangle| {
-                    let x = move || selection_rectangle.0.min(mouse_position.get().0);
-                    let y = move || selection_rectangle.1.min(mouse_position.get().1);
-                    let width = move || (mouse_position.get().0 - selection_rectangle.0).abs();
-                    let height = move || (mouse_position.get().1 - selection_rectangle.1).abs();
-                    view! {
-                        <rect
-                            x=x
-                            y=y
-                            width=width
-                            height=height
-                            fill="rgba(0, 165, 215, 0.2)"
-                            stroke="rgb(0, 165, 215)"
-                            stroke-width="1"
-                        />
-                    }
-                })
-        }}
-    }
+    view! {}
 }
 
 fn mouse_position_to_node_position(mouse_position: (f64, f64)) -> (f64, f64) {
