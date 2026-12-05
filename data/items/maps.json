@@ -663,8 +663,8 @@
     "rune_specs": null,
     "map_specs": {
       "area_id": "island.json",
-      "reward_picks": 1,
-      "reward_slots": 1,
+      "reward_picks": 0,
+      "reward_slots": 2,
       "max_power_shard_level": null,
       "replace_area_id": "island_treasure.json",
       "reward_loot_table": "edict_treasure.json"
@@ -1248,7 +1248,7 @@
     "map_specs": {
       "area_id": "peaks.json",
       "reward_picks": 0,
-      "reward_slots": 1,
+      "reward_slots": 2,
       "max_power_shard_level": null,
       "replace_area_id": "peaks_dragon.json",
       "reward_loot_table": "edict_dragon.json"
