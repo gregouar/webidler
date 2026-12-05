@@ -623,6 +623,7 @@ fn StatusIcon(
                                         None,
                                         effects.as_deref(),
                                         None,
+                                        None,
                                     )
                                     .into_any()
                             }}
