@@ -318,7 +318,7 @@ impl BaseModifiableValue for f32 {
 }
 impl BaseModifiableValue for u8 {
     fn multiply_value(&self, value: f64) -> u8 {
-        self.saturating_mul(value as u8)
+        (*self as f64 * value).round() as u8
     }
 
     fn add_value(&self, value: f64) -> u8 {

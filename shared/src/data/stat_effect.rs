@@ -241,6 +241,12 @@ pub enum StatType {
         #[serde(flatten)]
         skill_filter: StatSkillFilter,
     },
+    StatusApplyStacks {
+        #[serde(flatten)]
+        status_filter: StatStatusFilter,
+        #[serde(flatten)]
+        skill_filter: StatSkillFilter,
+    },
     StatusEscalation {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
@@ -485,13 +491,23 @@ impl Matchable for StatType {
                     status_filter: status_filter_2,
                     skill_filter: skill_filter_2,
                 },
-            ) => status_filter.is_match(status_filter_2) && skill_filter.is_match(skill_filter_2),
-            (
+            )
+            | (
                 StatusEscalation {
                     status_filter,
                     skill_filter,
                 },
                 StatusEscalation {
+                    status_filter: status_filter_2,
+                    skill_filter: skill_filter_2,
+                },
+            )
+            | (
+                StatusApplyStacks {
+                    status_filter,
+                    skill_filter,
+                },
+                StatusApplyStacks {
                     status_filter: status_filter_2,
                     skill_filter: skill_filter_2,
                 },

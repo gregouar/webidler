@@ -681,6 +681,16 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
                 skill_filter_str(skill_filter, " with ", true),
             )
         }
+        StatType::StatusApplyStacks {
+            status_filter,
+            skill_filter,
+        } => {
+            format!(
+                "{} Stacks{} applied",
+                status_filter_str(status_filter),
+                skill_filter_str(skill_filter, " with ", true),
+            )
+        }
         StatType::StatusFaster {
             status_filter,
             skill_filter,
@@ -1041,6 +1051,17 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
                 skill_filter_str(skill_filter, " inflicted by ", true),
                 format_flat_number(value, false),
                 if value.unwrap_or(2.0) > 1.0 { "s" } else { "" }
+            )
+        }
+        StatType::StatusApplyStacks {
+            status_filter,
+            skill_filter,
+        } => {
+            format!(
+                "Apply {} extra Stacks of {}{}",
+                format_flat_number(value, false),
+                status_filter_str(status_filter),
+                skill_filter_str(skill_filter, " inflicted by ", true),
             )
         }
         StatType::StatusResistance {

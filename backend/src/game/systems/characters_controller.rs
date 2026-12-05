@@ -464,6 +464,8 @@ pub fn apply_status(
         .entry(status_id.clone())
         .or_insert(Vec::with_capacity(max_stacks as usize));
 
+    let was_max_stacks = status_stacks.len() >= max_stacks as usize;
+
     if try_apply {
         if status_stacks.len() < max_stacks as usize {
             status_stacks.push(statuses_controller::initialize_status_state(
@@ -497,7 +499,7 @@ pub fn apply_status(
         duration,
         stacks: status_stacks.len(),
         is_evaded,
-        is_max_stacks: status_stacks.len() >= max_stacks as usize,
+        is_max_stacks: status_stacks.len() >= max_stacks as usize && !was_max_stacks,
         skill_id: skill_id.into(),
         trigger_depth,
     }));

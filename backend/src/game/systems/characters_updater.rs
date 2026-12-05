@@ -439,6 +439,7 @@ fn compute_character_specs(
             | StatType::StatusEscalation { .. }
             | StatType::StatusFaster { .. }
             | StatType::StatusStacks { .. }
+            | StatType::StatusApplyStacks { .. }
             | StatType::Speed(_)
             | StatType::Lucky { .. }
             | StatType::SuccessChance { .. }

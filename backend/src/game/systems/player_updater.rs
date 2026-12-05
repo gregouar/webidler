@@ -444,7 +444,7 @@ fn compute_player_specs(
                         status_id,
                         value: status_value.into(),
                         value_factor: 1.0,
-                        stacks: 1,
+                        stacks: 1.into(),
                         duration: None,
                         escalation: None,
                         max_stacks: None,
@@ -649,6 +649,7 @@ fn modify_player_specs(
             | StatType::StatusEscalation { .. }
             | StatType::StatusFaster { .. }
             | StatType::StatusStacks { .. }
+            | StatType::StatusApplyStacks { .. }
             | StatType::Speed(_)
             | StatType::Lucky { .. }
             | StatType::StatConverter(StatConverterSpecs {

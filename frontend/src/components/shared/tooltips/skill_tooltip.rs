@@ -753,8 +753,8 @@ pub fn format_skill_effect(
                         "Apply"
                     };
 
-                    let stacks_str = (stacks > 1).then(|| view! {
-                        <span class="font-semibold">{stacks}</span>
+                    let stacks_str = (*stacks > 1).then(|| view! {
+                        <span class="font-semibold">{*stacks}</span>
                         " Stacks of "
                     });
 
