@@ -252,7 +252,7 @@
     "affix_type"  : "Soul",
     "tier"        : 10,
     "weight"      : 50,
-    "restrictions": ["Helmet", "Ring"],
+    "restrictions": ["Helmet"],
     "item_level"  : 600,
     "effects"     : [
       {
@@ -266,7 +266,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300, 400]
+        "value"   : [100, 200]
       }
     ]
   },
