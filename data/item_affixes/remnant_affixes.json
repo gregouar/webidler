@@ -360,7 +360,7 @@
         "stat"    : { "SkillRepeat": {"skill_type": "Attack"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 1
+        "value"   : [1, 2]
       }
     ]
   },

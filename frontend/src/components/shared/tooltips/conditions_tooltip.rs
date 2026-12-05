@@ -39,6 +39,7 @@ pub fn format_skill_modifier_conditions_pre(
                     )
                 })
                 .unwrap_or("".into()),
+            Condition::TriggerWouldKill { .. } => "".into(),
             Condition::HasStatus { counting: true, .. } => "".into(),
             Condition::StatusStacks { .. } => "".into(),
             Condition::StatusDuration { .. } => "".into(),
@@ -94,6 +95,7 @@ pub fn format_skill_modifier_conditions_post(
                     },
                 )
             }),
+            Condition::TriggerWouldKill { .. } => None,
             Condition::HasStatus { counting: true, .. } => None,
             // Condition::HasStatus { .. } => None,
             Condition::StatusStacks { .. } => None,
@@ -185,7 +187,8 @@ pub fn format_skill_modifier_conditions_post(
                     false
                 ),
             )),
-            Condition::Slowed
+            Condition::TriggerWouldKill { .. }
+            | Condition::Slowed
             | Condition::MaximumLife
             | Condition::MaximumMana
             | Condition::LowLife

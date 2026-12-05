@@ -164,7 +164,7 @@ pub fn damage_character(
     amount > 0.0
 }
 
-fn compute_damage(
+pub fn compute_damage(
     character_attrs: &CharacterAttrs,
     amount: Damage,
     damage_type: DamageType,

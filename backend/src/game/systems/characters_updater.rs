@@ -95,7 +95,7 @@ pub fn update_character_state(
             let value = stats_updater::check_condition(
                 statuses_store,
                 area_threat,
-                &character_specs.character_attrs,
+                &character_specs,
                 character_state,
                 character_inventory,
                 condition,
@@ -204,7 +204,7 @@ pub fn update_character_specs(
     effects.extend(stats_updater::compute_conditional_modifiers(
         statuses_store,
         area_threat,
-        &character_specs.character_attrs,
+        &character_specs,
         character_state,
         character_inventory,
         &conditional_modifiers,

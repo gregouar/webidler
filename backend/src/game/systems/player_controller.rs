@@ -80,7 +80,7 @@ impl PlayerController {
                     stats_updater::check_condition(
                         statuses_store,
                         area_threat,
-                        &player_specs.character_specs.character_attrs,
+                        &player_specs.character_specs,
                         &player_state.character_state,
                         Some(player_inventory),
                         condition,

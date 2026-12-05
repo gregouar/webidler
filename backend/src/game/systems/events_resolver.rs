@@ -124,7 +124,7 @@ fn handle_tick_event<'a>(
                 check_condition(
                     &master_store.statuses_store,
                     &game_data.area_threat,
-                    &character_specs.character_attrs,
+                    &character_specs,
                     character_state,
                     None,
                     condition,
@@ -244,7 +244,7 @@ fn try_register_hit_trigger<'a>(
             check_condition(
                 &master_store.statuses_store,
                 &game_data.area_threat,
-                &target_specs.character_attrs,
+                &target_specs,
                 target_state,
                 None,
                 condition,
@@ -406,7 +406,7 @@ fn try_register_status_trigger<'a>(
             check_condition(
                 &master_store.statuses_store,
                 &game_data.area_threat,
-                &target_specs.character_attrs,
+                &target_specs,
                 target_state,
                 None,
                 condition,
@@ -587,7 +587,7 @@ fn handle_kill_event(
                         check_condition(
                             &master_store.statuses_store,
                             &game_data.area_threat,
-                            &monster_specs.character_specs.character_attrs,
+                            &monster_specs.character_specs,
                             &monster_state.character_state,
                             None,
                             condition,

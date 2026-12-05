@@ -18,6 +18,9 @@ pub struct ConditionalModifier {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Condition {
     // HitCrit,
+    TriggerWouldKill {
+        trigger_id: String,
+    },
     HasStatus {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
