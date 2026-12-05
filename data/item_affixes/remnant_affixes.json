@@ -5,7 +5,7 @@
     "tags"        : ["Poison", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -30,7 +30,7 @@
     "tags"        : ["Physical", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -55,7 +55,7 @@
     "tags"        : ["Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -75,7 +75,7 @@
     "tags"        : ["Armor", "Stealth", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Boots", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -95,7 +95,7 @@
     "tags"        : ["Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Boots", "Body"],
     "item_level"  : 600,
     "effects"     : [
@@ -113,7 +113,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H"],
     "item_level"  : 600,
     "effects"     : [
@@ -127,7 +127,7 @@
     "tags"        : ["Armor", "Critical", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Helmet", "Body"],
     "item_level"  : 600,
     "effects"     : [
@@ -140,7 +140,7 @@
     "tags"        : ["Mana", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Helmet", "Focus"],
     "item_level"  : 600,
     "effects"     : [
@@ -153,7 +153,7 @@
     "tags"        : ["Armor", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Amulet", "Shield"],
     "item_level"  : 600,
     "effects"     : [
@@ -166,7 +166,7 @@
     "tags"        : ["Armor", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Armor"],
     "item_level"  : 600,
     "effects"     : [
@@ -179,7 +179,7 @@
     "tags"        : ["Status", "Physical", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -197,7 +197,7 @@
     "tags"        : ["Status", "Fire", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -215,7 +215,7 @@
     "tags"        : ["Status", "Storm", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -233,7 +233,7 @@
     "tags"        : ["Status", "Poison", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -251,7 +251,7 @@
     "tags"        : ["Poison", "Storm", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Helmet", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -276,7 +276,7 @@
     "tags"        : ["Storm", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves"],
     "item_level"  : 600,
     "effects"     : [
@@ -301,7 +301,7 @@
     "tags"        : ["Fire", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -326,7 +326,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 600,
     "effects"     : [
@@ -350,7 +350,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H", "Shield"],
     "item_level"  : 600,
     "effects"     : [
@@ -368,7 +368,7 @@
     "tags"        : ["Attack", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H"],
     "item_level"  : 600,
     "effects"     : [
@@ -386,7 +386,7 @@
     "tags"        : ["Attack", "Physical", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -404,7 +404,7 @@
     "tags"        : ["Spell", "Speed", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["SpellWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -422,7 +422,7 @@
     "tags"        : ["Attack", "Speed", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -440,7 +440,7 @@
     "tags"        : ["Spell", "Speed", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["SpellWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -458,7 +458,7 @@
     "tags"        : ["Mana", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Focus"],
     "item_level"  : 600,
     "effects"     : [
@@ -483,7 +483,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["RangedWeapon", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -503,7 +503,7 @@
     "tags"        : ["Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Rune"],
     "item_level"  : 600,
     "effects"     : [
@@ -522,7 +522,7 @@
     "tags"        : ["Physical", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Rune"],
     "item_level"  : 600,
     "effects"     : [
@@ -540,7 +540,7 @@
     "tags"        : ["Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Map"],
     "item_level"  : 600,
     "effects"     : [
