@@ -1235,8 +1235,8 @@
             "modifier": "Increased",
             "scope": "Global",
             "value": [
-              300.0,
-              400.0
+              100.0,
+              200.0
             ]
           }
         ],

@@ -22,7 +22,9 @@ use crate::{
         backend_client::BackendClient,
         data_context::DataContext,
         shared::{
-            bag_grid::BagSortButton, inventory::loot_filter_category_to_str, resources::GemsIcon,
+            bag_grid::BagSortButton,
+            inventory::{SellAllButton, SellQueue, loot_filter_category_to_str},
+            resources::GemsIcon,
         },
         town::{
             TownContext,
@@ -45,6 +47,23 @@ use crate::{
     },
 };
 
+use super::inventory::sell_inventory_items;
+
+#[derive(Clone, Copy, Default)]
+struct ForgeRequests {
+    pending: RwSignal<usize>,
+}
+
+impl ForgeRequests {
+    fn spawn(self, request: impl Future<Output = ()> + 'static) {
+        self.pending.update(|pending| *pending += 1);
+        spawn_local(async move {
+            request.await;
+            self.pending.try_update(|pending| *pending -= 1);
+        });
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum ForgeTab {
     Affix,
@@ -65,9 +84,17 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
     let selected_soul = RwSignal::new(SelectedItem::None);
     let gamble_category = RwSignal::new(None);
     let active_tab = RwSignal::new(ForgeTab::Affix);
-    let sorting = RwSignal::new(false);
+    let sell_queue = SellQueue::default();
+    let sell_reward = RwSignal::new(Default::default());
+    let selling = RwSignal::new(false);
+    let requests = ForgeRequests::default();
+    provide_context(requests);
+    let busy = Signal::derive(move || selling.get() || requests.pending.get() > 0);
 
     let switch_tab = move |new_tab| {
+        if selling.get_untracked() {
+            return;
+        }
         selected_item.set(SelectedItem::None);
         selected_soul.set(SelectedItem::None);
         town_context.selected_item_index.set(None);
@@ -80,6 +107,12 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
             selected_soul.set(SelectedItem::None);
             town_context.selected_item_index.set(None);
         }
+    });
+
+    Effect::new(move || {
+        open.track();
+        town_context.inventory.track();
+        sell_queue.update(|queue| queue.clear());
     });
 
     Effect::new(move || {
@@ -103,17 +136,17 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
     });
 
     let sort_inventory = Callback::new(move |sort_type| {
-        if sorting.get_untracked() {
+        if busy.get_untracked() {
             return;
         }
 
+        sell_queue.update(|queue| queue.clear());
         selected_item.set(SelectedItem::None);
         selected_soul.set(SelectedItem::None);
         town_context.selected_item_index.set(None);
-        sorting.set(true);
 
         let character_id = town_context.character.read_untracked().character_id;
-        spawn_local(async move {
+        requests.spawn(async move {
             match backend
                 .inventory_sort(&InventorySortRequest {
                     character_id,
@@ -128,7 +161,16 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                     ToastVariant::Error,
                 ),
             }
-            sorting.set(false);
+        });
+    });
+
+    let on_sell = Callback::new(move |item_indexes| {
+        selling.set(true);
+        selected_item.set(SelectedItem::None);
+        selected_soul.set(SelectedItem::None);
+        spawn_local(async move {
+            sell_inventory_items(backend, town_context, toaster, sell_reward, item_indexes).await;
+            selling.try_set(false);
         });
     });
 
@@ -228,15 +270,16 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                         }}
                     </div>
                     <div class="flex-1 mb-2" />
-                    <div class="mb-2">
-                        <BagSortButton
-                            on_sort=sort_inventory
-                            disabled=Signal::derive(move || sorting.get())
-                        />
+                    <div class="flex mb-2 gap-2 xl:gap-4">
+                        <SellAllButton sell_queue sell_reward on_sell busy />
+                        <BagSortButton on_sort=sort_inventory disabled=busy />
                     </div>
                 </CardHeader>
 
-                <div class="grid grid-cols-2 gap-2 xl:gap-4 min-h-0 flex-1">
+                <div
+                    class="grid grid-cols-2 gap-2 xl:gap-4 min-h-0 flex-1"
+                    inert=move || selling.get()
+                >
                     <CardInset class="w-full" pad=false>
 
                         {move || match active_tab.get() {
@@ -253,7 +296,15 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                                     ForgeTab::Sacrifice => InventoryItemEligibility::Sacrifice,
                                     _ => InventoryItemEligibility::Any,
                                 };
-                                view! { <InventoryItemGrid selected_item eligibility /> }.into_any()
+                                view! {
+                                    <InventoryItemGrid
+                                        selected_item
+                                        eligibility
+                                        sell_queue
+                                        sell_disabled=busy
+                                    />
+                                }
+                                    .into_any()
                             }
                             ForgeTab::Imbue => {
                                 let on_item_select = Callback::new(move |item: SelectedMarketItem| {
@@ -276,6 +327,8 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                                         eligibility=InventoryItemEligibility::Imbue
                                         on_item_select
                                         on_item_cancel
+                                        sell_queue
+                                        sell_disabled=busy
                                     />
                                 }
                                     .into_any()
@@ -316,6 +369,7 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
 #[component]
 pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let toaster: Toasts = expect_context();
     let confirm_context: ConfirmContext = expect_context();
@@ -334,7 +388,7 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
         let character_id = town_context.character.read_untracked().character_id;
         move |operation| {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local({
+                requests.spawn({
                     async move {
                         match backend
                             .forge_affix(&ForgeAffixRequest {
@@ -377,7 +431,7 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
         let character_id = town_context.character.read_untracked().character_id;
         move |affix_type| {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local(async move {
+                requests.spawn(async move {
                     let remove_response = match backend
                         .forge_affix(&ForgeAffixRequest {
                             character_id,
@@ -860,6 +914,7 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
 #[component]
 pub fn RerollDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let toaster: Toasts = expect_context();
     let reforging = RwSignal::new(false);
@@ -881,7 +936,7 @@ pub fn RerollDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
             }
             if let SelectedItem::InMarket(item) = selected_item.get() {
                 reforging.set(true);
-                spawn_local(async move {
+                requests.spawn(async move {
                     match backend
                         .forge_reroll(&ForgeRerollRequest {
                             character_id,
@@ -909,7 +964,7 @@ pub fn RerollDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
                             ToastVariant::Error,
                         ),
                     }
-                    reforging.set(false);
+                    reforging.try_set(false);
                 });
             }
         }
@@ -965,6 +1020,7 @@ pub fn RerollDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
 #[component]
 pub fn TemperDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let data_context: DataContext = expect_context();
     let toaster: Toasts = expect_context();
@@ -1003,7 +1059,7 @@ pub fn TemperDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
             if let SelectedItem::InMarket(item) = selected_item.get() {
                 tempering.set(true);
                 temper_result.set(None);
-                spawn_local(async move {
+                requests.spawn(async move {
                     match backend
                         .forge_temper(&ForgeTemperRequest {
                             character_id,
@@ -1016,7 +1072,7 @@ pub fn TemperDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
                                 response.inventory.bag.get(item.index).cloned();
 
                             if let Some(updated_item_specs) = updated_item_specs {
-                                temper_result.set(Some(
+                                temper_result.try_set(Some(
                                     updated_item_specs.modifiers.quality
                                         - item.item_specs.modifiers.quality,
                                 ));
@@ -1035,7 +1091,7 @@ pub fn TemperDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
                             ToastVariant::Error,
                         ),
                     }
-                    tempering.set(false);
+                    tempering.try_set(false);
                 });
             }
         }
@@ -1100,6 +1156,7 @@ pub fn TemperDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
 #[component]
 pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let toaster: Toasts = expect_context();
     let discarding = RwSignal::new(false);
@@ -1129,7 +1186,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
         let character_id = town_context.character.read_untracked().character_id;
         move || {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local(async move {
+                requests.spawn(async move {
                     match backend
                         .forge_sacrifice(&ForgeSacrificeRequest {
                             character_id,
@@ -1169,7 +1226,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
                 && item.item_specs.categories.contains(&ItemCategory::Soul)
             {
                 discarding.set(true);
-                spawn_local(async move {
+                requests.spawn(async move {
                     match backend
                         .inventory_delete(&InventoryDeleteRequest {
                             character_id,
@@ -1207,7 +1264,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
                             ToastVariant::Error,
                         ),
                     }
-                    discarding.set(false);
+                    discarding.try_set(false);
                 });
             }
         }
@@ -1276,6 +1333,7 @@ pub fn ImbueDetails(
     selected_soul: RwSignal<SelectedItem>,
 ) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let toaster: Toasts = expect_context();
     let data_context: DataContext = expect_context();
@@ -1312,7 +1370,7 @@ pub fn ImbueDetails(
             if let (SelectedItem::InMarket(item), SelectedItem::InMarket(soul)) =
                 (selected_item.get(), selected_soul.get())
             {
-                spawn_local(async move {
+                requests.spawn(async move {
                     match backend
                         .forge_imbue(&ForgeImbueRequest {
                             character_id,
@@ -1391,6 +1449,7 @@ pub fn ImbueDetails(
 #[component]
 pub fn UpgradeUniqueDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let data_context: DataContext = expect_context();
     let toaster: Toasts = expect_context();
@@ -1412,7 +1471,7 @@ pub fn UpgradeUniqueDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoV
         let character_id = town_context.character.read_untracked().character_id;
         move || {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local({
+                requests.spawn({
                     async move {
                         match backend
                             .forge_upgrade(&ForgeUpgradeRequest {
@@ -1639,6 +1698,7 @@ pub fn GambleDetails(
     gamble_category: RwSignal<Option<ItemCategory>>,
 ) -> impl IntoView {
     let backend: BackendClient = expect_context();
+    let requests: ForgeRequests = expect_context();
     let town_context: TownContext = expect_context();
     let toaster: Toasts = expect_context();
 
@@ -1655,7 +1715,7 @@ pub fn GambleDetails(
     let do_gamble = {
         let character_id = town_context.character.read_untracked().character_id;
         move || {
-            spawn_local({
+            requests.spawn({
                 async move {
                     match backend
                         .gamble_item(&GambleItemRequest {
@@ -1699,7 +1759,7 @@ pub fn GambleDetails(
         let character_id = town_context.character.read_untracked().character_id;
         move |retry| {
             if let SelectedItem::InMarket(in_selected_item) = selected_item.get() {
-                spawn_local({
+                requests.spawn({
                     async move {
                         match backend
                             .inventory_delete(&InventoryDeleteRequest {
