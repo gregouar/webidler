@@ -69,6 +69,31 @@
       }
     ]
   },
+  "remnant_damage_cursed"         : {
+    "name"        : "Exorcist",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"skill_type": "Curse"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
   "remnant_evade_lucky"           : {
     "name"        : "Slippery",
     "family"      : "remnant_affix",
