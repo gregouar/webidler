@@ -684,7 +684,11 @@ fn handle_area_completed_event(
     if new_max {
         if game_data.area_specs.can_reward_gems()
             && rng::random_range(0.0..=1.0).unwrap_or(1.0)
-                < computations::incense_chance(area_state)
+                < computations::incense_chance(
+                    area_state.area_level,
+                    area_state.last_incense_drop,
+                    *game_data.area_specs.gems_find,
+                )
         {
             area_state.demonic_incense = area_state.demonic_incense.saturating_add(1);
             area_state.last_incense_drop = area_state.area_level;

@@ -90,13 +90,16 @@ pub fn skill_mastery_level(experience: f64) -> u16 {
     }
 }
 
-pub fn incense_chance(area_state: &AreaState) -> f64 {
-    if area_state.area_level > area_state.last_incense_drop {
-        INCENSE_BASE_CHANCE
-            + (INCENSE_INC_CHANCE
-                * (area_state
-                    .area_level
-                    .saturating_sub(area_state.last_incense_drop)) as f64)
+pub fn incense_chance(
+    area_level: AreaLevel,
+    last_incense_drop: AreaLevel,
+    incense_find: f64,
+) -> f64 {
+    let levels_since_drop = area_level.saturating_sub(last_incense_drop);
+    if levels_since_drop > 0 {
+        (INCENSE_BASE_CHANCE + INCENSE_INC_CHANCE * f64::from(levels_since_drop))
+            * incense_find
+            * 0.01
     } else {
         0.0
     }

@@ -2,7 +2,6 @@ use std::{ops::ControlFlow, time::Duration};
 use tokio::task::yield_now;
 
 use shared::{
-    computations,
     constants::MAX_AREA_LEVEL,
     data::area::AreaLevel,
     messages::{
@@ -240,7 +239,8 @@ fn handle_client_message(
             let area_state = game_data.area_state.mutate();
             if area_state.incense_lit {
                 area_state.incense_lit = false;
-            } else if computations::can_light_incense(area_state) {
+            // } else if computations::can_light_incense(area_state) {
+            } else {
                 area_state.incense_lit = true;
                 area_state.rush_mode = false;
             }
