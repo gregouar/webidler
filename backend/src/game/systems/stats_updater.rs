@@ -118,8 +118,8 @@ pub fn check_condition(
                             ..
                         } = &effect.effect_type
                         {
-                            let crit_damage = (crit_chance.value.get() > 90.0)
-                                .then(|crit_damage| crit_damage.get());
+                            let crit_damage =
+                                (crit_chance.value.get() > 90.0).then(|| **crit_damage);
                             for (damage_type, range) in damage {
                                 total_damage += characters_controller::compute_damage(
                                     &character_specs.character_attrs,
