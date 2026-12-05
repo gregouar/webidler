@@ -425,7 +425,7 @@
         "effects"     : [
           {
             "value"        : 5,
-            "upgrade_value": 0,
+            "upgrade_value": 5,
             "StatEffect"   : {
               "stat"    : {
                 "SkillConditionalModifier": {
