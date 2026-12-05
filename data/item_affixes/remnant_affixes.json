@@ -346,6 +346,24 @@
       }
     ]
   },
+  "remnant_repeat_ranged"         : {
+    "name"        : "Duplicating",
+    "family"      : "remnant_affix",
+    "tags"        : ["Attack", "Speed", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 100,
+    "restrictions": ["RangedWeapon"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : { "SkillRepeat": {"skill_type": "Attack"} },
+        "modifier": "Flat",
+        "scope"   : "Global",
+        "value"   : 1
+      }
+    ]
+  },
   "remnant_unavoidable"           : {
     "name"        : "Creeping",
     "family"      : "remnant_affix",

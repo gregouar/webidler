@@ -1307,7 +1307,7 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
             apply_triggers: _,
         } => {
             format!(
-                "{}Repeat/Chain {} additional time{}",
+                "{} Repeat/Chain {} additional time{}",
                 skill_filter_str(skill_filter, "", true),
                 format_flat_number(value, false),
                 if value.unwrap_or(2.0) > 1.0 { "s" } else { "" }
