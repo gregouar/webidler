@@ -247,7 +247,7 @@
         "goals"      : [
             { "AreaLevel": {"value": 400, "area_id": "castle_music.json"} }
         ],
-        "rewards": [ {"Cosmetic": "title_tempo"} ]
+        "rewards": [ {"Pet": "pet_stool"}, {"Cosmetic": "title_tempo"} ]
     },
     "edict_treasure"         : {
         "category"    : "Global",
