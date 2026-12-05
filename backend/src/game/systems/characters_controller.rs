@@ -593,6 +593,10 @@ pub fn refresh_status_cooldown(
         }
 
         for status_state in status_stacks.iter_mut() {
+            if status_state.duration.get() > 9999.0f64 {
+                continue;
+            }
+
             status_state.duration = (status_state.duration.get()
                 + match modifier {
                     RestoreModifier::Flat => amount.get(),
