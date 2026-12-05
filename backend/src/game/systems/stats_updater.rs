@@ -113,9 +113,13 @@ pub fn check_condition(
                         if let SkillEffectType::FlatDamage {
                             damage,
                             armor_penetration,
+                            crit_chance,
+                            crit_damage,
                             ..
                         } = &effect.effect_type
                         {
+                            let crit_damage = (crit_chance.value.get() > 90.0)
+                                .then(|crit_damage| crit_damage.get());
                             for (damage_type, range) in damage {
                                 total_damage += characters_controller::compute_damage(
                                     &character_specs.character_attrs,
@@ -123,7 +127,7 @@ pub fn check_condition(
                                     damage_type,
                                     trigger.trigger_effect.skill_type,
                                     *armor_penetration,
-                                    None,
+                                    crit_damage,
                                 )
                                 .get();
                             }
