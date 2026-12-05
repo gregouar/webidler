@@ -24,6 +24,51 @@
       }
     ]
   },
+  "remnant_damage_bleeding"       : {
+    "name"        : "Bloodthirsty",
+    "family"      : "remnant_affix",
+    "tags"        : ["Physical", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 100,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"status_id": "bleed"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_slowed"         : {
+    "name"        : "Opportunistic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 100,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": { "stat": {"Damage": {}}, "conditions": ["Slowed"] }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
   "remnant_evade_lucky"           : {
     "name"        : "Slippery",
     "family"      : "remnant_affix",
