@@ -1,4 +1,4 @@
-use std::ops::ControlFlow;
+use std::{ops::ControlFlow, time::Duration};
 use tokio::task::yield_now;
 
 use shared::{
@@ -225,6 +225,10 @@ fn handle_client_message(
             {
                 return None;
             }
+
+            game_data.monster_wave_delay = Duration::from_secs_f64(
+                game_data.player_specs.read().movement_cooldown.get() * 0.1,
+            );
 
             area_state.going_back = going_back;
         }

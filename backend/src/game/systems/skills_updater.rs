@@ -35,11 +35,13 @@ pub fn update_skills_states(
     elapsed_time: Duration,
     skills_specs: &[SkillSpecs],
     skills_states: &mut [SkillState],
+    recovery_factor: f64,
 ) {
     for (skill_specs, skill_state) in skills_specs.iter().zip(skills_states.iter_mut()) {
         if skill_specs.cooldown.get() > 0.0 && skill_specs.usable {
-            skill_state.elapsed_cooldown +=
-                (elapsed_time.as_secs_f64() * 10.0 / skill_specs.cooldown.get()).into();
+            skill_state.elapsed_cooldown += (elapsed_time.as_secs_f64() * recovery_factor * 10.0
+                / skill_specs.cooldown.get())
+            .into();
             skill_state.is_ready = skill_state.elapsed_cooldown.get() >= 1.0;
         }
     }

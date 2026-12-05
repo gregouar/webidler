@@ -4,6 +4,8 @@ use crate::data::{area::AreaLevel, item::ItemCategory, stash::StashPrice, values
 
 // TODO: put in some game config file
 pub const DEFAULT_MAX_CHARACTERS: u8 = 5;
+pub const DEFAULT_PLAYER_MOVEMENT_COOLDOWN: f64 = 30.0;
+pub const MOVEMENT_RECOVERY_FACTOR: f64 = 1.5;
 pub const PLAYER_LIFE_PER_LEVEL: f64 = 2.0;
 pub const DEFAULT_MAX_LEVEL: u8 = 70;
 pub const DEFAULT_SKILL_SLOTS: u8 = 1;

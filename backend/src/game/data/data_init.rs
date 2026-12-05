@@ -87,6 +87,7 @@ impl DataInit<&PlayerSpecs> for PlayerState {
     fn init(specs: &PlayerSpecs) -> Self {
         PlayerState {
             character_state: CharacterState::init(&specs.character_specs),
+            is_moving: false,
         }
     }
 }
