@@ -1,4 +1,29 @@
 {
+  "remnant_damage_poisoned"       : {
+    "name"        : "Viperous",
+    "family"      : "remnant_affix",
+    "tags"        : ["Poison", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 100,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"damage_type": "Poison"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
   "remnant_evade_lucky"           : {
     "name"        : "Slippery",
     "family"      : "remnant_affix",
@@ -196,7 +221,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [100, 200]
+        "value"   : [300, 400]
       }
     ]
   },
@@ -221,7 +246,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : 50
+        "value"   : 100
       }
     ]
   },
