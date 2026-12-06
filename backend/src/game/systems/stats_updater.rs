@@ -159,6 +159,7 @@ pub fn check_condition(
                         status_id,
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.is_permanent(),
                     ) && skill_type
                         .map(|skill_type| {
                             status_states
@@ -194,6 +195,7 @@ pub fn check_condition(
                         status_id,
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.is_permanent(),
                     ) {
                         skill_type
                             .map(|skill_type| {
@@ -226,7 +228,12 @@ pub fn check_condition(
             .filter_map(|(status_id, status_states)| {
                 let status_specs = statuses_store.get(status_id)?;
                 status_filter
-                    .is_match_with_status(status_id, status_specs.damage_type, status_specs.debuff)
+                    .is_match_with_status(
+                        status_id,
+                        status_specs.damage_type,
+                        status_specs.debuff,
+                        status_specs.is_permanent(),
+                    )
                     .then_some(status_states)
             })
             .flatten()

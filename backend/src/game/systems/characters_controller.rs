@@ -1,6 +1,6 @@
 use shared::{
     computations,
-    constants::ARMOR_FACTOR,
+    constants::{ARMOR_FACTOR, PERMANENT_STATUS_DURATION},
     data::{
         character::{CharacterAttrs, CharacterId, CharacterState},
         character_status::{StatusEffectType, StatusId, StatusState},
@@ -590,12 +590,13 @@ pub fn refresh_status_cooldown(
             status_id,
             status_specs.damage_type,
             status_specs.debuff,
+            status_specs.is_permanent(),
         ) {
             continue;
         }
 
         for status_state in status_stacks.iter_mut() {
-            if status_state.duration.get() > 9999.0f64 {
+            if status_state.duration.get() >= PERMANENT_STATUS_DURATION {
                 continue;
             }
 

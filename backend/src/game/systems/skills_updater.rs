@@ -1169,6 +1169,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
                             status_id,
                             status_specs.damage_type,
                             status_specs.debuff,
+                            status_specs.is_permanent(),
                         )
                     {
                         let min_value = if let Some(MinMax::Min) | None = min_max {
@@ -1528,6 +1529,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1544,6 +1546,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1566,6 +1569,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1584,6 +1588,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1605,6 +1610,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1619,6 +1625,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {

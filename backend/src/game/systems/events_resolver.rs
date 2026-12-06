@@ -3,7 +3,10 @@ use std::iter;
 use itertools::all;
 use shared::{
     computations,
-    constants::{ITEM_REWARDS_BOSS_FACTOR, POWER_SHARD_LEVELS_NEEDED, WAVES_PER_AREA_LEVEL},
+    constants::{
+        ITEM_REWARDS_BOSS_FACTOR, PERMANENT_STATUS_DURATION, POWER_SHARD_LEVELS_NEEDED,
+        WAVES_PER_AREA_LEVEL,
+    },
     data::{
         area::{AreaLevel, ThreatLevel},
         character::CharacterId,
@@ -396,6 +399,7 @@ fn try_register_status_trigger<'a>(
             &status_event.status_id,
             status_event.damage_type,
             status_event.debuff,
+            status_event.duration.get() >= PERMANENT_STATUS_DURATION,
         )
         || !compare_options(&status_trigger.is_evaded, &Some(status_event.is_evaded))
         || !compare_options(

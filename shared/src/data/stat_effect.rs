@@ -130,6 +130,8 @@ pub struct StatStatusFilter {
     pub damage_type: Option<StatusDamageType>,
     #[serde(default)]
     pub debuff: Option<bool>,
+    #[serde(default)]
+    pub is_permanent: Option<bool>,
 }
 
 impl Matchable for StatStatusFilter {
@@ -137,6 +139,7 @@ impl Matchable for StatStatusFilter {
         compare_options(&self.status_id, &second.status_id)
             && compare_options(&self.debuff, &second.debuff)
             && compare_options(&self.damage_type, &second.damage_type)
+            && compare_options(&self.is_permanent, &second.is_permanent)
     }
 }
 
@@ -146,6 +149,7 @@ impl StatStatusFilter {
         status_id: &StatusId,
         damage_type: Option<DamageType>,
         debuff: bool,
+        is_permanent: bool,
     ) -> bool {
         self.status_id
             .as_ref()
@@ -165,6 +169,10 @@ impl StatStatusFilter {
             && self
                 .debuff
                 .map(|filter_debuff| filter_debuff == debuff)
+                .unwrap_or(true)
+            && self
+                .is_permanent
+                .map(|filter_is_permanent| filter_is_permanent == is_permanent)
                 .unwrap_or(true)
     }
 }
@@ -1021,7 +1029,8 @@ mod tests {
                 expected[index]
             );
             assert_eq!(
-                actual_damage_types.map(|kind| filter.is_match_with_status(&status_id, kind, true)),
+                actual_damage_types
+                    .map(|kind| filter.is_match_with_status(&status_id, kind, true, false)),
                 [expected[index][2], expected[index][3], expected[index][4]],
             );
         }

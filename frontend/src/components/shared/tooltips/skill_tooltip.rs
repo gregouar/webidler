@@ -3,21 +3,26 @@ use std::sync::Arc;
 use itertools::Itertools;
 use leptos::{html::*, prelude::*};
 
-use shared::data::{
-    chance::{Chance, ChanceRange},
-    character_status::StatusEffectType,
-    conditional_modifier::ConditionalModifier,
-    item::{SkillRange, SkillShape},
-    modifier::{BaseModifiableValue, ModifiableValue, Modifier},
-    player::PlayerBaseSkill,
-    skill::{
-        DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource, RestoreModifier,
-        RestoreType, SkillEffect, SkillEffectType, SkillRepeat, SkillRepeatTarget, SkillSpecs,
-        SkillTargetsGroup, SkillType, TargetType,
+use shared::{
+    constants::PERMANENT_STATUS_DURATION,
+    data::{
+        chance::{Chance, ChanceRange},
+        character_status::StatusEffectType,
+        conditional_modifier::ConditionalModifier,
+        item::{SkillRange, SkillShape},
+        modifier::{BaseModifiableValue, ModifiableValue, Modifier},
+        player::PlayerBaseSkill,
+        skill::{
+            DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource, RestoreModifier,
+            RestoreType, SkillEffect, SkillEffectType, SkillRepeat, SkillRepeatTarget, SkillSpecs,
+            SkillTargetsGroup, SkillType, TargetType,
+        },
+        stat_effect::{Matchable, MinMax, StatEffect, StatSkillFilter, StatStatusFilter, StatType},
+        trigger::{
+            StatusTrigger, TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs,
+        },
+        values::Damage,
     },
-    stat_effect::{Matchable, MinMax, StatEffect, StatSkillFilter, StatStatusFilter, StatType},
-    trigger::{StatusTrigger, TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs},
-    values::Damage,
 };
 use strum::IntoEnumIterator;
 
@@ -1037,7 +1042,7 @@ fn format_duration_values(min: f64, max: f64) -> impl IntoView {
         }
     };
 
-    if min > 9999.0f64 {
+    if min >= PERMANENT_STATUS_DURATION {
         view! { "permanently" }.into_any()
     } else if min >= 60.0f64 {
         view! {
