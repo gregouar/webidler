@@ -28,6 +28,45 @@
         ],
         "rewards": [ {"Pet": "pet_octopus"} ]
     },
+    "player_level_70"        : {
+        "category"   : "Global",
+        "icon"       : "achievements/level.svg",
+        "name"       : "Leveled and ready to Grind",
+        "description": "Reach Player Level 70 during a Grind.",
+        "goals"      : [ {"PlayerLevel": 70} ],
+        "rewards"    : [ {"Cosmetic": "title_experienced"} ]
+    },
+    "all_passives"           : {
+        "category"   : "Global",
+        "icon"       : "achievements/nodes.svg",
+        "name"       : "Ascension",
+        "description": "Ascend 70 Passives.",
+        "goals"      : [
+            { "PassiveLevel": {"value": 1, "amount": 70} }
+        ],
+        "rewards": [ {"Pet": "pet_chicken"} ]
+    },
+    "all_max_passives"       : {
+        "category"   : "Global",
+        "icon"       : "achievements/nodes.svg",
+        "name"       : "Apotheosis",
+        "description": "Ascend 70 Passives to Level 5.",
+        "goals"      : [
+            { "PassiveLevel": {"value": 5, "amount": 70} }
+        ],
+        "rewards": [ {"Cosmetic": "title_all_max_passives"} ]
+    },
+    "more_passives"          : {
+        "category"    : "Global",
+        "icon"        : "achievements/nodes.svg",
+        "name"        : "Passive Aggressive",
+        "description" : "Allocate 75 Passives during a Grind.",
+        "goals_amount": 1,
+        "goals"       : [
+            { "PassiveAllocated": {"amount": 75} }
+        ],
+        "rewards": [ {"Cosmetic": "title_more_passives"} ]
+    },
     "power_level_600"        : {
         "category"   : "Global",
         "icon"       : "achievements/trophy.svg",
@@ -66,37 +105,6 @@
             { "SkillLevel": {"value": 100, "skill_type": "Curse"   } }
         ],
         "rewards": [ {"Cosmetic": "title_max_various_skill_level"} ]
-    },
-    "all_passives"           : {
-        "category"   : "Global",
-        "icon"       : "achievements/nodes.svg",
-        "name"       : "Ascension",
-        "description": "Ascend 70 Passives.",
-        "goals"      : [
-            { "PassiveLevel": {"value": 1, "amount": 70} }
-        ],
-        "rewards": [ {"Pet": "pet_chicken"} ]
-    },
-    "all_max_passives"       : {
-        "category"   : "Global",
-        "icon"       : "achievements/nodes.svg",
-        "name"       : "Apotheosis",
-        "description": "Ascend 70 Passives to Level 5.",
-        "goals"      : [
-            { "PassiveLevel": {"value": 5, "amount": 70} }
-        ],
-        "rewards": [ {"Cosmetic": "title_all_max_passives"} ]
-    },
-    "more_passives"          : {
-        "category"    : "Global",
-        "icon"        : "achievements/nodes.svg",
-        "name"        : "Passive Aggressive",
-        "description" : "Allocate 75 Passives during a Grind.",
-        "goals_amount": 1,
-        "goals"       : [
-            { "PassiveAllocated": {"amount": 75} }
-        ],
-        "rewards": [ {"Cosmetic": "title_more_passives"} ]
     },
     "all_runes"              : {
         "category"   : "Global",
@@ -203,6 +211,7 @@
             { "AreaLevel": {"value": 50, "area_id": "castle_music.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "island_treasure.json"} },
             { "AreaLevel": {"value": 50, "area_id": "peaks_dragon.json"   } },
+            { "AreaLevel": {"value": 50, "area_id": "yokai_ghosts.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "desert_mummy.json"   } },
             { "AreaLevel": {"value": 50, "area_id": "farwest_wanted.json" } },
             { "AreaLevel": {"value": 50, "area_id": "mythos_stars.json"   } },
@@ -224,9 +233,9 @@
         "category"   : "Global",
         "icon"       : "achievements/amber_mosquito.svg",
         "name"       : "Pest Eradication",
-        "description": "Reach Area Level 500 during Mosquito Season.",
+        "description": "Reach Area Level 300 during Mosquito Season.",
         "goals"      : [
-            { "AreaLevel": {"value": 500, "area_id": "forest_mosquito.json"} }
+            { "AreaLevel": {"value": 300, "area_id": "forest_mosquito.json"} }
         ],
         "rewards": [ {"Pet": "pet_mosquito"}, {"Cosmetic": "title_mosquito"} ]
     },
@@ -234,11 +243,11 @@
         "category"   : "Global",
         "icon"       : "achievements/musical_score.svg",
         "name"       : "Saturday Night",
-        "description": "Reach Area Level 500 on the Devil's Tempo.",
+        "description": "Reach Area Level 400 on the Devil's Tempo.",
         "goals"      : [
-            { "AreaLevel": {"value": 500, "area_id": "castle_music.json"} }
+            { "AreaLevel": {"value": 400, "area_id": "castle_music.json"} }
         ],
-        "rewards": [ {"Cosmetic": "title_tempo"} ]
+        "rewards": [ {"Pet": "pet_stool"}, {"Cosmetic": "title_tempo"} ]
     },
     "edict_treasure"         : {
         "category"    : "Global",
@@ -256,13 +265,23 @@
         ],
         "rewards": [ {"Pet": "pet_crab"}, {"Cosmetic": "title_treasure_hunter"} ]
     },
+    "edict_ghosts"           : {
+        "category"   : "Global",
+        "icon"       : "achievements/lantern.svg",
+        "name"       : "Lights Out",
+        "description": "Reach Area Level 500 during the Season of Ghosts.",
+        "goals"      : [
+            { "AreaLevel": {"value": 500, "area_id": "yokai_ghosts.json"} }
+        ],
+        "rewards": [ {"Pet": "pet_kitsune"}, {"Cosmetic": "title_ghosts"} ]
+    },
     "edict_mummy"            : {
         "category"   : "Global",
         "icon"       : "achievements/mummy_head.svg",
         "name"       : "Mummies I'd Like to Fight",
-        "description": "Reach Area Level 500 during a Mummy Invasion.",
+        "description": "Reach Area Level 600 during a Mummy Invasion.",
         "goals"      : [
-            { "AreaLevel": {"value": 500, "area_id": "desert_mummy.json"} }
+            { "AreaLevel": {"value": 600, "area_id": "desert_mummy.json"} }
         ],
         "rewards": [ {"Pet": "pet_scarab"}, {"Cosmetic": "title_mummy_lover"} ]
     },

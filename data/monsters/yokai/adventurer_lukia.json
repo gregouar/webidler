@@ -1,0 +1,47 @@
+{
+  "name"              : "Lukia",
+  "portrait"          : "monsters/yokai/lukia.webp",
+  "rarity"            : "Boss",
+  "max_life"          : 200,
+  "stun_lockout"      : 5,
+  "status_resistances": [ {"status_id": "stun", "value": 30}, {"skill_type": "Curse", "value": 100} ],
+  "skills"            : [
+    {
+      "name"      : "Life Drain",
+      "icon"      : "skills/marrow_drain.svg",
+      "cooldown"  : 30,
+      "skill_type": "Spell",
+      "targets"   : [
+        {
+          "effects": [
+            { "ApplyStatus": {"status_id": "poison", "value": 30} }
+          ]
+        },
+        {
+          "target_type": "Me",
+          "effects"    : [
+            { "Restore": {"restore_type": "Life", "value": 100, "modifier": "Percent"} }
+          ]
+        }
+      ]
+    },
+    {
+      "name"      : "Mocking Sacrifice",
+      "icon"      : "skills/splurt.svg",
+      "cooldown"  : 100,
+      "skill_type": "Spell",
+      "targets"   : [
+        {
+          "range": "Distance",
+          "effects": [
+            {
+              "FlatDamage": {
+                "damage": { "Fire": [50, 100] }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

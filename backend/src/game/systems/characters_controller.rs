@@ -1,6 +1,6 @@
 use shared::{
     computations,
-    constants::ARMOR_FACTOR,
+    constants::{ARMOR_FACTOR, PERMANENT_STATUS_DURATION},
     data::{
         character::{CharacterAttrs, CharacterId, CharacterState},
         character_status::{StatusEffectType, StatusId, StatusState},
@@ -164,7 +164,7 @@ pub fn damage_character(
     amount > 0.0
 }
 
-fn compute_damage(
+pub fn compute_damage(
     character_attrs: &CharacterAttrs,
     amount: Damage,
     damage_type: DamageType,
@@ -464,6 +464,8 @@ pub fn apply_status(
         .entry(status_id.clone())
         .or_insert(Vec::with_capacity(max_stacks as usize));
 
+    let was_max_stacks = status_stacks.len() >= max_stacks as usize;
+
     if try_apply {
         if status_stacks.len() < max_stacks as usize {
             status_stacks.push(statuses_controller::initialize_status_state(
@@ -497,7 +499,7 @@ pub fn apply_status(
         duration,
         stacks: status_stacks.len(),
         is_evaded,
-        is_max_stacks: status_stacks.len() >= max_stacks as usize,
+        is_max_stacks: status_stacks.len() >= max_stacks as usize && !was_max_stacks,
         skill_id: skill_id.into(),
         trigger_depth,
     }));
@@ -588,11 +590,16 @@ pub fn refresh_status_cooldown(
             status_id,
             status_specs.damage_type,
             status_specs.debuff,
+            status_specs.is_permanent(),
         ) {
             continue;
         }
 
         for status_state in status_stacks.iter_mut() {
+            if status_state.duration.get() >= PERMANENT_STATUS_DURATION {
+                continue;
+            }
+
             status_state.duration = (status_state.duration.get()
                 + match modifier {
                     RestoreModifier::Flat => amount.get(),

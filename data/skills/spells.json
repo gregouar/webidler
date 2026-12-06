@@ -717,7 +717,7 @@
             },
             "ignore_stat_effects": [
               {
-                "StatusDuration": {
+                "StatusFaster": {
                   "status_id": null,
                   "damage_type": "Any",
                   "debuff": null,
@@ -736,15 +736,6 @@
                 }
               },
               {
-                "StatusEscalation": {
-                  "status_id": null,
-                  "damage_type": "Any",
-                  "debuff": null,
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              },
-              {
                 "Damage": {
                   "skill_type": null,
                   "skill_id": null,
@@ -754,7 +745,16 @@
                 }
               },
               {
-                "StatusFaster": {
+                "StatusDuration": {
+                  "status_id": null,
+                  "damage_type": "Any",
+                  "debuff": null,
+                  "skill_type": null,
+                  "skill_id": null
+                }
+              },
+              {
+                "StatusEscalation": {
                   "status_id": null,
                   "damage_type": "Any",
                   "debuff": null,
@@ -1142,7 +1142,7 @@
     "icon": "skills/heal.svg",
     "description": "Restore a portion of your life with this simple yet effective healing spell.",
     "skill_type": "Spell",
-    "cooldown": 120.0,
+    "cooldown": 150.0,
     "mana_cost": 10.0,
     "required_item": null,
     "upgrade_cost": 50.0,

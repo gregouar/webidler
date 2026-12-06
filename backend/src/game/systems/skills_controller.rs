@@ -436,7 +436,7 @@ fn apply_conditional_modifiers(
         stats_updater::compute_conditional_modifiers(
             statuses_store,
             &Default::default(),
-            &target.1.0.character_attrs,
+            target.1.0,
             target.1.1,
             None,
             &skill_effect.conditional_modifiers,
@@ -592,7 +592,7 @@ fn apply_skill_effect_on_target(
             // damage_type,
             replace_on_value_only: _,
             computed_status_triggers: _,
-        } => (0..*stacks).any_all(|_| {
+        } => (0..**stacks).any_all(|_| {
             let value = value.roll_with_seed(seed);
             let duration = duration.unwrap_or_default().roll_with_seed(seed);
 

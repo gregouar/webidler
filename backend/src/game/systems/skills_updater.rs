@@ -35,11 +35,13 @@ pub fn update_skills_states(
     elapsed_time: Duration,
     skills_specs: &[SkillSpecs],
     skills_states: &mut [SkillState],
+    recovery_factor: f64,
 ) {
     for (skill_specs, skill_state) in skills_specs.iter().zip(skills_states.iter_mut()) {
         if skill_specs.cooldown.get() > 0.0 && skill_specs.usable {
-            skill_state.elapsed_cooldown +=
-                (elapsed_time.as_secs_f64() * 10.0 / skill_specs.cooldown.get()).into();
+            skill_state.elapsed_cooldown += (elapsed_time.as_secs_f64() * recovery_factor * 10.0
+                / skill_specs.cooldown.get())
+            .into();
             skill_state.is_ready = skill_state.elapsed_cooldown.get() >= 1.0;
         }
     }
@@ -335,7 +337,7 @@ fn weapon_skill_effect(
                     _ => Default::default(),
                 },
                 value_factor: 1.0,
-                stacks: 1,
+                stacks: 1.into(),
                 duration: None,
                 escalation: None,
                 max_stacks: None,
@@ -1167,6 +1169,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
                             status_id,
                             status_specs.damage_type,
                             status_specs.debuff,
+                            status_specs.is_permanent(),
                         )
                     {
                         let min_value = if let Some(MinMax::Min) | None = min_max {
@@ -1505,7 +1508,7 @@ pub fn apply_stat_effect_on_skill_effect(
             status_id: skill_status_id,
             value,
             value_factor,
-            stacks: _,
+            stacks,
             duration,
             escalation,
             max_stacks,
@@ -1526,6 +1529,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1542,6 +1546,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1564,6 +1569,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1582,6 +1588,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
@@ -1603,10 +1610,26 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
             {
                 max_stacks.apply_effect(effect);
+            }
+
+            if let StatType::StatusApplyStacks {
+                status_filter,
+                skill_filter,
+            } = &effect.stat
+                && status_filter.is_match_with_status(
+                    skill_status_id,
+                    status_specs.damage_type,
+                    status_specs.debuff,
+                    status_specs.is_permanent(),
+                )
+                && skill_filter.is_match_with_skill(skill_type, skill_id)
+            {
+                stacks.apply_effect(effect);
             }
 
             if status_specs.damage_type.is_some() {

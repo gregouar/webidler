@@ -1,0 +1,49 @@
+{
+  "name"              : "Nao",
+  "portrait"          : "monsters/yokai/nao.webp",
+  "rarity"            : "Boss",
+  "max_life"          : 300,
+  "stun_lockout"      : 5,
+  "armor"             : {"Physical": 100, "Fire": 100, "Storm": 100, "Poison": 100},
+  "status_resistances": [ {"status_id": "stun", "value": 30} ],
+  "skills"            : [
+    {
+      "name"      : "Critical Strike",
+      "icon"      : "skills/crit_arrow.svg",
+      "cooldown"  : 20,
+      "skill_type": "Attack",
+      "targets"   : [
+        {
+          "effects": [
+            {
+              "FlatDamage": {
+                "damage"     : { "Physical": [10, 20] },
+                "crit_chance": 20,
+                "crit_damage": 200
+              }
+            },
+            {
+              "ApplyStatus": { "status_id": "bleed", "duration": 50, "value": [5, 10] }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name"      : "Battle Medicine",
+      "icon"      : "skills/heal.svg",
+      "cooldown"  : 50,
+      "skill_type": "Blessing",
+      "targets"   : [
+        {
+          "target_type": "Friend",
+          "range"      : "Any",
+          "shape"      : "Single",
+          "effects"    : [
+            { "Restore": {"restore_type": "Life", "value": 50, "modifier": "Percent"} }
+          ]
+        }
+      ]
+    }
+  ]
+}

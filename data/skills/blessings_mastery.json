@@ -449,8 +449,8 @@
                         }
                     },
                     {
-                        "value"        : -5,
-                        "upgrade_value": -5,
+                        "value"        : -7,
+                        "upgrade_value": -7,
                         "StatEffect"   : { "stat": {"Speed": {}}, "modifier": "Flat" }
                     },
                     {
@@ -511,7 +511,7 @@
                         "upgrade_value": 0,
                         "Trigger"      : {
                             "trigger_id": "meditate_damage_per_restore",
-                            "skill_type": "Other",
+                            "skill_type": "Blessing",
                             "OnRestored": {"skill_id": "meditate", "restore_type": "Mana"},
                             "target"    : "Me",
                             "effects"   : [

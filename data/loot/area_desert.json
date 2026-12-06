@@ -9,6 +9,6 @@
         {"item_id": "hive",              "weight": 9999},
         {"item_id": "staff_desert",      "weight": 1999},
         {"item_id": "solar_armor",       "weight":  999},
-        {"item_id": "edict_mummy",       "weight": 1999}
+        {"item_id": "edict_mummy",       "weight": 2999}
     ]
 }

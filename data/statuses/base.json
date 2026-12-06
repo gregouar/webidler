@@ -1,4 +1,18 @@
 {
+    "moving": {
+        "name"      : "Moving",
+        "icon"      : "statuses/sprint.svg",
+        "debuff"    : false,
+        "duration"  : 0,
+        "max_stacks": 1,
+        "effects"   : [
+            {
+                "StatModifier": { "stat": {"Description": "Recovery"}, "modifier": "Increased" },
+                "value"       : 100,
+                "modifier"    : "Percent"
+            }
+        ]
+    },
     "stun": {
         "name"      : "Stun",
         "adjective" : "Stunned",

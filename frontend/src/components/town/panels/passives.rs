@@ -824,7 +824,7 @@ fn PassiveSkillTree(
         {
             selected_socket_node.set(None);
             town_context.selected_item_index.set(None);
-            spawn_local({
+            town_context.spawn_inventory_request({
                 async move {
                     match backend
                         .post_socket_passive(&SocketPassiveRequest {
@@ -1132,7 +1132,7 @@ fn AscendNode(
                 .socketed_nodes
                 .contains_key(&node_id)
             {
-                spawn_local({
+                town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .post_socket_passive(&SocketPassiveRequest {

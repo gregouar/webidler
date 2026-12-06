@@ -423,15 +423,21 @@ fn aggregate_target_statuses(
         .into_iter()
         .flat_map(|character_state| &character_state.statuses)
         .flat_map(|(status_id, status_stacks)| {
-            let (damage_type, debuff) = statuses_store
+            let (damage_type, debuff, is_permanent) = statuses_store
                 .get(status_id)
-                .map(|status_specs| (status_specs.damage_type, status_specs.debuff))
+                .map(|status_specs| {
+                    (
+                        status_specs.damage_type,
+                        status_specs.debuff,
+                        status_specs.is_permanent(),
+                    )
+                })
                 .unwrap_or_default();
 
             status_stacks
                 .iter()
                 .filter(move |status_state| {
-                    status_filter.is_match_with_status(status_id, damage_type, debuff)
+                    status_filter.is_match_with_status(status_id, damage_type, debuff, is_permanent)
                         && compare_options(&skill_type.as_ref(), &Some(&status_state.skill_type))
                 })
                 .map(move |status_state| match aggregate {

@@ -706,11 +706,11 @@ pub fn StartGrindPanel(
     };
 
     let disable_confirm = Signal::derive(move || {
-        selected_map
-            .read()
-            .as_ref()
-            .map(|map| map.required_level > town_context.character.read().power_level)
-            .unwrap_or_default()
+        town_context.inventory_busy().get()
+            || selected_map
+                .read()
+                .as_ref()
+                .is_some_and(|map| map.required_level > town_context.character.read().power_level)
     });
 
     let (_, set_area_config_storage, _) =
@@ -834,6 +834,9 @@ pub fn StartGrindPanel(
                                                     let navigate = use_navigate();
                                                     move |e| {
                                                         e.stop_propagation();
+                                                        if disable_confirm.get_untracked() {
+                                                            return;
+                                                        }
                                                         if let Some(selected_area) = selected_area.get_untracked() {
                                                             set_area_config_storage
                                                                 .set(
