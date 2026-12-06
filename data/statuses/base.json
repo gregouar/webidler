@@ -1,5 +1,5 @@
 {
-    "moving": {
+    "0_moving": {
         "name"      : "Moving",
         "icon"      : "statuses/sprint.svg",
         "debuff"    : false,

@@ -625,7 +625,7 @@ fn StatusIcon(
     };
 
     view! {
-        <StaticTooltip position=tooltip_position focusable=status_id == "moving" tooltip>
+        <StaticTooltip position=tooltip_position tooltip>
             <div class="relative h-6 xl:h-12 aspect-square bg-black/40 p-1 pointer-events-auto">
                 <img
                     draggable="false"
