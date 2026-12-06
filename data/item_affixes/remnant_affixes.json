@@ -94,6 +94,30 @@
       }
     ]
   },
+  "remnant_damage_hit"            : {
+    "name"        : "Kinetic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Attack", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : { "Damage": {"is_hit": true} },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      },
+      {
+        "stat"    : { "Damage": {"is_hit": false} },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : -400
+      }
+    ]
+  },
   "remnant_evade_lucky"           : {
     "name"        : "Slippery",
     "family"      : "remnant_affix",
@@ -212,7 +236,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_physical"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -230,7 +254,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_fire"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -248,7 +272,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_storm"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -266,7 +290,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_poison"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
