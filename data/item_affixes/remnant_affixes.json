@@ -20,7 +20,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -45,7 +45,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -65,7 +65,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -90,7 +90,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -115,7 +115,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -140,7 +140,32 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_blessed"        : {
+    "name"        : "Pious",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "StatConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"skill_type": "Blessing"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
       }
     ]
   },
@@ -158,7 +183,7 @@
         "stat"    : { "Damage": {"is_hit": true} },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : [300.0, 400.0]
+        "value"   : [200.0, 400.0]
       },
       {
         "stat"    : { "Damage": {"is_hit": false} },
