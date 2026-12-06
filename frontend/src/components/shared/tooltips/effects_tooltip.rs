@@ -1106,7 +1106,7 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
             format!("-{}s Movement Cooldown", format_flat_number(value, true))
         }
         StatType::GoldFind => format!("Adds {} Gold per Kill", format_flat_number(value, false)),
-        StatType::GemsFind => format!("TODO"),
+        StatType::GemsFind => "TODO".to_string(),
         StatType::ItemRarity => format!("Adds {}% Items Rarity", format_flat_number(value, false)),
         StatType::ItemAreaChance => format!(
             "Adds {}% Chance to Find Area Items",

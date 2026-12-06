@@ -95,7 +95,7 @@ pub fn update_character_state(
             let value = stats_updater::check_condition(
                 statuses_store,
                 area_threat,
-                &character_specs,
+                character_specs,
                 character_state,
                 character_inventory,
                 condition,
