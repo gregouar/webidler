@@ -578,26 +578,14 @@ fn StatusIcon(
     tooltip_position: StaticTooltipPosition,
     character_triggers: Option<Memo<TriggersMap>>,
 ) -> impl IntoView {
-    let status_name = {
-        let status_id = status_id.clone();
-        let status_specs = status_specs.clone();
-        move || {
-            status_specs
-                .as_ref()
-                .map(|status_specs| status_specs.name.clone())
-                .unwrap_or_else(|| status_id.to_string())
-        }
-    };
-
-    let icon_uri = {
-        let status_specs = status_specs.clone();
-        move || {
-            status_specs
-                .as_ref()
-                .map(|status_specs| status_specs.icon.clone())
-                .unwrap_or("statuses/buff.svg".into())
-        }
-    };
+    let status_name = status_specs
+        .as_ref()
+        .map(|status_specs| status_specs.name.clone())
+        .unwrap_or_else(|| status_id.to_string());
+    let icon_uri = status_specs
+        .as_ref()
+        .map(|status_specs| status_specs.icon.clone())
+        .unwrap_or_else(|| "statuses/buff.svg".to_string());
 
     let tooltip = {
         let status_id = status_id.clone();
@@ -637,11 +625,11 @@ fn StatusIcon(
     };
 
     view! {
-        <StaticTooltip position=tooltip_position tooltip>
+        <StaticTooltip position=tooltip_position focusable=status_id == "moving" tooltip>
             <div class="relative h-6 xl:h-12 aspect-square bg-black/40 p-1 pointer-events-auto">
                 <img
                     draggable="false"
-                    src=move || img_asset(&icon_uri())
+                    src=img_asset(&icon_uri)
                     alt=status_name
                     class="w-full h-full xl:drop-shadow-sm/80 invert"
                 />

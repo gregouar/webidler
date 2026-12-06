@@ -376,12 +376,15 @@ pub fn StaticTooltip<F, IV>(
     position: StaticTooltipPosition,
     tooltip: F,
     #[prop(optional)] class: Option<&'static str>,
+    #[prop(optional)] focusable: bool,
 ) -> impl IntoView
 where
     F: Fn() -> IV + Send + Sync + Clone + 'static,
     IV: IntoView + 'static,
 {
     let is_open = RwSignal::new(false);
+    let is_focused = RwSignal::new(false);
+    let tooltip_visible = move || is_open.get() || is_focused.get();
     let long_press = TooltipLongPress::new(
         move || {
             is_open.try_set(true);
@@ -401,7 +404,7 @@ where
     let tooltip_pos = RwSignal::new(Default::default());
 
     Effect::new(move |_| {
-        if !is_open.get() {
+        if !tooltip_visible() {
             return;
         }
 
@@ -481,6 +484,17 @@ where
         <div
             // class="inline-block"
             class=class.unwrap_or_default()
+            tabindex=focusable.then_some("0")
+            on:focus=move |_| {
+                if focusable {
+                    is_focused.try_set(true);
+                }
+            }
+            on:blur=move |_| {
+                if focusable {
+                    is_focused.try_set(false);
+                }
+            }
             on:touchstart=move |_| long_press.start()
             on:touchmove=move |_| long_press.cancel()
             on:touchend=move |_| long_press.cancel()
@@ -503,9 +517,7 @@ where
             {children()}
         </div>
 
-        <Show when=move || {
-            is_open.get()
-        }>
+        <Show when=tooltip_visible>
             {
                 let tooltip = tooltip.clone();
                 view! {

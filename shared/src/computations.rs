@@ -11,9 +11,14 @@ use crate::{
         item::ItemRarity,
         player::{PlayerBaseSkill, PlayerBaseSpecs},
         stash::{Stash, StashType},
-        values::NonNegative,
+        values::{MovementCooldown, NonNegative},
     },
 };
+
+pub fn movement_recovery_factor(movement_cooldown: MovementCooldown) -> f64 {
+    constants::MOVEMENT_RECOVERY_FACTOR * constants::DEFAULT_PLAYER_MOVEMENT_COOLDOWN
+        / movement_cooldown.get()
+}
 
 pub fn exponential(level: AreaLevel, factor: f64) -> f64 {
     10f64.powf(level.saturating_sub(1) as f64 * factor)

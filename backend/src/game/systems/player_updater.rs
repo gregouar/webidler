@@ -1,10 +1,8 @@
 use std::{collections::HashMap, time::Duration};
 
 use shared::{
-    constants::{
-        DEFAULT_MAX_LEVEL, DEFAULT_PLAYER_MOVEMENT_COOLDOWN, MOVEMENT_RECOVERY_FACTOR,
-        PLAYER_LIFE_PER_LEVEL,
-    },
+    computations::movement_recovery_factor,
+    constants::{DEFAULT_MAX_LEVEL, DEFAULT_PLAYER_MOVEMENT_COOLDOWN, PLAYER_LIFE_PER_LEVEL},
     data::{
         area::{AreaLevel, AreaSpecs, AreaThreat},
         chance::{Chance, ChanceRange},
@@ -100,8 +98,7 @@ pub fn update_player_state(
     }
 
     let recovery_factor = if player_state.is_moving {
-        MOVEMENT_RECOVERY_FACTOR * DEFAULT_PLAYER_MOVEMENT_COOLDOWN
-            / player_specs.movement_cooldown.get()
+        movement_recovery_factor(player_specs.movement_cooldown)
     } else {
         1.0
     };
