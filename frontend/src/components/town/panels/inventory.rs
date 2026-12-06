@@ -1,4 +1,4 @@
-use leptos::{prelude::*, task::spawn_local};
+use leptos::prelude::*;
 use std::sync::Arc;
 
 use shared::http::client::{
@@ -68,16 +68,20 @@ pub fn TownInventoryPanel(
     let backend = expect_context::<BackendClient>();
     let toaster = expect_context::<Toasts>();
     let town_context = expect_context::<TownContext>();
+    let busy = town_context.inventory_busy();
 
     let open_loot_filter = RwSignal::new(false);
     let sell_reward = RwSignal::new(Default::default());
 
     let on_equip = move |item_index| {
+        if busy.get_untracked() {
+            return;
+        }
         let character_id = town_context.character.read_untracked().character_id;
         town_context
             .equip_filter
             .with(|equip_filter| match equip_filter {
-                InventoryEquipFilter::Slot => spawn_local({
+                InventoryEquipFilter::Slot => town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .inventory_equip(&InventoryEquipRequest {
@@ -111,7 +115,7 @@ pub fn TownInventoryPanel(
         town_context
             .equip_filter
             .with(|equip_filter| match equip_filter {
-                InventoryEquipFilter::Slot => spawn_local({
+                InventoryEquipFilter::Slot => town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .inventory_unequip(&InventoryUnequipRequest {
@@ -136,7 +140,7 @@ pub fn TownInventoryPanel(
     };
 
     let on_sell = move |item_indexes: Vec<u8>| {
-        spawn_local(sell_inventory_items(
+        town_context.spawn_inventory_request(sell_inventory_items(
             backend,
             town_context,
             toaster,
@@ -148,7 +152,7 @@ pub fn TownInventoryPanel(
     let on_sort = move |sort_type| {
         let character_id = town_context.character.read_untracked().character_id;
 
-        spawn_local(async move {
+        town_context.spawn_inventory_request(async move {
             match backend
                 .inventory_sort(&InventorySortRequest {
                     character_id,
@@ -180,6 +184,7 @@ pub fn TownInventoryPanel(
             on_equip: Some(Arc::new(on_equip)),
             on_sell: Some(Arc::new(on_sell)),
             on_sort: Some(Arc::new(on_sort)),
+            busy: Some(busy),
             sell_reward,
             power_level: Signal::derive(move || town_context.character.read().power_level),
             equip_filter: town_context.equip_filter.into(),

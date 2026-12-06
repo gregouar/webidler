@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use leptos::prelude::*;
+use leptos::{prelude::*, task::spawn_local};
 use std::collections::HashMap;
 
 use shared::data::{
@@ -23,6 +23,7 @@ pub struct TownContext {
     pub player_pets: RwSignal<PlayerPets>,
     pub areas: RwSignal<Vec<UserGrindArea>>,
     pub inventory: RwSignal<PlayerInventory>,
+    inventory_busy: RwSignal<bool>,
     pub user_unlocks: RwSignal<UserUnlocks>,
     pub achievements: RwSignal<HashMap<String, DateTime<Utc>>>,
     pub achievements_progress: RwSignal<HashMap<String, u64>>,
@@ -67,6 +68,7 @@ impl Default for TownContext {
             player_pets: Default::default(),
             areas: Default::default(),
             inventory: Default::default(),
+            inventory_busy: Default::default(),
             user_unlocks: Default::default(),
             achievements: Default::default(),
             achievements_progress: Default::default(),
@@ -107,6 +109,21 @@ impl Default for TownContext {
 }
 
 impl TownContext {
+    pub fn inventory_busy(self) -> Signal<bool> {
+        self.inventory_busy.read_only().into()
+    }
+
+    pub fn spawn_inventory_request(self, request: impl Future<Output = ()> + 'static) {
+        if self.inventory_busy.try_get_untracked().unwrap_or(true) {
+            return;
+        }
+        self.inventory_busy.set(true);
+        spawn_local(async move {
+            request.await;
+            self.inventory_busy.try_set(false);
+        });
+    }
+
     pub fn close_all_panels(self) {
         self.open_inventory.set(false);
         self.open_stash.set(false);

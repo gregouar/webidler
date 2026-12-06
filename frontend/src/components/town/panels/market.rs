@@ -509,13 +509,14 @@ pub fn BuyDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let disabled = Signal::derive({
         let town_context = expect_context::<TownContext>();
         move || {
-            !own_item()
-                && selected_item.with(|selected_item| match selected_item {
-                    SelectedItem::InMarket(selected_item) => {
-                        selected_item.price > town_context.character.read().resource_gems.get()
-                    }
-                    _ => true,
-                })
+            town_context.inventory_busy().get()
+                || (!own_item()
+                    && selected_item.with(|selected_item| match selected_item {
+                        SelectedItem::InMarket(selected_item) => {
+                            selected_item.price > town_context.character.read().resource_gems.get()
+                        }
+                        _ => true,
+                    }))
         }
     });
 
@@ -560,7 +561,7 @@ pub fn BuyDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
         let character_id = town_context.character.read_untracked().character_id;
         move |_| {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local({
+                town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .buy_market_item(&BuyMarketItemRequest {
@@ -708,17 +709,34 @@ pub fn SellDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let price = RwSignal::new(None::<ItemPrice>);
     let recipient_name = RwSignal::new(Some(None::<Username>));
 
+    let valid_selection = move || {
+        selected_item.with(|selected_item| match selected_item {
+            SelectedItem::InMarket(item) => town_context
+                .inventory
+                .read()
+                .bag
+                .get(item.index)
+                .is_some_and(|current| current == item.item_specs.as_ref()),
+            _ => false,
+        })
+    };
     let disabled = Signal::derive(move || {
-        selected_item.read().is_empty() || price.read().is_none() || recipient_name.read().is_none()
+        town_context.inventory_busy().get()
+            || !valid_selection()
+            || price.read().is_none()
+            || recipient_name.read().is_none()
     });
 
     let do_sell = {
         let character_id = town_context.character.read_untracked().character_id;
         move |_| {
+            if disabled.get_untracked() {
+                return;
+            }
             if let SelectedItem::InMarket(item) = selected_item.get() {
                 let recipient_name = recipient_name.get().unwrap_or_default();
                 let price = price.get().unwrap().into_inner();
-                spawn_local({
+                town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .sell_market_item(&SellMarketItemRequest {
@@ -798,6 +816,8 @@ pub fn ListingDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
     let toaster = expect_context::<Toasts>();
 
     let disabled = Signal::derive(move || selected_item.read().is_empty());
+    let remove_disabled =
+        Signal::derive(move || disabled.get() || town_context.inventory_busy().get());
 
     let price = RwSignal::new(ItemPrice::try_new(0.0).ok());
 
@@ -879,7 +899,7 @@ pub fn ListingDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
         let character_id = town_context.character.read_untracked().character_id;
         move |_| {
             if let SelectedItem::InMarket(item) = selected_item.get() {
-                spawn_local({
+                town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .buy_market_item(&BuyMarketItemRequest {
@@ -958,7 +978,7 @@ pub fn ListingDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
                         </MenuButton>
                     </div>
 
-                    <MenuButton on:click=do_remove disabled=disabled>
+                    <MenuButton on:click=do_remove disabled=remove_disabled>
                         <span class="inline xl:hidden">"Remove"</span>
                         <span class="hidden xl:inline font-variant:small-caps">"Remove Item"</span>
                     </MenuButton>
