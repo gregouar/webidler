@@ -233,7 +233,7 @@
         "category"   : "Global",
         "icon"       : "achievements/amber_mosquito.svg",
         "name"       : "Pest Eradication",
-        "description": "Reach Area Level 500 during Mosquito Season.",
+        "description": "Reach Area Level 300 during Mosquito Season.",
         "goals"      : [
             { "AreaLevel": {"value": 300, "area_id": "forest_mosquito.json"} }
         ],
@@ -243,7 +243,7 @@
         "category"   : "Global",
         "icon"       : "achievements/musical_score.svg",
         "name"       : "Saturday Night",
-        "description": "Reach Area Level 500 on the Devil's Tempo.",
+        "description": "Reach Area Level 400 on the Devil's Tempo.",
         "goals"      : [
             { "AreaLevel": {"value": 400, "area_id": "castle_music.json"} }
         ],
@@ -279,7 +279,7 @@
         "category"   : "Global",
         "icon"       : "achievements/mummy_head.svg",
         "name"       : "Mummies I'd Like to Fight",
-        "description": "Reach Area Level 500 during a Mummy Invasion.",
+        "description": "Reach Area Level 600 during a Mummy Invasion.",
         "goals"      : [
             { "AreaLevel": {"value": 600, "area_id": "desert_mummy.json"} }
         ],

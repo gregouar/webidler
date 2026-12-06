@@ -181,6 +181,9 @@ async fn control_entities(
     if (wave_completed || game_data.area_state.read().going_back != 0)
         && !game_data.player_state.is_moving
     {
+        if game_data.area_state.read().going_back != 0 {
+            game_data.area_state.mutate().current_wave = 1;
+        }
         game_data.player_state.is_moving = true;
         game_data.monster_wave_delay =
             Duration::from_secs_f64(game_data.player_specs.read().movement_cooldown.get() * 0.1);
