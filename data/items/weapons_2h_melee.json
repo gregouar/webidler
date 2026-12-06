@@ -518,6 +518,7 @@
               "status_id": "rage",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": 100.0,
               "escalation": null,
               "max_stacks": null,
@@ -979,12 +980,14 @@
                 "skill_id": null,
                 "conditions": [
                   {
-                    "StatusStacks": {
+                    "HasStatus": {
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
                       "skill_type": "Curse",
-                      "min_stacks": 0
+                      "min_stacks": 0,
+                      "not": false,
+                      "counting": true
                     }
                   }
                 ]
@@ -1951,6 +1954,7 @@
               "status_id": "spider_hammer_uber",
               "value": 0.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,

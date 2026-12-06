@@ -69,6 +69,56 @@
       }
     ]
   },
+  "remnant_damage_crit_stunned"   : {
+    "name"        : "Sadistic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Physical", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"CritDamage": {}},
+            "conditions": [
+              { "HasStatus": {"status_id": "stun"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_burning"        : {
+    "name"        : "Pyromaniac",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"damage_type": "Fire"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [300.0, 400.0]
+      }
+    ]
+  },
   "remnant_damage_cursed"         : {
     "name"        : "Exorcist",
     "family"      : "remnant_affix",
