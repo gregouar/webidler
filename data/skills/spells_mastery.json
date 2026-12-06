@@ -181,7 +181,7 @@
         ]
       },
       "chain"       : {
-        "title"       : "Superconductor",
+        "title"       : "Conductivity",
         "base_cost"   : 5,
         "upgrade_cost": 10,
         "max_level"   : 3,

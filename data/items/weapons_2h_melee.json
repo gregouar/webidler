@@ -1332,7 +1332,7 @@
               }
             },
             "modifier": "Flat",
-            "factor": 0.1,
+            "factor": 0.3,
             "source": {
               "HitDamage": "Physical"
             },

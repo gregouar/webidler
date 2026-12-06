@@ -303,6 +303,7 @@
               "status_id": "fangbreaker",
               "value": 1.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1004,6 +1005,7 @@
                       "damage_type": null,
                       "debuff": null,
                       "skill_type": null,
+                      "min_stacks": 0,
                       "not": false,
                       "counting": false
                     }
@@ -1053,6 +1055,18 @@
               "HitDamage": "Storm"
             },
             "hidden": false
+          },
+          {
+            "stat": {
+              "CritChance": {
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "Flat",
+            "factor": 1000.0,
+            "source": "HitCrit",
+            "hidden": true
           }
         ],
         "trigger_propagate": false,
@@ -1083,7 +1097,7 @@
             },
             "ignore_stat_effects": [
               {
-                "CritChance": {
+                "CritDamage": {
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -1095,6 +1109,12 @@
                   "damage_type": "Storm",
                   "min_max": null,
                   "is_hit": null
+                }
+              },
+              {
+                "CritChance": {
+                  "skill_type": null,
+                  "skill_id": null
                 }
               }
             ],
@@ -1260,6 +1280,7 @@
                       "damage_type": "Poison",
                       "debuff": null,
                       "skill_type": null,
+                      "min_stacks": 0,
                       "not": false,
                       "counting": false
                     }
@@ -1327,6 +1348,7 @@
               "status_id": "focus",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1539,6 +1561,7 @@
               "status_id": "bleed",
               "value": 0.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1592,6 +1615,7 @@
               "status_id": "wolf_curse",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
