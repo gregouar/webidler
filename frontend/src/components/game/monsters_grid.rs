@@ -71,7 +71,7 @@ pub fn MonstersGrid() -> impl IntoView {
 
     let flee = Memo::new(move |_| {
         !game_context.player_state.read().character_state.is_alive
-            || game_context.area_state.read().going_back != 0
+            || (game_context.player_state.read().is_moving && !switch_all_monsters_dead.get())
             || game_context.grind_rewards.read().is_some()
     });
 

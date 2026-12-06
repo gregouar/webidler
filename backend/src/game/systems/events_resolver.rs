@@ -124,7 +124,7 @@ fn handle_tick_event<'a>(
                 check_condition(
                     &master_store.statuses_store,
                     &game_data.area_threat,
-                    &character_specs.character_attrs,
+                    character_specs,
                     character_state,
                     None,
                     condition,
@@ -244,7 +244,7 @@ fn try_register_hit_trigger<'a>(
             check_condition(
                 &master_store.statuses_store,
                 &game_data.area_threat,
-                &target_specs.character_attrs,
+                target_specs,
                 target_state,
                 None,
                 condition,
@@ -406,7 +406,7 @@ fn try_register_status_trigger<'a>(
             check_condition(
                 &master_store.statuses_store,
                 &game_data.area_threat,
-                &target_specs.character_attrs,
+                target_specs,
                 target_state,
                 None,
                 condition,
@@ -587,7 +587,7 @@ fn handle_kill_event(
                         check_condition(
                             &master_store.statuses_store,
                             &game_data.area_threat,
-                            &monster_specs.character_specs.character_attrs,
+                            &monster_specs.character_specs,
                             &monster_state.character_state,
                             None,
                             condition,
@@ -684,7 +684,11 @@ fn handle_area_completed_event(
     if new_max {
         if game_data.area_specs.can_reward_gems()
             && rng::random_range(0.0..=1.0).unwrap_or(1.0)
-                < computations::incense_chance(area_state)
+                < computations::incense_chance(
+                    area_state.area_level,
+                    area_state.last_incense_drop,
+                    *game_data.area_specs.gems_find,
+                )
         {
             area_state.demonic_incense = area_state.demonic_incense.saturating_add(1);
             area_state.last_incense_drop = area_state.area_level;

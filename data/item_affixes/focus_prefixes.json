@@ -95,7 +95,7 @@
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["Focus"],
     "item_level"  : 260,
     "effects"     : [
@@ -113,7 +113,7 @@
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["Focus"],
     "item_level"  : 330,
     "effects"     : [
@@ -131,7 +131,7 @@
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["Focus"],
     "item_level"  : 410,
     "effects"     : [
@@ -149,7 +149,7 @@
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["Focus"],
     "item_level"  : 500,
     "effects"     : [
@@ -167,7 +167,7 @@
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Focus"],
     "item_level"  : 600,
     "effects"     : [

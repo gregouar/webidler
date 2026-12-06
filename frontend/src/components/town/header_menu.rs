@@ -116,6 +116,11 @@ pub fn HeaderMenu() -> impl IntoView {
     let disable_trade = Signal::derive(move || town_context.character.read().is_ssf);
 
     let switch_panel = move |open_signal: RwSignal<bool>| {
+        if town_context.open_inventory.get_untracked() && open_signal.get_untracked() {
+            town_context.open_inventory.set(false);
+            return;
+        }
+
         let open_value = !open_signal.get_untracked();
         town_context.open_inventory.set(false);
         town_context.open_stash.set(false);
@@ -137,7 +142,6 @@ pub fn HeaderMenu() -> impl IntoView {
         town_context.equip_filter.set(InventoryEquipFilter::Slot);
 
         town_context.open_ascend.set(false);
-        town_context.open_market.set(false);
         town_context.open_temple.set(false);
         town_context.open_skill_masteries.set(false);
         town_context.open_skill_mastery_details.set(false);

@@ -10,11 +10,55 @@ use crate::components::{
     shared::{
         inventory::{Inventory, InventoryConfig, InventoryEquipFilter},
         loot_filter::LootFilterPanel,
-        resources::show_resource_reward,
+        resources::{ResourceReward, show_resource_reward},
     },
     town::TownContext,
     ui::toast::*,
 };
+
+pub(super) async fn sell_inventory_items(
+    backend: BackendClient,
+    town_context: TownContext,
+    toaster: Toasts,
+    sell_reward: RwSignal<ResourceReward>,
+    item_indexes: Vec<u8>,
+) {
+    let character_id = town_context.character.read_untracked().character_id;
+    match backend
+        .inventory_delete(&InventoryDeleteRequest {
+            character_id,
+            item_indexes: item_indexes.clone(),
+        })
+        .await
+    {
+        Ok(response) => {
+            town_context
+                .selected_item_index
+                .update(|selected_item_index| {
+                    if let Some(index) = *selected_item_index {
+                        *selected_item_index = if item_indexes.contains(&index) {
+                            None
+                        } else {
+                            let removed_before =
+                                item_indexes.iter().filter(|&&sold| sold < index).count();
+                            Some(index.saturating_sub(removed_before as u8))
+                        };
+                    }
+                });
+            town_context.inventory.set(response.inventory);
+            town_context.character.update(|character| {
+                character.resource_gold = response.resource_gold;
+                character.resource_gems = response.resource_gems;
+            });
+            show_resource_reward(sell_reward, response.gold_reward, response.gems_reward);
+        }
+        Err(error) => show_toast(
+            toaster,
+            format!("Failed to sell items: {error}"),
+            ToastVariant::Error,
+        ),
+    }
+}
 
 #[component]
 pub fn TownInventoryPanel(
@@ -92,50 +136,13 @@ pub fn TownInventoryPanel(
     };
 
     let on_sell = move |item_indexes: Vec<u8>| {
-        let character_id = town_context.character.read_untracked().character_id;
-
-        spawn_local({
-            async move {
-                match backend
-                    .inventory_delete(&InventoryDeleteRequest {
-                        character_id,
-                        item_indexes: item_indexes.clone(),
-                    })
-                    .await
-                {
-                    Ok(response) => {
-                        town_context
-                            .selected_item_index
-                            .update(|selected_item_index| {
-                                if let Some(selected_item_index) = selected_item_index {
-                                    *selected_item_index = selected_item_index.saturating_sub(
-                                        item_indexes
-                                            .into_iter()
-                                            .filter(|index| *index < *selected_item_index)
-                                            .count() as u8,
-                                    );
-                                }
-                            });
-
-                        town_context.inventory.set(response.inventory);
-                        town_context.character.update(|character| {
-                            character.resource_gold = response.resource_gold;
-                            character.resource_gems = response.resource_gems;
-                        });
-                        show_resource_reward(
-                            sell_reward,
-                            response.gold_reward,
-                            response.gems_reward,
-                        );
-                    }
-                    Err(e) => show_toast(
-                        toaster,
-                        format!("Failed to discard items: {e}"),
-                        ToastVariant::Error,
-                    ),
-                }
-            }
-        })
+        spawn_local(sell_inventory_items(
+            backend,
+            town_context,
+            toaster,
+            sell_reward,
+            item_indexes,
+        ))
     };
 
     let on_sort = move |sort_type| {

@@ -753,8 +753,8 @@ pub fn format_skill_effect(
                         "Apply"
                     };
 
-                    let stacks_str = (stacks > 1).then(|| view! {
-                        <span class="font-semibold">{stacks}</span>
+                    let stacks_str = (*stacks > 1).then(|| view! {
+                        <span class="font-semibold">{*stacks}</span>
                         " Stacks of "
                     });
 
@@ -789,6 +789,7 @@ pub fn format_skill_effect(
                                 computed_status_triggers.as_ref(),
                                 None,
                                 trigger_status_value,
+                                triggering_status,
                     );
 
                     if status_effects_str.is_none() {

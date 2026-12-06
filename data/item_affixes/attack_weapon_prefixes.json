@@ -70,7 +70,7 @@
     "tags"        : ["Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -83,7 +83,7 @@
     "tags"        : ["Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -96,7 +96,7 @@
     "tags"        : ["Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -109,7 +109,7 @@
     "tags"        : ["Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -122,7 +122,7 @@
     "tags"        : ["Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -255,7 +255,7 @@
     "tags"        : ["Physical", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -279,7 +279,7 @@
     "tags"        : ["Physical", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -303,7 +303,7 @@
     "tags"        : ["Physical", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -327,7 +327,7 @@
     "tags"        : ["Physical", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -351,7 +351,7 @@
     "tags"        : ["Physical", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -615,7 +615,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 260,
     "effects"     : [
@@ -639,7 +639,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -663,7 +663,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 330,
     "effects"     : [
@@ -687,7 +687,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -711,7 +711,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 410,
     "effects"     : [
@@ -735,7 +735,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -759,7 +759,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 500,
     "effects"     : [
@@ -783,7 +783,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -807,7 +807,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 600,
     "effects"     : [
@@ -831,7 +831,7 @@
     "tags"        : ["Fire", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -1095,7 +1095,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 260,
     "effects"     : [
@@ -1119,7 +1119,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -1143,7 +1143,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 330,
     "effects"     : [
@@ -1167,7 +1167,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -1191,7 +1191,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 410,
     "effects"     : [
@@ -1215,7 +1215,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -1239,7 +1239,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 500,
     "effects"     : [
@@ -1263,7 +1263,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -1287,7 +1287,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 600,
     "effects"     : [
@@ -1311,7 +1311,7 @@
     "tags"        : ["Poison", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -1515,7 +1515,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 260,
     "effects"     : [
@@ -1533,7 +1533,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -1551,7 +1551,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 330,
     "effects"     : [
@@ -1569,7 +1569,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -1587,7 +1587,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 410,
     "effects"     : [
@@ -1605,7 +1605,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -1623,7 +1623,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 500,
     "effects"     : [
@@ -1641,7 +1641,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -1659,7 +1659,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 600,
     "effects"     : [
@@ -1677,7 +1677,7 @@
     "tags"        : ["Storm", "Attack"],
     "affix_type"  : "Prefix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H", "RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [

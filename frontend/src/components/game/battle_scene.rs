@@ -462,44 +462,47 @@ pub fn DemonicIncense() -> impl IntoView {
 
     let tooltip = move || {
         let mut area_state = game_context.area_state.get();
+        let area_specs = game_context.area_specs.read();
         area_state.area_level = (area_state.area_level as i32)
             .saturating_sub(area_state.going_back)
             .clamp(1, MAX_AREA_LEVEL as i32) as u16;
 
-        let description = if game_context.area_specs.read().training {
-            "Demonic Incense not available.".to_string()
+        let description = if area_specs.training {
+            "Demonic Incense not available."
         } else if area_state.incense_lit {
             "Demonic Incense is lit. The next wave will consist only of Champions, rewarding Gems."
-                .to_string()
         } else if area_state.demonic_incense == 0 {
-            let mut chance_state = area_state.clone();
-            chance_state.area_level = chance_state.max_area_level.saturating_add(1);
-            let chance = computations::incense_chance(&chance_state);
-            format!(
-                "No Demonic Incense available. The next new Area Level has a 1/{:.0} chance to reward one.",
-                1.0 / chance
-            )
+            "No Demonic Incense available."
         } else {
-            "Demonic Incense is extinguished.".to_string()
+            "Demonic Incense is extinguished."
         };
 
-        let action_str =
-            if game_context.area_specs.read().training || area_state.demonic_incense == 0 {
-                ""
-            } else if area_state.area_level < area_state.max_area_level {
-                "Can only be lit at your highest beaten Area Level or higher."
-            } else if area_state.incense_lit {
-                "Click to Extinguish."
-            } else if area_state.is_boss {
-                "Cannot be lit on a Boss Level."
-            } else {
-                "Click to Light."
-            };
+        let drop_hint = if !area_specs.can_reward_gems() {
+            None
+        } else {
+            let next_level = area_state.max_area_level.saturating_add(1);
+            Some(format!(
+                "Clear Area Level {next_level} for a chance to find incense."
+            ))
+        };
+
+        let action_str = if area_specs.training || area_state.demonic_incense == 0 {
+            ""
+        } else if area_state.area_level < area_state.max_area_level {
+            "Can only be lit at your highest beaten Area Level or higher."
+        } else if area_state.incense_lit {
+            "Click to Extinguish."
+        } else if area_state.is_boss {
+            "Cannot be lit on a Boss Level."
+        } else {
+            "Click to Light."
+        };
 
         view! {
             <div class="flex w-72 max-w-[calc(100vw-2rem)] flex-col whitespace-normal break-words text-center text-sm xl:space-y-1">
                 <span class="font-semibold text-white">{"Demonic Incense"}</span>
                 <span class="text-zinc-300">{description}</span>
+                {drop_hint.map(|text| view! { <span class="text-zinc-300">{text}</span> })}
                 <span class="text-xs italic text-zinc-400">{action_str}</span>
             </div>
         }

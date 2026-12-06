@@ -45,7 +45,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 80
+        "value"   : 40
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 40},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  8}
@@ -71,7 +71,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 120
+        "value"   : 60
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 60},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value": 12}
@@ -97,7 +97,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 160
+        "value"   : 80
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 80},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value": 16}
@@ -123,7 +123,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 200
+        "value"   : 100
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 100},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  20}
@@ -149,7 +149,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 240
+        "value"   : 120
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 120},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  24}
@@ -175,7 +175,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 280
+        "value"   : 140
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 140},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  28}
@@ -201,7 +201,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 320
+        "value"   : 160
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 160},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  32}
@@ -227,7 +227,7 @@
           }
         },
         "modifier": "Flat",
-        "value"   : 400
+        "value"   : 200
       },
       {"scope": "Global", "stat": "ItemRarity", "modifier": "Increased", "value": 200},
       {"scope": "Global", "stat": "ItemLevel",  "modifier": "Flat",      "value":  40}

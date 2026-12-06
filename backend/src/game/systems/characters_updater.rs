@@ -38,6 +38,7 @@ pub fn update_character_state(
     character_state: &mut CharacterState,
     character_inventory: Option<&PlayerInventory>,
     area_threat: &AreaThreat,
+    recovery_factor: f64,
 ) {
     if !character_state.is_alive {
         return;
@@ -51,16 +52,6 @@ pub fn update_character_state(
         character_state,
         elapsed_time,
     );
-
-    // character_state.life = character_specs.max_life.min(
-    //     character_state.life
-    //         + (elapsed_time_f64 * character_specs.life_regen * character_specs.max_life * 0.001),
-    // );
-
-    // character_state.mana = character_specs.max_mana.min(
-    //     character_state.mana
-    //         + (elapsed_time_f64 * character_specs.mana_regen * character_specs.max_mana * 0.001),
-    // );
 
     character_state.life = character_state
         .life
@@ -84,14 +75,14 @@ pub fn update_character_state(
     characters_controller::regenerate_character(
         &mut (character_id, (character_specs, character_state)),
         RestoreType::Life,
-        *character_specs.character_attrs.life_regen * elapsed_time_f64 * 0.1,
+        *character_specs.character_attrs.life_regen * recovery_factor * elapsed_time_f64 * 0.1,
         RestoreModifier::Percent,
     );
 
     characters_controller::regenerate_character(
         &mut (character_id, (character_specs, character_state)),
         RestoreType::Mana,
-        *character_specs.character_attrs.mana_regen * elapsed_time_f64 * 0.1,
+        *character_specs.character_attrs.mana_regen * recovery_factor * elapsed_time_f64 * 0.1,
         RestoreModifier::Percent,
     );
 
@@ -104,7 +95,7 @@ pub fn update_character_state(
             let value = stats_updater::check_condition(
                 statuses_store,
                 area_threat,
-                &character_specs.character_attrs,
+                character_specs,
                 character_state,
                 character_inventory,
                 condition,
@@ -136,6 +127,7 @@ pub fn update_character_state(
             elapsed_time,
             &character_specs.skills_specs,
             &mut character_state.skills_states,
+            recovery_factor,
         );
 
         skills_updater::update_repeated_skill_effects(
@@ -212,7 +204,7 @@ pub fn update_character_specs(
     effects.extend(stats_updater::compute_conditional_modifiers(
         statuses_store,
         area_threat,
-        &character_specs.character_attrs,
+        &character_specs,
         character_state,
         character_inventory,
         &conditional_modifiers,
@@ -447,6 +439,7 @@ fn compute_character_specs(
             | StatType::StatusEscalation { .. }
             | StatType::StatusFaster { .. }
             | StatType::StatusStacks { .. }
+            | StatType::StatusApplyStacks { .. }
             | StatType::Speed(_)
             | StatType::Lucky { .. }
             | StatType::SuccessChance { .. }

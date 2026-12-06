@@ -1,4 +1,5 @@
 {
+    "title_experienced"            : {"Title": "experienced"        },
     "title_uniques_collector"      : {"Title": "oddities collector" },
     "title_max_equipment"          : {"Title": "legendary collector"},
     "title_max_quality"            : {"Title": "tempered"           },
@@ -13,6 +14,7 @@
     "title_treasure_hunter"        : {"Title": "treasure hunter"    },
     "title_mosquito"               : {"Title": "scratchy"           },
     "title_tempo"                  : {"Title": "golden ear"         },
+    "title_ghosts"                 : {"Title": "ghostbuster"        },
     "title_mummy_lover"            : {"Title": "mummy lover"        },
     "title_wanted"                 : {"Title": "most wanted"        },
     "title_austerity"              : {"Title": "austere"            },

@@ -427,30 +427,39 @@ fn format_trigger_event(event_trigger: &EventTrigger) -> String {
                 )
             }
         }
-        EventTrigger::OnReceiveStatus(status_trigger) => match status_trigger.is_evaded {
-            Some(true) => match (&status_trigger.skill_type, &status_trigger.status_filter) {
-                (None, status_filter)
-                    if status_filter.status_id.is_none() && status_filter.damage_type.is_none() =>
+        EventTrigger::OnReceiveStatus(status_trigger) => {
+            let event = match status_trigger.is_evaded {
+                Some(true) => match (&status_trigger.skill_type, &status_trigger.status_filter) {
+                    (None, status_filter)
+                        if status_filter.status_id.is_none()
+                            && status_filter.damage_type.is_none() =>
+                    {
+                        "On Evade".to_string()
+                    }
+                    _ => format!("On Evaded {}", format_status_trigger(status_trigger)),
+                },
+                _ if status_trigger
+                    .conditions
+                    .iter()
+                    .any(|c| matches!(c, Condition::TriggerWouldKill { .. })) =>
                 {
-                    "On Evade".to_string()
-                }
-                _ => format!("On Evaded {}", format_status_trigger(status_trigger)),
-            },
-            _ => {
-                if status_trigger.is_max_stacks == Some(true) {
                     format!(
-                        "On Reaching maximum Stacks of {}",
+                        "If {} would Kill the target",
                         format_status_trigger(status_trigger)
                     )
-                } else {
-                    match &status_trigger.skill_type {
-                        Some(SkillType::Blessing) => "On Blessed".into(),
-                        Some(SkillType::Curse) => "On Cursed".into(),
-                        _ => format!("On Affected by {}", format_status_trigger(status_trigger)),
-                    }
                 }
-            }
-        },
+                _ if status_trigger.is_max_stacks == Some(true) => format!(
+                    "On Reaching maximum Stacks of {}",
+                    format_status_trigger(status_trigger)
+                ),
+                _ => match &status_trigger.skill_type {
+                    Some(SkillType::Blessing) => "On Blessed".into(),
+                    Some(SkillType::Curse) => "On Cursed".into(),
+                    _ => format!("On Affected by {}", format_status_trigger(status_trigger)),
+                },
+            };
+            event + &format_target_conditions(&status_trigger.conditions, "", "")
+        }
         EventTrigger::OnRestored(restore_trigger) => format_restore_trigger(restore_trigger),
         EventTrigger::OnTick(tick_trigger) => {
             format!(

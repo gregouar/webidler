@@ -181,7 +181,7 @@
         ]
       },
       "chain"       : {
-        "title"       : "Superconductor",
+        "title"       : "Conductivity",
         "base_cost"   : 5,
         "upgrade_cost": 10,
         "max_level"   : 3,
@@ -1362,7 +1362,7 @@
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : {
-              "RefreshStatus"          : {"debuff": false, "value": 100, "modifier": "Percent"},
+              "RefreshStatus"          : {"debuff": false, "value": 50, "modifier": "Percent"},
               "independent_application": true
             }
           },

@@ -257,7 +257,13 @@
                     "skill_shape"           : "Square4",
                     "skill_range"           : "Distance",
                     "skill_type"            : "Attack",
-                    "OnDeath"               : "Me",
+                    "OnReceiveStatus"       : {
+                        "status_id"    : "blast_charge",
+                        "is_max_stacks": false,
+                        "conditions"   : [
+                            { "TriggerWouldKill": {"trigger_id": "blast_charge"} }
+                        ]
+                    },
                     "effects"               : [
                         {
                             "FlatDamage"         : {

@@ -4,6 +4,8 @@ use crate::data::{area::AreaLevel, item::ItemCategory, stash::StashPrice, values
 
 // TODO: put in some game config file
 pub const DEFAULT_MAX_CHARACTERS: u8 = 5;
+pub const DEFAULT_PLAYER_MOVEMENT_COOLDOWN: f64 = 30.0;
+pub const MOVEMENT_RECOVERY_FACTOR: f64 = 1.5;
 pub const PLAYER_LIFE_PER_LEVEL: f64 = 2.0;
 pub const DEFAULT_MAX_LEVEL: u8 = 70;
 pub const DEFAULT_SKILL_SLOTS: u8 = 1;
@@ -17,7 +19,7 @@ pub const RUSH_MODE_SPEED_MULTIPLIER: usize = 12;
 pub const MAX_PLAYER_STAMINA: Duration = Duration::from_hours(24);
 pub const STAMINA_SPILL_PERCENT: f64 = 0.5;
 
-pub const MONSTERS_DEFAULT_DAMAGE_INCREASE: f64 = 5.0;
+pub const MONSTERS_DEFAULT_DAMAGE_INCREASE: f64 = 4.0;
 // pub const MONSTER_LIFE_INCREASE_FACTOR: f64 = 0.07765;
 // pub const MONSTER_REWARD_INCREASE_FACTOR: f64 = 0.12;
 // pub const SKILL_COST_INCREASE_FACTOR: f64 = 0.31;

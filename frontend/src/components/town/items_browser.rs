@@ -15,7 +15,7 @@ use crate::assets::img_asset;
 use crate::components::{
     shared::{
         bag_grid::{BagConfig, BagGrid},
-        inventory::equipped_item_comparison,
+        inventory::{SellQueue, add_bag_sell_actions, equipped_item_comparison},
         item_card::ItemCard,
         tooltips::{ItemTooltip, item_tooltip::ItemTooltipContent},
     },
@@ -125,9 +125,11 @@ pub fn InventoryItemGrid(
     #[prop(default = InventoryItemEligibility::Any)] eligibility: InventoryItemEligibility,
     #[prop(optional)] on_item_select: Option<Callback<SelectedMarketItem>>,
     #[prop(optional)] on_item_cancel: Option<Callback<SelectedMarketItem>>,
+    #[prop(optional)] sell_queue: Option<SellQueue>,
+    #[prop(optional)] sell_disabled: Option<Signal<bool>>,
 ) -> impl IntoView {
     let town = expect_context::<TownContext>();
-    let config = BagConfig {
+    let mut config = BagConfig {
         items: Memo::new(move |_| town.inventory.read().bag.clone()).into(),
         capacity: Signal::derive(move || town.inventory.read().max_bag_size as usize),
         power_level: Signal::derive(move || town.character.read().power_level),
@@ -171,6 +173,9 @@ pub fn InventoryItemGrid(
         })),
         ..Default::default()
     };
+    if let Some(sell_queue) = sell_queue {
+        add_bag_sell_actions(&mut config, sell_queue, sell_disabled);
+    }
     view! {
         <div class="py-2">
             <BagGrid config compact=true />

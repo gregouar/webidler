@@ -1,8 +1,7 @@
-use std::ops::ControlFlow;
+use std::{ops::ControlFlow, time::Duration};
 use tokio::task::yield_now;
 
 use shared::{
-    computations,
     constants::MAX_AREA_LEVEL,
     data::area::AreaLevel,
     messages::{
@@ -226,6 +225,10 @@ fn handle_client_message(
                 return None;
             }
 
+            game_data.monster_wave_delay = Duration::from_secs_f64(
+                game_data.player_specs.read().movement_cooldown.get() * 0.1,
+            );
+
             area_state.going_back = going_back;
         }
         ClientMessage::SetRushMode(m) => {
@@ -236,7 +239,8 @@ fn handle_client_message(
             let area_state = game_data.area_state.mutate();
             if area_state.incense_lit {
                 area_state.incense_lit = false;
-            } else if computations::can_light_incense(area_state) {
+            // } else if computations::can_light_incense(area_state) {
+            } else {
                 area_state.incense_lit = true;
                 area_state.rush_mode = false;
             }

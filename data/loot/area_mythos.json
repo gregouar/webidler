@@ -8,6 +8,6 @@
         {"item_id": "mad_boots",            "weight": 49999, "boss_only": true},
         {"item_id": "resonator",            "weight":  9999                   },
         {"item_id": "gas_mask",             "weight":  9999                   },
-        {"item_id": "edict_stars",          "weight":  1999                   }
+        {"item_id": "edict_stars",          "weight":  2999                   }
     ]
 }

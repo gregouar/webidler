@@ -80,7 +80,7 @@ impl PlayerController {
                     stats_updater::check_condition(
                         statuses_store,
                         area_threat,
-                        &player_specs.character_specs.character_attrs,
+                        &player_specs.character_specs,
                         &player_state.character_state,
                         Some(player_inventory),
                         condition,
@@ -193,12 +193,13 @@ pub fn reward_player(
     let gems_reward = if let MonsterRarity::Champion = monster_specs.rarity
         && area_specs.can_reward_gems()
     {
-        (((area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level)
-            as f64
-            / 10.0
-            * *area_specs.gems_find
-            * 0.01)
-            .floor()
+        ((
+            (area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level)
+                as f64
+                / 10.0
+            // * *area_specs.gems_find * 0.01
+        )
+        .floor()
             + 1.0)
             * match monster_specs.character_specs.character_static.size {
                 CharacterSize::Small => 1.0,

@@ -1,13 +1,13 @@
 use shared::data::{
     area::AreaThreat,
-    character::CharacterAttrs,
     character_status::StatusEffectType,
     conditional_modifier::{Condition, ConditionalModifier},
-    player::{CharacterState, PlayerInventory},
+    player::{CharacterSpecs, CharacterState, PlayerInventory},
+    skill::SkillEffectType,
     stat_effect::{StatEffect, StatType},
 };
 
-use crate::game::data::master_store::StatusesStore;
+use crate::game::{data::master_store::StatusesStore, systems::characters_controller};
 
 // pub fn stats_map_to_vec(effects: &EffectsMap) -> Vec<StatEffect> {
 //     combine_effects(effects.into())
@@ -39,7 +39,7 @@ use crate::game::data::master_store::StatusesStore;
 pub fn compute_conditional_modifiers(
     statuses_store: &StatusesStore,
     area_threat: &AreaThreat,
-    character_attrs: &CharacterAttrs,
+    character_specs: &CharacterSpecs,
     character_state: &CharacterState,
     character_inventory: Option<&PlayerInventory>,
     conditional_modifiers: &[ConditionalModifier],
@@ -62,7 +62,7 @@ pub fn compute_conditional_modifiers(
                         check_condition(
                             statuses_store,
                             area_threat,
-                            character_attrs,
+                            character_specs,
                             character_state,
                             character_inventory,
                             condition,
@@ -95,12 +95,52 @@ pub fn compute_conditional_modifiers(
 pub fn check_condition(
     statuses_store: &StatusesStore,
     area_threat: &AreaThreat,
-    character_attrs: &CharacterAttrs,
+    character_specs: &CharacterSpecs,
     character_state: &CharacterState,
     character_inventory: Option<&PlayerInventory>,
     condition: &Condition,
 ) -> f64 {
     match condition {
+        Condition::TriggerWouldKill { trigger_id } => {
+            if character_specs
+                .triggers
+                .iter()
+                .flat_map(|(_, triggers)| triggers.iter())
+                .filter(|trigger| trigger.trigger_effect.trigger_id == *trigger_id)
+                .any(|trigger| {
+                    let mut total_damage = 0.0;
+                    for effect in trigger.trigger_effect.effects.iter() {
+                        if let SkillEffectType::FlatDamage {
+                            damage,
+                            armor_penetration,
+                            crit_chance,
+                            crit_damage,
+                            ..
+                        } = &effect.effect_type
+                        {
+                            let crit_damage =
+                                (crit_chance.value.get() > 90.0).then(|| **crit_damage);
+                            for (damage_type, range) in damage {
+                                total_damage += characters_controller::compute_damage(
+                                    &character_specs.character_attrs,
+                                    *range.min,
+                                    damage_type,
+                                    trigger.trigger_effect.skill_type,
+                                    *armor_penetration,
+                                    crit_damage,
+                                )
+                                .get();
+                            }
+                        }
+                    }
+                    total_damage >= character_state.life.get()
+                })
+            {
+                1.0
+            } else {
+                0.0
+            }
+        }
         Condition::HasStatus {
             status_filter,
             skill_type,
@@ -221,22 +261,28 @@ pub fn check_condition(
         }) as usize as f64,
 
         Condition::MaximumLife => {
-            (character_state.life.get() >= character_attrs.max_life.get() * 0.9999) as usize as f64
+            (character_state.life.get() >= character_specs.character_attrs.max_life.get() * 0.9999)
+                as usize as f64
         }
         Condition::MaximumMana => {
-            (character_state.mana.get() >= character_attrs.max_mana.get() * 0.9999) as usize as f64
+            (character_state.mana.get() >= character_specs.character_attrs.max_mana.get() * 0.9999)
+                as usize as f64
         }
         Condition::LowLife => {
-            (character_state.life.get() <= character_attrs.max_life.get() * 0.5) as usize as f64
+            (character_state.life.get() <= character_specs.character_attrs.max_life.get() * 0.5)
+                as usize as f64
         }
         Condition::NotLowLife => {
-            (character_state.life.get() > character_attrs.max_life.get() * 0.5) as usize as f64
+            (character_state.life.get() > character_specs.character_attrs.max_life.get() * 0.5)
+                as usize as f64
         }
         Condition::LowMana => {
-            (character_state.mana.get() <= character_attrs.max_mana.get() * 0.5) as usize as f64
+            (character_state.mana.get() <= character_specs.character_attrs.max_mana.get() * 0.5)
+                as usize as f64
         }
         Condition::NotLowMana => {
-            (character_state.mana.get() > character_attrs.max_mana.get() * 0.5) as usize as f64
+            (character_state.mana.get() > character_specs.character_attrs.max_mana.get() * 0.5)
+                as usize as f64
         }
         Condition::ThreatLevel => area_threat.threat_level as f64,
         Condition::HasItem {
