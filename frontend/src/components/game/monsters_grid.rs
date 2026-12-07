@@ -58,7 +58,7 @@ pub fn MonstersGrid() -> impl IntoView {
                         all_monsters_dead.set(true);
                     }
                 },
-                if game_context.player_specs.read().movement_cooldown.get() < 20.0 {
+                if game_context.player_specs.read().movement_cooldown.get() < 15.0 {
                     std::time::Duration::from_millis(100)
                 } else {
                     std::time::Duration::from_secs(1)
@@ -71,7 +71,7 @@ pub fn MonstersGrid() -> impl IntoView {
 
     let flee = Memo::new(move |_| {
         !game_context.player_state.read().character_state.is_alive
-            || game_context.area_state.read().going_back != 0
+            || (game_context.player_state.read().is_moving && !switch_all_monsters_dead.get())
             || game_context.grind_rewards.read().is_some()
     });
 

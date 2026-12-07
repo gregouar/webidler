@@ -62,7 +62,7 @@
             },
             "modifier": "Increased",
             "scope": "Local",
-            "value": 100.0
+            "value": 300.0
           }
         ],
         "is_unique": true
@@ -1273,6 +1273,7 @@
               "status_id": "mosquito_sword_buff",
               "value": 1.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1324,6 +1325,7 @@
               "status_id": "mosquito_sword_debuff",
               "value": 1.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1920,6 +1922,7 @@
               "status_id": "greed",
               "value": 1.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -2181,6 +2184,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": "weapon_skill",
+                "item_slot": null,
                 "range": null,
                 "shape": "Square4",
                 "repeat": null
@@ -2200,6 +2204,7 @@
               "SkillTargetModifier": {
                 "skill_type": null,
                 "skill_id": "double_strike",
+                "item_slot": null,
                 "range": null,
                 "shape": "Vertical2",
                 "repeat": null
@@ -2250,6 +2255,7 @@
               "status_id": "desert_whip",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -2595,6 +2601,18 @@
               }
             },
             "hidden": false
+          },
+          {
+            "stat": {
+              "CritChance": {
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "Flat",
+            "factor": 1000.0,
+            "source": "HitCrit",
+            "hidden": true
           }
         ],
         "trigger_propagate": false,
@@ -2641,13 +2659,13 @@
                 "lucky_chance": 0.0
               },
               "crit_damage": 0.0,
-              "unblockable": false,
+              "unblockable": true,
               "armor_penetration": 0.0
             },
             "ignore_stat_effects": [
               {
-                "CritChance": {
-                  "skill_type": null,
+                "CritDamage": {
+                  "skill_type": "Attack",
                   "skill_id": null
                 }
               },
@@ -2658,6 +2676,12 @@
                   "damage_type": "Storm",
                   "min_max": null,
                   "is_hit": null
+                }
+              },
+              {
+                "CritChance": {
+                  "skill_type": null,
+                  "skill_id": null
                 }
               }
             ],

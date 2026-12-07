@@ -96,7 +96,7 @@
     "affix_type"  : "Prefix",
     "restrictions": ["Body"],
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "item_level"  : 260,
     "effects"     : [
       {
@@ -114,7 +114,7 @@
     "affix_type"  : "Prefix",
     "restrictions": ["Body"],
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "item_level"  : 330,
     "effects"     : [
       {
@@ -132,7 +132,7 @@
     "affix_type"  : "Prefix",
     "restrictions": ["Body"],
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "item_level"  : 410,
     "effects"     : [
       {
@@ -150,7 +150,7 @@
     "affix_type"  : "Prefix",
     "restrictions": ["Body"],
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "item_level"  : 500,
     "effects"     : [
       {
@@ -168,7 +168,7 @@
     "affix_type"  : "Prefix",
     "restrictions": ["Body"],
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "item_level"  : 600,
     "effects"     : [
       {

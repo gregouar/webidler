@@ -1,14 +1,17 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-use crate::data::{
-    chance::ChanceRange,
-    character::CharacterId,
-    indexed_key::IndexedKey,
-    modifier::Modifier,
-    skill::SkillType,
-    trigger::TriggerSpecs,
-    values::{Damage, NonNegative, Percent},
+use crate::{
+    constants::PERMANENT_STATUS_DURATION,
+    data::{
+        chance::ChanceRange,
+        character::CharacterId,
+        indexed_key::IndexedKey,
+        modifier::Modifier,
+        skill::SkillType,
+        trigger::TriggerSpecs,
+        values::{Damage, NonNegative, Percent},
+    },
 };
 
 use super::{skill::DamageType, stat_effect::StatType};
@@ -36,6 +39,12 @@ pub struct StatusSpecs {
     pub escalation: NonNegative,
 
     pub effects: Vec<StatusEffect>,
+}
+
+impl StatusSpecs {
+    pub fn is_permanent(&self) -> bool {
+        self.duration.min.get() >= PERMANENT_STATUS_DURATION
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]

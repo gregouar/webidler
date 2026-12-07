@@ -425,7 +425,7 @@
         "effects"     : [
           {
             "value"        : 5,
-            "upgrade_value": 0,
+            "upgrade_value": 5,
             "StatEffect"   : {
               "stat"    : {
                 "SkillConditionalModifier": {
@@ -1388,12 +1388,12 @@
       "stack_damage": {
         "title"       : "Compound Explosion",
         "base_cost"   : 20,
-        "upgrade_cost": 0,
+        "upgrade_cost": 5,
         "max_level"   : 1,
         "effects"     : [
           {
             "value"        : 50,
-            "upgrade_value":  0,
+            "upgrade_value": 10,
             "StatEffect"   : {
               "stat"    : {
                 "TriggerEffectModifier": {

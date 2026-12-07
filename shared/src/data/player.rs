@@ -63,6 +63,7 @@ pub struct PlayerBaseSkill {
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct PlayerState {
     pub character_state: CharacterState,
+    pub is_moving: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]

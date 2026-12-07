@@ -86,7 +86,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "chain_lightning": {
     "name": "Chain Lightning",
@@ -175,7 +176,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blizzard": {
     "name": "Blizzard",
@@ -264,7 +266,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "spark": {
     "name": "Spark",
@@ -328,6 +331,7 @@
               "status_id": "spark",
               "value": 1.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -347,7 +351,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "fireball": {
     "name": "Fireball",
@@ -436,7 +441,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "burning_ray": {
     "name": "Burning Ray",
@@ -503,6 +509,7 @@
                 5.0
               ],
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -522,7 +529,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "righteous_fire": {
     "name": "Righteous Fire",
@@ -664,6 +672,7 @@
               "status_id": "righteous_fire",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -699,6 +708,7 @@
               "status_id": "righteous_fire_self",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -707,30 +717,12 @@
             },
             "ignore_stat_effects": [
               {
-                "StatusEscalation": {
-                  "status_id": null,
-                  "damage_type": "Any",
-                  "debuff": null,
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              },
-              {
                 "StatusFaster": {
                   "status_id": null,
                   "damage_type": "Any",
                   "debuff": null,
                   "skill_type": null,
                   "skill_id": null
-                }
-              },
-              {
-                "Damage": {
-                  "skill_type": null,
-                  "skill_id": null,
-                  "damage_type": null,
-                  "min_max": null,
-                  "is_hit": null
                 }
               },
               {
@@ -744,7 +736,25 @@
                 }
               },
               {
+                "Damage": {
+                  "skill_type": null,
+                  "skill_id": null,
+                  "damage_type": null,
+                  "min_max": null,
+                  "is_hit": null
+                }
+              },
+              {
                 "StatusDuration": {
+                  "status_id": null,
+                  "damage_type": "Any",
+                  "debuff": null,
+                  "skill_type": null,
+                  "skill_id": null
+                }
+              },
+              {
+                "StatusEscalation": {
                   "status_id": null,
                   "damage_type": "Any",
                   "debuff": null,
@@ -765,7 +775,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "poison_cloud": {
     "name": "Poison Cloud",
@@ -832,6 +843,7 @@
                 8.0
               ],
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -851,7 +863,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "irradiate": {
     "name": "Irradiate",
@@ -992,6 +1005,7 @@
               "status_id": "poison",
               "value": 0.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1020,7 +1034,8 @@
     ],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "voodoo_doll": {
     "name": "Voodoo Doll",
@@ -1119,14 +1134,15 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "heal": {
     "name": "Heal",
     "icon": "skills/heal.svg",
     "description": "Restore a portion of your life with this simple yet effective healing spell.",
     "skill_type": "Spell",
-    "cooldown": 120.0,
+    "cooldown": 150.0,
     "mana_cost": 10.0,
     "required_item": null,
     "upgrade_cost": 50.0,
@@ -1196,7 +1212,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "summon_bees": {
     "name": "Summon Bees",
@@ -1210,13 +1227,12 @@
     "upgrade_effects": [
       {
         "stat": {
-          "StatusPower": {
-            "status_id": "bees",
-            "damage_type": null,
-            "debuff": null,
+          "Damage": {
             "skill_type": null,
-            "skill_id": null,
-            "min_max": null
+            "skill_id": "bees",
+            "damage_type": null,
+            "min_max": null,
+            "is_hit": null
           }
         },
         "modifier": "More",
@@ -1224,23 +1240,6 @@
         "scope": "Global",
         "description": null,
         "hidden": false
-      },
-      {
-        "stat": {
-          "StatusPower": {
-            "status_id": "bees_poison",
-            "damage_type": null,
-            "debuff": null,
-            "skill_type": null,
-            "skill_id": null,
-            "min_max": null
-          }
-        },
-        "modifier": "More",
-        "value": 30.0,
-        "scope": "Global",
-        "description": null,
-        "hidden": true
       },
       {
         "stat": {
@@ -1278,6 +1277,7 @@
               "status_id": "bees",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
@@ -1297,7 +1297,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "bees": {
     "name": "Bees",
@@ -1314,6 +1315,7 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": true
+    "hidden": true,
+    "required_weapon": null
   }
 }

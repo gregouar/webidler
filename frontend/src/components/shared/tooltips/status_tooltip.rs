@@ -8,8 +8,8 @@ use shared::data::{
     modifier::{ModifiableValue, Modifier},
     stat_effect::StatEffect,
     trigger::{
-        TriggerEffect, TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs,
-        TriggersMap,
+        StatusTrigger, TriggerEffect, TriggerEffectModifier, TriggerEffectModifierSource,
+        TriggerSpecs, TriggersMap,
     },
     values::Damage,
 };
@@ -37,6 +37,7 @@ pub fn format_status_effects(
     preview_triggers: Option<&HashMap<String, TriggerEffect>>,
     live_triggers: Option<&TriggersMap>,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
+    triggering_status: Option<&StatusTrigger>,
 ) -> Option<impl IntoView + use<>> {
     // let value_factor = effects_map.map(|effects_map| {
     //     stats_computations::compute_stats_effects_status_value(
@@ -74,6 +75,7 @@ pub fn format_status_effects(
                     trigger_display,
                     stacks,
                     trigger_status_value,
+                    triggering_status,
                 )
                 .map(|line| line.into_any())
             } else {
@@ -229,6 +231,7 @@ fn format_status_effect_line(
     trigger_display: StatusTriggerDisplay<'_>,
     stacks: usize,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
+    triggering_status: Option<&StatusTrigger>,
 ) -> Option<impl IntoView + use<>> {
     let value = computed_status_effect_value(&status_effect, skill_value, stacks);
     match status_effect.status_effect_type {
@@ -244,7 +247,7 @@ fn format_status_effect_line(
                 damage_color,
                 Some(status_name),
                 trigger_status_value.or(Some(skill_value)),
-                None,
+                triggering_status,
             );
 
             if value == (0.0, 0.0) && trigger_modifier_damage_str.is_none() {

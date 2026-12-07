@@ -181,7 +181,7 @@
         ]
       },
       "chain"       : {
-        "title"       : "Superconductor",
+        "title"       : "Conductivity",
         "base_cost"   : 5,
         "upgrade_cost": 10,
         "max_level"   : 3,
@@ -1362,7 +1362,7 @@
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : {
-              "RefreshStatus"          : {"debuff": false, "value": 100, "modifier": "Percent"},
+              "RefreshStatus"          : {"debuff": false, "value": 50, "modifier": "Percent"},
               "independent_application": true
             }
           },
@@ -1412,7 +1412,7 @@
               "conditional_modifiers"  : [
                 {
                   "conditions": [
-                    { "StatusStacks": {"debuff": true} }
+                    { "StatusStacks": {"debuff": true, "is_permanent": false} }
                   ],
                   "effects"   : [
                     {
@@ -1443,17 +1443,9 @@
             "value"        : 20,
             "upgrade_value": 20,
             "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "bees"} },
-              "modifier": "More"
-            }
-          },
-          {
-            "value"        : 20,
-            "upgrade_value": 20,
-            "hidden"       : true,
-            "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "bees_poison"} },
-              "modifier": "More"
+              "stat"    : { "Damage": {"skill_id": "bees"} },
+              "modifier": "More",
+              "scope"   : "Global"
             }
           }
         ]

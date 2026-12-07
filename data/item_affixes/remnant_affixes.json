@@ -1,11 +1,205 @@
 {
+  "remnant_damage_poisoned"       : {
+    "name"        : "Viperous",
+    "family"      : "remnant_affix",
+    "tags"        : ["Poison", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"damage_type": "Poison"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_bleeding"       : {
+    "name"        : "Bloodthirsty",
+    "family"      : "remnant_affix",
+    "tags"        : ["Physical", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"status_id": "bleed"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_slowed"         : {
+    "name"        : "Opportunistic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": { "stat": {"Damage": {}}, "conditions": ["Slowed"] }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_crit_stunned"   : {
+    "name"        : "Sadistic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Physical", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"CritDamage": {}},
+            "conditions": [
+              { "HasStatus": {"status_id": "stun"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_burning"        : {
+    "name"        : "Pyromaniac",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"damage_type": "Fire"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_cursed"         : {
+    "name"        : "Exorcist",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"skill_type": "Curse"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_blessed"        : {
+    "name"        : "Pious",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "StatConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "HasStatus": {"skill_type": "Blessing"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      }
+    ]
+  },
+  "remnant_damage_hit"            : {
+    "name"        : "Kinetic",
+    "family"      : "remnant_affix",
+    "tags"        : ["Attack", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Shield", "Focus", "Jewelry", "Accessory"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : { "Damage": {"is_hit": true} },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : [200.0, 400.0]
+      },
+      {
+        "stat"    : { "Damage": {"is_hit": false} },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : -400
+      }
+    ]
+  },
   "remnant_evade_lucky"           : {
     "name"        : "Slippery",
     "family"      : "remnant_affix",
     "tags"        : ["Armor", "Stealth", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Boots", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -25,7 +219,7 @@
     "tags"        : ["Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Boots", "Body"],
     "item_level"  : 600,
     "effects"     : [
@@ -43,7 +237,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H"],
     "item_level"  : 600,
     "effects"     : [
@@ -57,7 +251,7 @@
     "tags"        : ["Armor", "Critical", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Helmet", "Body"],
     "item_level"  : 600,
     "effects"     : [
@@ -70,7 +264,7 @@
     "tags"        : ["Mana", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Helmet", "Focus"],
     "item_level"  : 600,
     "effects"     : [
@@ -83,7 +277,7 @@
     "tags"        : ["Armor", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Amulet", "Shield"],
     "item_level"  : 600,
     "effects"     : [
@@ -96,7 +290,7 @@
     "tags"        : ["Armor", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Armor"],
     "item_level"  : 600,
     "effects"     : [
@@ -109,7 +303,7 @@
     "tags"        : ["Status", "Physical", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -117,7 +311,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_physical"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -127,7 +321,7 @@
     "tags"        : ["Status", "Fire", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -135,7 +329,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_fire"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -145,7 +339,7 @@
     "tags"        : ["Status", "Storm", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -153,7 +347,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_storm"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -163,7 +357,7 @@
     "tags"        : ["Status", "Poison", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves", "Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -171,7 +365,7 @@
         "stat"    : { "StatusOnHit": {"status_id": "vulnerability_poison"} },
         "modifier": "Flat",
         "scope"   : "Global",
-        "value"   : 100
+        "value"   : 200
       }
     ]
   },
@@ -181,8 +375,8 @@
     "tags"        : ["Poison", "Storm", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
-    "restrictions": ["Helmet", "Ring"],
+    "weight"      : 50,
+    "restrictions": ["Helmet"],
     "item_level"  : 600,
     "effects"     : [
       {
@@ -206,7 +400,7 @@
     "tags"        : ["Storm", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Gloves"],
     "item_level"  : 600,
     "effects"     : [
@@ -221,7 +415,7 @@
         },
         "modifier": "More",
         "scope"   : "Global",
-        "value"   : 50
+        "value"   : 100
       }
     ]
   },
@@ -231,7 +425,7 @@
     "tags"        : ["Fire", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Ring"],
     "item_level"  : 600,
     "effects"     : [
@@ -256,7 +450,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H"],
     "item_level"  : 600,
     "effects"     : [
@@ -280,7 +474,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon1H", "Shield"],
     "item_level"  : 600,
     "effects"     : [
@@ -298,7 +492,7 @@
     "tags"        : ["Attack", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["MeleeWeapon2H"],
     "item_level"  : 600,
     "effects"     : [
@@ -316,7 +510,7 @@
     "tags"        : ["Attack", "Physical", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["RangedWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -334,7 +528,7 @@
     "tags"        : ["Spell", "Speed", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["SpellWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -346,13 +540,31 @@
       }
     ]
   },
+  "remnant_repeat_ranged"         : {
+    "name"        : "Duplicating",
+    "family"      : "remnant_affix",
+    "tags"        : ["Attack", "Speed", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["RangedWeapon"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : { "SkillRepeat": {"skill_type": "Attack"} },
+        "modifier": "Flat",
+        "scope"   : "Global",
+        "value"   : [1, 2]
+      }
+    ]
+  },
   "remnant_unavoidable"           : {
     "name"        : "Creeping",
     "family"      : "remnant_affix",
     "tags"        : ["Spell", "Speed", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["SpellWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -370,7 +582,7 @@
     "tags"        : ["Mana", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Focus"],
     "item_level"  : 600,
     "effects"     : [
@@ -395,7 +607,7 @@
     "tags"        : ["Attack", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["RangedWeapon", "Accessory"],
     "item_level"  : 600,
     "effects"     : [
@@ -415,7 +627,7 @@
     "tags"        : ["Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Rune"],
     "item_level"  : 600,
     "effects"     : [
@@ -434,7 +646,7 @@
     "tags"        : ["Physical", "Status", "Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Rune"],
     "item_level"  : 600,
     "effects"     : [
@@ -452,7 +664,7 @@
     "tags"        : ["Unique"],
     "affix_type"  : "Soul",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["Map"],
     "item_level"  : 600,
     "effects"     : [

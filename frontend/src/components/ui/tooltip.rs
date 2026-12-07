@@ -517,9 +517,7 @@ where
             {children()}
         </div>
 
-        <Show when=move || {
-            is_open.get()
-        }>
+        <Show when=move || is_open.get()>
             {
                 let tooltip = tooltip.clone();
                 view! {

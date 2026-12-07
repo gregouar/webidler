@@ -41,6 +41,7 @@ pub fn update_monster_states(
             &mut monster_state.character_state,
             None,
             area_threat,
+            1.0,
         );
     }
 }

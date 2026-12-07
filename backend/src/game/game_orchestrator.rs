@@ -83,6 +83,8 @@ pub async fn tick(
     control_entities(events_queue, game_data, master_store).await?;
     update_monster_specs(game_data, master_store);
     events_resolver::resolve_events(events_queue, game_data, master_store).await;
+    // TEST:
+    update_monster_specs(game_data, master_store);
     // Some effects need to chain before next tick (eg. retaliate bleed)
     if !events_queue.is_empty() {
         events_resolver::resolve_events(events_queue, game_data, master_store).await;
@@ -137,8 +139,6 @@ async fn control_entities(
 ) -> Result<()> {
     if !game_data.player_state.character_state.is_alive {
         game_data.area_threat.cooldown = Default::default();
-        game_data.monster_wave_delay =
-            Duration::from_secs_f64(game_data.player_specs.read().movement_cooldown.get() * 0.1);
 
         if game_data.player_respawn_delay.is_zero() {
             respawn_player(game_data, master_store);
@@ -177,20 +177,31 @@ async fn control_entities(
     game_data.new_wave = false;
 
     let wave_completed = monsters_still_alive.is_empty();
-    if wave_completed || game_data.area_state.read().going_back != 0 {
-        game_data.area_threat.cooldown = Default::default();
-        if wave_completed
-            && !game_data.wave_completed
-            && monsters_exist
-            && game_data.area_state.read().going_back == 0
-        {
+
+    if (wave_completed || game_data.area_state.read().going_back != 0)
+        && !game_data.player_state.is_moving
+    {
+        if game_data.area_state.read().going_back != 0 {
+            game_data.area_state.mutate().current_wave = 1;
+        }
+        game_data.player_state.is_moving = true;
+        game_data.monster_wave_delay =
+            Duration::from_secs_f64(game_data.player_specs.read().movement_cooldown.get() * 0.1);
+
+        if wave_completed && !game_data.wave_completed && monsters_exist {
             game_data.wave_completed = true;
             events_queue.register_event(GameEvent::WaveCompleted(
                 game_data.area_state.read().area_level,
             ));
         }
+    }
+
+    if game_data.player_state.is_moving {
+        game_data.area_threat.cooldown = Default::default();
 
         if game_data.monster_wave_delay.is_zero() {
+            game_data.player_state.is_moving = false;
+
             if game_data.area_state.read().going_back != 0 {
                 let area_state = game_data.area_state.mutate();
                 let amount = area_state.going_back;
@@ -242,8 +253,6 @@ async fn control_entities(
             game_data.wave_completed = false;
         }
     } else {
-        game_data.monster_wave_delay =
-            Duration::from_secs_f64(game_data.player_specs.read().movement_cooldown.get() * 0.1);
         monsters_controller::control_monsters(
             &master_store.statuses_store,
             events_queue,
@@ -289,9 +298,7 @@ async fn update_entities(
     game_data.player_respawn_delay = game_data.player_respawn_delay.saturating_sub(elapsed_time);
     game_data.monster_wave_delay = game_data.monster_wave_delay.saturating_sub(elapsed_time);
 
-    if !game_data.player_state.character_state.is_alive
-        || game_data.area_state.read().going_back != 0
-    {
+    if !game_data.player_state.character_state.is_alive {
         return;
     }
 

@@ -279,6 +279,7 @@ pub fn StatDropdown(chosen_option: RwSignal<Option<(StatType, Modifier)>>) -> im
                     status_id: None,
                     damage_type: Some(StatusDamageType::Any),
                     debuff: None,
+                    is_permanent: None,
                 },
                 skill_filter: Default::default(),
                 min_max: None,

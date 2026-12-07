@@ -95,7 +95,7 @@
     "tags"        : ["Attack", "Speed"],
     "affix_type"  : "Suffix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -113,7 +113,7 @@
     "tags"        : ["Attack", "Speed"],
     "affix_type"  : "Suffix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -131,7 +131,7 @@
     "tags"        : ["Attack", "Speed"],
     "affix_type"  : "Suffix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -149,7 +149,7 @@
     "tags"        : ["Attack", "Speed"],
     "affix_type"  : "Suffix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -167,7 +167,7 @@
     "tags"        : ["Attack", "Speed"],
     "affix_type"  : "Suffix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -250,7 +250,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -263,7 +263,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -276,7 +276,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -289,7 +289,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -302,7 +302,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -380,7 +380,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -393,7 +393,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -406,7 +406,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -419,7 +419,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -432,7 +432,7 @@
     "tags"        : ["Attack", "Critical"],
     "affix_type"  : "Suffix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -535,7 +535,7 @@
     "tags"        : ["Attack", "Life"],
     "affix_type"  : "Suffix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -553,7 +553,7 @@
     "tags"        : ["Attack", "Life"],
     "affix_type"  : "Suffix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -571,7 +571,7 @@
     "tags"        : ["Attack", "Life"],
     "affix_type"  : "Suffix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -589,7 +589,7 @@
     "tags"        : ["Attack", "Life"],
     "affix_type"  : "Suffix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -607,7 +607,7 @@
     "tags"        : ["Attack", "Life"],
     "affix_type"  : "Suffix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [
@@ -715,7 +715,7 @@
     "tags"        : ["Attack", "Mana"],
     "affix_type"  : "Suffix",
     "tier"        : 6,
-    "weight"      : 900,
+    "weight"      : 800,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 260,
     "effects"     : [
@@ -733,7 +733,7 @@
     "tags"        : ["Attack", "Mana"],
     "affix_type"  : "Suffix",
     "tier"        : 7,
-    "weight"      : 800,
+    "weight"      : 600,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 330,
     "effects"     : [
@@ -751,7 +751,7 @@
     "tags"        : ["Attack", "Mana"],
     "affix_type"  : "Suffix",
     "tier"        : 8,
-    "weight"      : 400,
+    "weight"      : 300,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 410,
     "effects"     : [
@@ -769,7 +769,7 @@
     "tags"        : ["Attack", "Mana"],
     "affix_type"  : "Suffix",
     "tier"        : 9,
-    "weight"      : 200,
+    "weight"      : 100,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 500,
     "effects"     : [
@@ -787,7 +787,7 @@
     "tags"        : ["Attack", "Mana"],
     "affix_type"  : "Suffix",
     "tier"        : 10,
-    "weight"      : 100,
+    "weight"      : 50,
     "restrictions": ["AttackWeapon"],
     "item_level"  : 600,
     "effects"     : [

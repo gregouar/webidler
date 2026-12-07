@@ -49,6 +49,7 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
     let selected = RwSignal::new(None);
 
     let busy = RwSignal::new(false);
+    let inventory_busy = town.inventory_busy();
     let loading = RwSignal::new(false);
     let request_version = RwSignal::new(0u64);
 
@@ -103,11 +104,16 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
 
     let store_disabled = Signal::derive(move || {
         let stash = stash.get().get();
-        !open.get() || busy.get() || loading.get() || stash.items_amount >= stash.max_items
+        !open.get()
+            || busy.get()
+            || inventory_busy.get()
+            || loading.get()
+            || stash.items_amount >= stash.max_items
     });
     let take_disabled = Signal::derive(move || {
         !open.get()
             || busy.get()
+            || inventory_busy.get()
             || loading.get()
             || town.inventory.read().bag.len() >= town.inventory.read().max_bag_size as usize
     });
@@ -134,7 +140,7 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
         };
         selected.set(None);
         busy.set(true);
-        spawn_local(async move {
+        town.spawn_inventory_request(async move {
             let result = match action {
                 StashAction::Store => backend
                     .store_stash_item(
@@ -168,18 +174,18 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
                     ToastVariant::Error,
                 ),
             }
-            busy.set(false);
+            busy.try_set(false);
         });
     });
 
     let sort_both = Callback::new(move |sorting| {
-        if busy.get_untracked() || loading.get_untracked() {
+        if busy.get_untracked() || inventory_busy.get_untracked() || loading.get_untracked() {
             return;
         }
         selected.set(None);
         sort_type.set(sorting);
         busy.set(true);
-        spawn_local(async move {
+        town.spawn_inventory_request(async move {
             match backend
                 .inventory_sort(&InventorySortRequest {
                     character_id,
@@ -194,7 +200,7 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
                     ToastVariant::Error,
                 ),
             }
-            busy.set(false);
+            busy.try_set(false);
         });
     });
     let upgrade = Memo::new(move |_| computations::stash_upgrade(&stash.get().get()));
@@ -299,7 +305,7 @@ pub fn StashPanel(open: RwSignal<bool>) -> impl IntoView {
                     <div class="flex justify-end mb-2 gap-2">
                         <BagSortButton
                             on_sort=sort_both
-                            disabled=Signal::derive(move || busy.get() || loading.get())
+                            disabled=Signal::derive(move || busy.get() || inventory_busy.get() || loading.get())
                         />
                         <MenuButton on:click=do_upgrade disabled=upgrade_disabled>
                             <span class="flex items-center gap-1 text-zinc-400">

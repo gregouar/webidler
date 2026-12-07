@@ -25,7 +25,7 @@
     "restrictions": ["Map"],
     "item_level"  : 200,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 140 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 120 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  12 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value":  40 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":   8 }
@@ -41,7 +41,7 @@
     "restrictions": ["Map"],
     "item_level"  : 300,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 180 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 140 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  14 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value":  60 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  12 }
@@ -57,7 +57,7 @@
     "restrictions": ["Map"],
     "item_level"  : 400,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 220 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 160 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  16 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value":  80 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  16 }
@@ -73,7 +73,7 @@
     "restrictions": ["Map"],
     "item_level"  : 500,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 260 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 180 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  18 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value": 100 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  20 }
@@ -89,7 +89,7 @@
     "restrictions": ["Map"],
     "item_level"  : 600,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 300 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 200 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  20 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value": 120 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  24 }
@@ -105,7 +105,7 @@
     "restrictions": ["Map"],
     "item_level"  : 700,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 340 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 220 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  22 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value": 140 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  28 }
@@ -121,7 +121,7 @@
     "restrictions": ["Map"],
     "item_level"  : 800,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 380 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 240 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  24 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value": 160 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  32 }
@@ -137,7 +137,7 @@
     "restrictions": ["Map"],
     "item_level"  : 900,
     "effects"     : [
-      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 420 },
+      { "scope": "Local",  "stat": {"CritDamage": {}}, "modifier": "Flat",      "value": 300 },
       { "scope": "Local",  "stat": {"CritChance": {}}, "modifier": "Flat",      "value":  30 },
       { "scope": "Global", "stat": "ItemRarity",       "modifier": "Increased", "value": 200 },
       { "scope": "Global", "stat": "ItemLevel",        "modifier": "Flat",      "value":  40 }

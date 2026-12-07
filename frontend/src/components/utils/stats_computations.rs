@@ -308,7 +308,12 @@ pub fn compute_stats_effects_status_value(
             skill_filter,
             min_max: _,
         } = &effect.stat
-            && status_filter.is_match_with_status(status_id, status_damage_type, status_debuff)
+            && status_filter.is_match_with_status(
+                status_id,
+                status_damage_type,
+                status_debuff,
+                false,
+            )
             && skill_filter.is_match_with_skill(skill_type, skill_id)
         {
             factor.apply_effect(&effect);
@@ -352,7 +357,12 @@ pub fn compute_stats_effects_status_duration(
             status_filter,
             skill_filter,
         } = &effect.stat
-            && status_filter.is_match_with_status(status_id, status_damage_type, status_debuff)
+            && status_filter.is_match_with_status(
+                status_id,
+                status_damage_type,
+                status_debuff,
+                false,
+            )
             && skill_filter.is_match_with_skill(skill_type, skill_id)
         {
             factor.apply_effect(&effect);

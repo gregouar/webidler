@@ -1,4 +1,4 @@
-use leptos::{prelude::*, task::spawn_local};
+use leptos::prelude::*;
 use std::sync::Arc;
 
 use shared::http::client::{
@@ -10,11 +10,55 @@ use crate::components::{
     shared::{
         inventory::{Inventory, InventoryConfig, InventoryEquipFilter},
         loot_filter::LootFilterPanel,
-        resources::show_resource_reward,
+        resources::{ResourceReward, show_resource_reward},
     },
     town::TownContext,
     ui::toast::*,
 };
+
+pub(super) async fn sell_inventory_items(
+    backend: BackendClient,
+    town_context: TownContext,
+    toaster: Toasts,
+    sell_reward: RwSignal<ResourceReward>,
+    item_indexes: Vec<u8>,
+) {
+    let character_id = town_context.character.read_untracked().character_id;
+    match backend
+        .inventory_delete(&InventoryDeleteRequest {
+            character_id,
+            item_indexes: item_indexes.clone(),
+        })
+        .await
+    {
+        Ok(response) => {
+            town_context
+                .selected_item_index
+                .update(|selected_item_index| {
+                    if let Some(index) = *selected_item_index {
+                        *selected_item_index = if item_indexes.contains(&index) {
+                            None
+                        } else {
+                            let removed_before =
+                                item_indexes.iter().filter(|&&sold| sold < index).count();
+                            Some(index.saturating_sub(removed_before as u8))
+                        };
+                    }
+                });
+            town_context.inventory.set(response.inventory);
+            town_context.character.update(|character| {
+                character.resource_gold = response.resource_gold;
+                character.resource_gems = response.resource_gems;
+            });
+            show_resource_reward(sell_reward, response.gold_reward, response.gems_reward);
+        }
+        Err(error) => show_toast(
+            toaster,
+            format!("Failed to sell items: {error}"),
+            ToastVariant::Error,
+        ),
+    }
+}
 
 #[component]
 pub fn TownInventoryPanel(
@@ -24,16 +68,20 @@ pub fn TownInventoryPanel(
     let backend = expect_context::<BackendClient>();
     let toaster = expect_context::<Toasts>();
     let town_context = expect_context::<TownContext>();
+    let busy = town_context.inventory_busy();
 
     let open_loot_filter = RwSignal::new(false);
     let sell_reward = RwSignal::new(Default::default());
 
     let on_equip = move |item_index| {
+        if busy.get_untracked() {
+            return;
+        }
         let character_id = town_context.character.read_untracked().character_id;
         town_context
             .equip_filter
             .with(|equip_filter| match equip_filter {
-                InventoryEquipFilter::Slot => spawn_local({
+                InventoryEquipFilter::Slot => town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .inventory_equip(&InventoryEquipRequest {
@@ -67,7 +115,7 @@ pub fn TownInventoryPanel(
         town_context
             .equip_filter
             .with(|equip_filter| match equip_filter {
-                InventoryEquipFilter::Slot => spawn_local({
+                InventoryEquipFilter::Slot => town_context.spawn_inventory_request({
                     async move {
                         match backend
                             .inventory_unequip(&InventoryUnequipRequest {
@@ -92,56 +140,19 @@ pub fn TownInventoryPanel(
     };
 
     let on_sell = move |item_indexes: Vec<u8>| {
-        let character_id = town_context.character.read_untracked().character_id;
-
-        spawn_local({
-            async move {
-                match backend
-                    .inventory_delete(&InventoryDeleteRequest {
-                        character_id,
-                        item_indexes: item_indexes.clone(),
-                    })
-                    .await
-                {
-                    Ok(response) => {
-                        town_context
-                            .selected_item_index
-                            .update(|selected_item_index| {
-                                if let Some(selected_item_index) = selected_item_index {
-                                    *selected_item_index = selected_item_index.saturating_sub(
-                                        item_indexes
-                                            .into_iter()
-                                            .filter(|index| *index < *selected_item_index)
-                                            .count() as u8,
-                                    );
-                                }
-                            });
-
-                        town_context.inventory.set(response.inventory);
-                        town_context.character.update(|character| {
-                            character.resource_gold = response.resource_gold;
-                            character.resource_gems = response.resource_gems;
-                        });
-                        show_resource_reward(
-                            sell_reward,
-                            response.gold_reward,
-                            response.gems_reward,
-                        );
-                    }
-                    Err(e) => show_toast(
-                        toaster,
-                        format!("Failed to discard items: {e}"),
-                        ToastVariant::Error,
-                    ),
-                }
-            }
-        })
+        town_context.spawn_inventory_request(sell_inventory_items(
+            backend,
+            town_context,
+            toaster,
+            sell_reward,
+            item_indexes,
+        ))
     };
 
     let on_sort = move |sort_type| {
         let character_id = town_context.character.read_untracked().character_id;
 
-        spawn_local(async move {
+        town_context.spawn_inventory_request(async move {
             match backend
                 .inventory_sort(&InventorySortRequest {
                     character_id,
@@ -173,6 +184,7 @@ pub fn TownInventoryPanel(
             on_equip: Some(Arc::new(on_equip)),
             on_sell: Some(Arc::new(on_sell)),
             on_sort: Some(Arc::new(on_sort)),
+            busy: Some(busy),
             sell_reward,
             power_level: Signal::derive(move || town_context.character.read().power_level),
             equip_filter: town_context.equip_filter.into(),

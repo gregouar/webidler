@@ -1,6 +1,6 @@
 use shared::{
     computations,
-    constants::ARMOR_FACTOR,
+    constants::{ARMOR_FACTOR, PERMANENT_STATUS_DURATION},
     data::{
         character::{CharacterAttrs, CharacterId, CharacterState},
         character_status::{StatusEffectType, StatusId, StatusState},
@@ -164,7 +164,7 @@ pub fn damage_character(
     amount > 0.0
 }
 
-fn compute_damage(
+pub fn compute_damage(
     character_attrs: &CharacterAttrs,
     amount: Damage,
     damage_type: DamageType,
@@ -361,6 +361,12 @@ pub fn should_apply_status(
         return true;
     }
 
+    // TODO: This is to still allow casting PC or whatever to register event
+    // for triggers. Is there any better solution?
+    if !replace_on_value_only {
+        return true;
+    }
+
     target_state
         .statuses
         .get(status_id)
@@ -393,6 +399,7 @@ pub fn apply_status(
     avoidable: bool,
     skill_id: &str,
     trigger_depth: u8,
+    replace_on_value_only: bool,
 ) -> bool {
     let (target_id, (target_specs, target_state)) = target;
     let status_id = statuses_store.id_with_key(status_id.clone());
@@ -464,14 +471,17 @@ pub fn apply_status(
         .entry(status_id.clone())
         .or_insert(Vec::with_capacity(max_stacks as usize));
 
+    let was_max_stacks = status_stacks.len() >= max_stacks as usize;
+
     if try_apply {
         if status_stacks.len() < max_stacks as usize {
             status_stacks.push(statuses_controller::initialize_status_state(
                 attacker, skill_type, *value, *duration, escalation,
             ));
         } else if let Some((weakest_status_state, weakest_weight)) =
-            weakest_status_stack(status_stacks)
-            && compute_effect_weight(*value, *duration, escalation, false) > weakest_weight
+            weakest_status_stack(status_stacks, replace_on_value_only)
+            && compute_effect_weight(*value, *duration, escalation, replace_on_value_only)
+                > weakest_weight
         {
             weakest_status_state.owner = attacker;
             weakest_status_state.base_value = *value;
@@ -497,7 +507,7 @@ pub fn apply_status(
         duration,
         stacks: status_stacks.len(),
         is_evaded,
-        is_max_stacks: status_stacks.len() >= max_stacks as usize,
+        is_max_stacks: status_stacks.len() >= max_stacks as usize && !was_max_stacks,
         skill_id: skill_id.into(),
         trigger_depth,
     }));
@@ -531,6 +541,7 @@ pub fn apply_status(
             false,
             "stun_lockout",
             0,
+            false,
         );
     }
 
@@ -555,7 +566,10 @@ fn compute_effect_weight(
     }
 }
 
-fn weakest_status_stack(status_stacks: &mut [StatusState]) -> Option<(&mut StatusState, f64)> {
+fn weakest_status_stack(
+    status_stacks: &mut [StatusState],
+    value_only: bool,
+) -> Option<(&mut StatusState, f64)> {
     status_stacks
         .iter_mut()
         .map(|status_state| {
@@ -563,7 +577,7 @@ fn weakest_status_stack(status_stacks: &mut [StatusState]) -> Option<(&mut Statu
                 status_state.base_value,
                 status_state.duration,
                 status_state.escalation,
-                false,
+                value_only,
             );
             (status_state, weight)
         })
@@ -588,11 +602,16 @@ pub fn refresh_status_cooldown(
             status_id,
             status_specs.damage_type,
             status_specs.debuff,
+            status_specs.is_permanent(),
         ) {
             continue;
         }
 
         for status_state in status_stacks.iter_mut() {
+            if status_state.duration.get() >= PERMANENT_STATUS_DURATION {
+                continue;
+            }
+
             status_state.duration = (status_state.duration.get()
                 + match modifier {
                     RestoreModifier::Flat => amount.get(),

@@ -65,7 +65,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blessing_crit": {
     "name": "Blessing of Precision",
@@ -137,7 +138,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blessing_protection": {
     "name": "Blessing of Fortification",
@@ -209,7 +211,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blessing_heal": {
     "name": "Blessing of Renewal",
@@ -294,7 +297,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "blessing_gold": {
     "name": "Blessing of Greed",
@@ -366,7 +370,8 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   },
   "meditate": {
     "name": "Meditate",
@@ -428,6 +433,7 @@
     "triggers": [],
     "auto_use_conditions": [],
     "ignore_stat_effects": [],
-    "hidden": false
+    "hidden": false,
+    "required_weapon": null
   }
 }

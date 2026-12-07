@@ -1,7 +1,8 @@
 use std::{collections::HashMap, time::Duration};
 
 use shared::{
-    constants::{DEFAULT_MAX_LEVEL, PLAYER_LIFE_PER_LEVEL},
+    computations::movement_recovery_factor,
+    constants::{DEFAULT_MAX_LEVEL, DEFAULT_PLAYER_MOVEMENT_COOLDOWN, PLAYER_LIFE_PER_LEVEL},
     data::{
         area::{AreaLevel, AreaSpecs, AreaThreat},
         chance::{Chance, ChanceRange},
@@ -75,7 +76,7 @@ pub fn init_player_base_specs(
         skills: Default::default(),
         level: 1,
         experience_needed: 20.0.into(),
-        movement_cooldown: 30.0.into(),
+        movement_cooldown: DEFAULT_PLAYER_MOVEMENT_COOLDOWN.into(),
         gold_find: 100.0.into(),
         threat_gain: 100.0.into(),
         max_level: DEFAULT_MAX_LEVEL,
@@ -96,6 +97,12 @@ pub fn update_player_state(
         return;
     }
 
+    let recovery_factor = if player_state.is_moving {
+        movement_recovery_factor(player_specs.movement_cooldown)
+    } else {
+        1.0
+    };
+
     characters_updater::update_character_state(
         statuses_store,
         events_queue,
@@ -105,6 +112,7 @@ pub fn update_player_state(
         &mut player_state.character_state,
         Some(player_inventory),
         area_threat,
+        recovery_factor,
     );
 }
 
@@ -433,7 +441,7 @@ fn compute_player_specs(
                         status_id,
                         value: status_value.into(),
                         value_factor: 1.0,
-                        stacks: 1,
+                        stacks: 1.into(),
                         duration: None,
                         escalation: None,
                         max_stacks: None,
@@ -638,6 +646,7 @@ fn modify_player_specs(
             | StatType::StatusEscalation { .. }
             | StatType::StatusFaster { .. }
             | StatType::StatusStacks { .. }
+            | StatType::StatusApplyStacks { .. }
             | StatType::Speed(_)
             | StatType::Lucky { .. }
             | StatType::StatConverter(StatConverterSpecs {

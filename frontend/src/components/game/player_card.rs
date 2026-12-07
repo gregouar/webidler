@@ -3,9 +3,15 @@ use std::sync::Arc;
 use leptos::{html::*, prelude::*};
 
 use shared::{
-    computations::{player_level_up_cost, skill_cost_increase},
+    computations::{movement_recovery_factor, player_level_up_cost, skill_cost_increase},
     constants::{MAX_SKILL_LEVEL, MAX_SKILL_SLOTS},
-    data::pets::PetButton,
+    data::{
+        character::CharacterId,
+        character_status::{StatusId, StatusState},
+        pets::PetButton,
+        skill::SkillType,
+        values::Damage,
+    },
     messages::client::{
         BuySkillMessage, LevelUpPlayerMessage, LevelUpSkillMessage, SetAutoSkillMessage,
         UseSkillMessage,
@@ -46,6 +52,7 @@ use crate::{
 pub fn PlayerCard() -> impl IntoView {
     let game_context: GameContext = expect_context();
     let events_context: EventsContext = expect_context();
+    let data_context: DataContext = expect_context();
 
     let quantize_ratio = |value: f64| (value.clamp(0.0, 1.0) * 200.0).round() / 200.0;
     let quantize_percent = |value: f64| (value.clamp(0.0, 100.0) * 2.0).round() / 2.0;
@@ -150,13 +157,36 @@ pub fn PlayerCard() -> impl IntoView {
     let just_evaded =
         Memo::new(move |_| game_context.player_state.read().character_state.just_evaded);
 
+    let moving_status_id = StatusId::from("0_moving");
     let statuses = Signal::derive(move || {
-        game_context
-            .player_state
-            .read()
-            .character_state
-            .statuses
-            .clone()
+        let player_state = game_context.player_state.read();
+        let mut statuses = player_state.character_state.statuses.clone();
+        if player_state.is_moving
+            && player_state.character_state.is_alive
+            && data_context
+                .statuses_specs
+                .read()
+                .contains_key(&moving_status_id)
+        {
+            let recovery =
+                movement_recovery_factor(game_context.player_specs.read().movement_cooldown);
+            let value = Damage::new(recovery * 100.0);
+            // This status is derived from movement and only lives in the portrait's status list.
+            statuses.insert(
+                moving_status_id.clone(),
+                vec![StatusState {
+                    owner: CharacterId::Player,
+                    value,
+                    duration: Default::default(),
+                    skill_type: SkillType::Other,
+                    base_value: value,
+                    elapsed_escalation: Default::default(),
+                    max_duration: Default::default(),
+                    escalation: Default::default(),
+                }],
+            );
+        }
+        statuses
     });
 
     let just_leveled_up = RwSignal::new(false);

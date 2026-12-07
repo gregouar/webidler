@@ -30,7 +30,7 @@ use crate::{
     },
 };
 
-type SellQueue = RwSignal<HashSet<usize>>;
+pub type SellQueue = RwSignal<HashSet<usize>>;
 
 #[derive(Clone, Default)]
 pub enum InventoryEquipFilter {
@@ -50,6 +50,7 @@ pub struct InventoryConfig {
     pub on_equip: Option<Arc<dyn Fn(u8) + Send + Sync>>,
     pub on_sell: Option<Arc<dyn Fn(Vec<u8>) + Send + Sync>>,
     pub on_sort: Option<Arc<dyn Fn(InventorySortType) + Send + Sync>>,
+    pub busy: Option<Signal<bool>>,
     pub sell_reward: RwSignal<ResourceReward>,
     pub power_level: Signal<AreaLevel>,
     pub equip_filter: Signal<InventoryEquipFilter>,
@@ -58,11 +59,14 @@ pub struct InventoryConfig {
 #[component]
 pub fn Inventory(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoView {
     let sell_queue = SellQueue::default();
-    provide_context(sell_queue);
-
+    let clear_marks_on_inventory_update = inventory.busy.is_some() && inventory.on_sell.is_some();
+    let player_inventory = inventory.player_inventory;
     Effect::new(move || {
-        if !open.get() {
-            sell_queue.write().drain();
+        if clear_marks_on_inventory_update {
+            player_inventory.track();
+        }
+        if !open.get() || clear_marks_on_inventory_update {
+            sell_queue.update(|queue| queue.clear());
         }
     });
 
@@ -70,7 +74,7 @@ pub fn Inventory(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoV
         <MenuPanel open=open h_full=false center=false>
             <div class="relative w-full max-h-full flex justify-between gap-1 xl:gap-4 ">
                 <EquippedItemsCard inventory=inventory.clone() class:justify-self-end />
-                <BagCard inventory=inventory.clone() open=open class:justify-self-start />
+                <BagCard inventory=inventory.clone() open=open sell_queue class:justify-self-start />
             </div>
         </MenuPanel>
     }
@@ -333,6 +337,7 @@ pub fn EquippedItemContextMenu(
     is_being_unequipped: RwSignal<bool>,
     can_unequip: Signal<bool>,
 ) -> impl IntoView {
+    let busy = inventory.busy.unwrap_or_default();
     view! {
         <ContextMenu on_close=on_close>
             {inventory
@@ -353,7 +358,11 @@ pub fn EquippedItemContextMenu(
                                         "Use"
                                     }
                                     tone=ActionMenuTone::Success
+                                    disabled=busy
                                     on_click=move || {
+                                        if busy.get_untracked() {
+                                            return;
+                                        }
                                         on_unequip(item_slot);
                                         on_close.run(());
                                         is_being_unequipped.set(true);
@@ -390,6 +399,7 @@ pub fn equipped_item_comparison(
 fn inventory_bag_config(inventory: &InventoryConfig, sell_queue: SellQueue) -> BagConfig {
     let player_inventory = inventory.player_inventory;
     let equip_filter = inventory.equip_filter;
+    let busy = inventory.busy;
     let items = Memo::new(move |_| player_inventory.read().bag.clone());
     let can_equip = Callback::new(move |index: usize| {
         items.with(|items| {
@@ -421,6 +431,7 @@ fn inventory_bag_config(inventory: &InventoryConfig, sell_queue: SellQueue) -> B
                 .into()
             }),
             visible: Some(can_equip),
+            disabled: busy.map(|busy| Callback::new(move |_| busy.get())),
             on_action: Callback::new(move |index| {
                 on_equip(index as u8);
                 sell_queue.write().remove(&index);
@@ -429,47 +440,62 @@ fn inventory_bag_config(inventory: &InventoryConfig, sell_queue: SellQueue) -> B
             ..Default::default()
         });
     }
-    if inventory.on_sell.is_some() {
-        actions.push(BagAction {
-            label: Callback::new(move |index| {
-                if sell_queue.read().contains(&index) {
-                    "Unsell"
-                } else {
-                    "Sell"
-                }
-                .into()
-            }),
-            tone: ActionMenuTone::Warning,
-            right_click: true,
-            on_action: Callback::new(move |index| {
-                sell_queue.update(|queue| {
-                    if !queue.remove(&index) {
-                        queue.insert(index);
-                    }
-                })
-            }),
-            ..Default::default()
-        });
-    }
-    BagConfig {
+    let mut bag = BagConfig {
         items: items.into(),
         capacity: Signal::derive(move || player_inventory.read().max_bag_size as usize),
         power_level: inventory.power_level,
         comparable_item: Some(equipped_item_comparison(player_inventory)),
         dimmed: Some(Callback::new(move |index| !can_equip.run(index))),
-        sell_badge: Some(Callback::new(move |index| {
-            sell_queue.read().contains(&index)
-        })),
-        show_sell_price: inventory.on_sell.is_some(),
         actions,
         ..Default::default()
+    };
+    if inventory.on_sell.is_some() {
+        add_bag_sell_actions(&mut bag, sell_queue, busy);
     }
+    bag
+}
+
+pub fn add_bag_sell_actions(
+    bag: &mut BagConfig,
+    sell_queue: SellQueue,
+    disabled: Option<Signal<bool>>,
+) {
+    bag.sell_badge = Some(Callback::new(move |index| {
+        sell_queue.read().contains(&index)
+    }));
+    bag.show_sell_price = true;
+    bag.actions.push(BagAction {
+        label: Callback::new(move |index| {
+            if sell_queue.read().contains(&index) {
+                "Unsell"
+            } else {
+                "Sell"
+            }
+            .into()
+        }),
+        tone: ActionMenuTone::Warning,
+        right_click: true,
+        disabled: disabled.map(|disabled| Callback::new(move |_| disabled.get())),
+        on_action: Callback::new(move |index| {
+            sell_queue.update(|queue| {
+                if !queue.remove(&index) {
+                    queue.insert(index);
+                }
+            });
+        }),
+        ..Default::default()
+    });
 }
 
 #[component]
-fn BagCard(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoView {
-    let sell_queue: SellQueue = expect_context();
+fn BagCard(
+    inventory: InventoryConfig,
+    open: RwSignal<bool>,
+    sell_queue: SellQueue,
+) -> impl IntoView {
     let bag = inventory_bag_config(&inventory, sell_queue);
+    let sell_reward = inventory.sell_reward;
+    let busy = inventory.busy.unwrap_or_default();
 
     view! {
         <MenuCard class="h-full w-[70%]" clip_content=false>
@@ -490,10 +516,15 @@ fn BagCard(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoView {
                         .clone()
                         .map(|on_sort| {
                             view! {
-                                <BagSortButton on_sort=move |sort_type| {
-                                    sell_queue.write().drain();
-                                    on_sort(sort_type);
-                                } />
+                                <BagSortButton
+                                    disabled=busy
+                                    on_sort=move |sort_type| {
+                                        if !busy.get_untracked() {
+                                            sell_queue.write().drain();
+                                            on_sort(sort_type);
+                                        }
+                                    }
+                                />
                             }
                         })}
                 </div>
@@ -512,7 +543,11 @@ fn BagCard(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoView {
                 }
 
                 <div class="flex items-center gap-1 xl:gap-2">
-                    <SellAllButton inventory=inventory.clone() />
+                    {inventory.on_sell.clone().map(|on_sell| {
+                        view! {
+                            <SellAllButton sell_queue sell_reward busy on_sell=move |indexes| on_sell(indexes) />
+                        }
+                    })}
                     <CloseButton on:click=move |_| open.set(false) />
                 </div>
             </div>
@@ -526,54 +561,57 @@ fn BagCard(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoView {
 }
 
 #[component]
-fn SellAllButton(inventory: InventoryConfig) -> impl IntoView {
-    inventory.on_sell.map(|on_sell| {
-        let button_ref = NodeRef::<Div>::new();
-        let disabled = Signal::derive({
-            let sell_queue = expect_context::<SellQueue>();
-            move || sell_queue.read().is_empty()
-        });
-        let reward_position = move || {
-            let _ = inventory.sell_reward.get();
-            button_ref
-                .get()
-                .map(|button| {
-                    let rect = button.get_bounding_client_rect();
-                    format!(
-                        "left:{}px; top:{}px; width:{}px; height:{}px;",
-                        rect.left(),
-                        rect.top(),
-                        rect.width(),
-                        rect.height(),
-                    )
-                })
-                .unwrap_or_else(|| "display:none;".to_string())
-        };
-        view! {
-            <div node_ref=button_ref class="relative overflow-visible">
-                <MenuButton
-                    on:click={
-                        let sell_queue = expect_context::<SellQueue>();
-                        move |_| { on_sell(sell_queue.write().drain().map(|x| x as u8).collect()) }
+pub fn SellAllButton(
+    sell_queue: SellQueue,
+    sell_reward: RwSignal<ResourceReward>,
+    #[prop(into)] on_sell: Callback<Vec<u8>>,
+    #[prop(optional)] busy: Option<Signal<bool>>,
+) -> impl IntoView {
+    let button_ref = NodeRef::<Div>::new();
+    let disabled =
+        Signal::derive(move || busy.is_some_and(|busy| busy.get()) || sell_queue.read().is_empty());
+    let reward_position = move || {
+        let _ = sell_reward.get();
+        button_ref
+            .get()
+            .map(|button| {
+                let rect = button.get_bounding_client_rect();
+                format!(
+                    "left:{}px; top:{}px; width:{}px; height:{}px;",
+                    rect.left(),
+                    rect.top(),
+                    rect.width(),
+                    rect.height(),
+                )
+            })
+            .unwrap_or_else(|| "display:none;".to_string())
+    };
+    view! {
+        <div node_ref=button_ref class="relative overflow-visible">
+            <MenuButton
+                on:click=move |_| {
+                    if !disabled.get_untracked() {
+                        let indexes = sell_queue.write().drain().map(|index| index as u8).collect();
+                        on_sell.run(indexes);
                     }
-                    disabled=disabled
+                }
+                disabled=disabled
+            >
+                <span class="inline xl:hidden">"Sell all"</span>
+                <span class="hidden xl:inline font-variant:small-caps">
+                    "Sell all marked items"
+                </span>
+            </MenuButton>
+            <Portal>
+                <div
+                    class="fixed z-50 pointer-events-none overflow-visible"
+                    style=reward_position
                 >
-                    <span class="inline xl:hidden">"Sell all"</span>
-                    <span class="hidden xl:inline font-variant:small-caps">
-                        "Sell all marked items"
-                    </span>
-                </MenuButton>
-                <Portal>
-                    <div
-                        class="fixed z-50 pointer-events-none overflow-visible"
-                        style=reward_position
-                    >
-                        <ResourceRewardOverlay reward=inventory.sell_reward />
-                    </div>
-                </Portal>
-            </div>
-        }
-    })
+                    <ResourceRewardOverlay reward=sell_reward />
+                </div>
+            </Portal>
+        </div>
+    }
 }
 
 pub fn loot_filter_category_to_str(opt: Option<ItemCategory>) -> &'static str {
