@@ -313,40 +313,32 @@ pub fn CircularProgressBar(
         let progress = value.get().clamp(0.0, 1.0) * 100.0;
 
         if is_reset && !was_reset {
-            front_right_transition_ms.set(200);
-            front_left_transition_ms.set(200);
-            front_left_delay_ms.set(0);
-            back_right_transition_ms.set(200);
-            back_left_transition_ms.set(200);
-            back_left_delay_ms.set(0);
-
             if !disabled.get_untracked() {
                 reset_icon_animation.set(
                     "animation: circular-progress-bar-glow 0.5s ease; animation-fill-mode: both;",
                 );
             }
 
-            if active_buffer.get_untracked() {
+            let was_back_active = active_buffer.get_untracked();
+            if was_back_active {
+                front_right_transition_ms.set(0);
+                front_left_transition_ms.set(0);
+                front_left_delay_ms.set(0);
                 front_progress.set(0.0);
-                active_buffer.set(false);
-
-                set_timeout(
-                    move || {
-                        reset_icon_animation.set("");
-                    },
-                    std::time::Duration::from_millis(500),
-                );
             } else {
+                back_right_transition_ms.set(0);
+                back_left_transition_ms.set(0);
+                back_left_delay_ms.set(0);
                 back_progress.set(0.0);
-                active_buffer.set(true);
-
-                set_timeout(
-                    move || {
-                        reset_icon_animation.set("");
-                    },
-                    std::time::Duration::from_millis(500),
-                );
             }
+            active_buffer.set(!was_back_active);
+
+            set_timeout(
+                move || {
+                    reset_icon_animation.set("");
+                },
+                std::time::Duration::from_millis(500),
+            );
         } else if !is_reset {
             if active_buffer.get() {
                 let previous = back_progress.get_untracked();
