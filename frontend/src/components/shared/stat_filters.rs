@@ -286,6 +286,7 @@ pub fn StatDropdown(chosen_option: RwSignal<Option<(StatType, Modifier)>>) -> im
             },
             Modifier::More,
         ),
+        (StatType::CritDamage(Default::default()), Modifier::More),
         (
             StatType::CritDamage(Default::default()),
             Modifier::Increased,
