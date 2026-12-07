@@ -364,6 +364,10 @@ pub fn apply_skill_effects(
 ) -> bool {
     let seed = rng::roll_seed();
 
+    if targets.is_empty() {
+        return false;
+    }
+
     if !targets.iter().any(|target| {
         skill_effects
             .iter()
@@ -590,7 +594,7 @@ fn apply_skill_effect_on_target(
             max_stacks,
             avoidable,
             // damage_type,
-            replace_on_value_only: _,
+            replace_on_value_only,
             computed_status_triggers: _,
         } => (0..**stacks).any_all(|_| {
             let value = value.roll_with_seed(seed);
@@ -614,6 +618,7 @@ fn apply_skill_effect_on_target(
                 avoidable.unwrap_or_default(),
                 skill_id,
                 trigger_depth,
+                *replace_on_value_only,
             )
         }),
         SkillEffectType::RefreshStatus {

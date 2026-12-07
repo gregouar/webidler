@@ -327,6 +327,7 @@ pub fn apply_trigger_effects(
                         )
                     })
                     .collect();
+
                 let (target_position, target_size) = game_data
                     .monster_specs
                     .get(i)
