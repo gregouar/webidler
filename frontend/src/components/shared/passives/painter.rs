@@ -1,4 +1,8 @@
-use std::{collections::HashMap, sync::Arc};
+use std::{
+    collections::HashMap,
+    f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU},
+    sync::Arc,
+};
 
 use js_sys::futures::JsFuture;
 use leptos::{
@@ -25,10 +29,48 @@ fn radius(size: u8) -> f64 {
     20.0 + f64::from(size) * 7.0
 }
 
+fn frame_radius(size: u8, root: bool) -> f64 {
+    radius(size) + if root { 3.0 } else { 0.0 }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct UpgradeProgress {
+    pub level: u8,
+    pub max: Option<u8>,
+    show_count: bool,
+}
+
+impl UpgradeProgress {
+    pub fn new(specs: &PassiveNodeSpecs, level: u8, show_count: bool) -> Option<Self> {
+        let max = match specs.max_upgrade_level {
+            Some(0) => Some(0),
+            _ if specs.upgrade_effects.is_empty() => Some(u8::from(specs.locked)),
+            max => max,
+        };
+        (max != Some(0)).then_some(Self {
+            level,
+            max,
+            show_count: show_count && max.is_none(),
+        })
+    }
+
+    fn ring(self, body: Body) -> UpgradeRing {
+        let segments = self.max.unwrap_or(5);
+        UpgradeRing {
+            size: body.size,
+            root: body.root,
+            purchase_status: body.status.purchase_status,
+            segments,
+            filled: self.level.min(segments),
+        }
+    }
+}
+
 pub(super) struct PaintedNode {
     pub id: PassiveNodeId,
     pub specs: Arc<PassiveNodeSpecs>,
     pub status: NodeStatus,
+    pub upgrades: Option<UpgradeProgress>,
 }
 
 impl PaintedNode {
@@ -258,8 +300,17 @@ impl From<&PaintedNode> for Body {
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 struct IconStyle {
     size: u8,
-    invert: bool,
+    socket: bool,
     tone: Tone,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+struct UpgradeRing {
+    size: u8,
+    root: bool,
+    purchase_status: PurchaseStatus,
+    segments: u8,
+    filled: u8,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -331,6 +382,7 @@ struct Icon {
 #[derive(Default)]
 pub(super) struct Painter {
     bodies: HashMap<Body, Sprite>,
+    upgrade_rings: HashMap<UpgradeRing, Sprite>,
     icons: HashMap<String, Icon>,
     sprite_scale: f64,
     quality: GraphicsQuality,
@@ -353,7 +405,8 @@ impl Painter {
         pressed: Option<PassiveNodeId>,
         redraw: Callback<()>,
     ) {
-        let device_scale = viewport.camera.scale(viewport.size)
+        let css_scale = viewport.camera.scale(viewport.size);
+        let device_scale = css_scale
             * (f64::from(viewport.pixels.0) / viewport.size.0)
                 .max(f64::from(viewport.pixels.1) / viewport.size.1);
         // Keep the higher resolution until zoom falls below the next lower bucket.
@@ -368,6 +421,7 @@ impl Painter {
             self.sprite_scale = sprite_scale;
             self.quality = quality;
             self.bodies.clear();
+            self.upgrade_rings.clear();
             for icon in self.icons.values_mut() {
                 icon.sprites.clear();
             }
@@ -383,11 +437,23 @@ impl Painter {
 
         for node in nodes {
             let at = position(&node.specs);
-            if !point_visible(at, bounds, radius(node.specs.size) + 26.0) {
+            if !point_visible(at, bounds, radius(node.specs.size) + 10.0) {
                 continue;
             }
 
             let body = Body::from(node);
+            if let Some(upgrades) = node.upgrades {
+                let ring = upgrades.ring(body);
+                if !self.upgrade_rings.contains_key(&ring)
+                    && let Some(sprite) = paint_upgrade_ring(ring, self.sprite_scale)
+                {
+                    self.upgrade_rings.insert(ring, sprite);
+                }
+                if let Some(sprite) = self.upgrade_rings.get(&ring) {
+                    sprite.draw(context, at, 1.0);
+                }
+            }
+
             let held = pressed == Some(node.id)
                 && body.status.purchase_status == PurchaseStatus::Purchaseable;
             if held {
@@ -427,7 +493,7 @@ impl Painter {
                 let icon = self.icons.get_mut(&node.specs.icon).expect("icon cached");
                 let style = IconStyle {
                     size: body.size,
-                    invert: !body.socket,
+                    socket: body.socket,
                     tone: body.status.into(),
                 };
                 if !icon.sprites.contains_key(&style)
@@ -443,11 +509,10 @@ impl Painter {
                 }
             }
 
-            if body.socket {
-                circle(context, at, radius(body.size) - 6.0);
-                context.set_stroke_style_str("rgb(80, 80, 80)");
-                context.set_line_width(1.0);
-                context.stroke();
+            if let Some(upgrades) = node.upgrades
+                && upgrades.show_count
+            {
+                paint_upgrade_counter(context, at, body.size, upgrades.level, css_scale);
             }
         }
     }
@@ -479,7 +544,9 @@ pub(super) fn paint_overlay(
     if let Some(node) = focused {
         let at = position(&node.specs);
         let scale = viewport.camera.scale(viewport.size);
-        circle(context, at, radius(node.specs.size) + 4.0 / scale);
+        let frame = frame_radius(node.specs.size, node.specs.root_node);
+        let outer_radius = frame + if node.upgrades.is_some() { 6.0 } else { 1.5 };
+        circle(context, at, outer_radius + 3.0 / scale);
         context.set_line_width(2.0 / scale);
         context.set_stroke_style_str("#fde68a");
         context.stroke();
@@ -511,7 +578,7 @@ fn segment_visible(start: Point, end: Point, (min, max): (Point, Point)) -> bool
 
 fn circle(context: &Context, (x, y): Point, radius: f64) {
     context.begin_path();
-    let _ = context.arc(x, y, radius, 0.0, std::f64::consts::TAU);
+    let _ = context.arc(x, y, radius, 0.0, TAU);
 }
 
 fn line(context: &Context, from: Point, to: Point) {
@@ -602,84 +669,174 @@ fn node_color(kind: PassiveNodeType) -> &'static str {
     }
 }
 
-fn fill_gradient(context: &Context, r: f64, center: f64, stops: &[(f32, &str)]) {
+fn fill_radial_gradient(context: &Context, radius: f64, center: f64, stops: &[(f32, &str)]) {
+    let offset = center * radius;
     if let Ok(gradient) =
-        context.create_radial_gradient(center * r, center * r, 0.0, center * r, center * r, r)
+        context.create_radial_gradient(offset, offset, 0.0, offset, offset, radius)
     {
-        for &(offset, color) in stops {
-            let _ = gradient.add_color_stop(offset, color);
+        for &(position, color) in stops {
+            let _ = gradient.add_color_stop(position, color);
         }
-        circle(context, (0.0, 0.0), r);
+        circle(context, (0.0, 0.0), radius);
         context.set_fill_style_canvas_gradient(&gradient);
         context.fill();
     }
 }
 
 fn paint_body(body: Body, scale: f64, quality: GraphicsQuality) -> Option<Sprite> {
-    use MetaStatus::*;
-    use PurchaseStatus::*;
-
     let r = radius(body.size);
-    let (sprite, context) = Sprite::new(r + 23.0, scale)?;
-    let color = status_color(body.status.purchase_status, body.status.meta_status);
-    let blur = match (body.status.purchase_status, body.status.meta_status) {
-        (Inactive, Normal) => 0.0,
-        (Purchased, Ascended | Locked) => 6.0,
-        (Purchased, Normal) | (Purchaseable, Ascended) => 4.0,
-        _ => 2.0,
-    };
-    let glow = match quality {
-        GraphicsQuality::High => blur * 2.0,
-        GraphicsQuality::Medium => blur,
-        GraphicsQuality::Low => 0.0,
-    };
-    context.set_shadow_color(color);
-    context.set_shadow_blur(glow * sprite.scale);
-    context.set_stroke_style_str(color);
+    let (sprite, context) = Sprite::new(r + 5.0, scale)?;
+    let accent = status_color(body.status.purchase_status, body.status.meta_status);
     if body.root {
-        circle(&context, (0.0, 0.0), r + 5.0);
-        context.set_fill_style_str("black");
-        context.set_line_width(2.0);
+        circle(&context, (0.0, 0.0), frame_radius(body.size, body.root));
+        context.set_fill_style_str("#151315");
         context.fill();
+        context.set_stroke_style_str("#6c5734");
+        context.set_line_width(1.7);
         context.stroke();
     }
+
     circle(&context, (0.0, 0.0), r);
-    context.set_fill_style_str(node_color(body.kind));
-    context.set_line_width(3.0);
+    context.set_fill_style_str("#27272a");
     context.fill();
-    context.stroke();
-    context.set_shadow_color("transparent");
-    fill_gradient(
-        &context,
-        r,
-        0.0,
-        &[
-            (0.2, "transparent"),
-            (0.7, "rgba(0, 0, 0, 0.5)"),
-            (1.0, "rgba(0, 0, 0, 0.8)"),
-        ],
-    );
-    if body.socket {
-        fill_gradient(
+    if quality.uses_surface_effects() {
+        fill_radial_gradient(
             &context,
-            r - 1.5,
+            r,
+            -0.3,
+            &[(0.0, "#514940"), (0.75, "#27272a"), (1.0, "#18181b")],
+        );
+    }
+    context.set_stroke_style_str("#09090b");
+    context.set_line_width(2.0);
+    context.stroke();
+
+    let face = r - 3.5;
+    circle(&context, (0.0, 0.0), face);
+    context.set_fill_style_str(if body.socket {
+        "#18181b"
+    } else {
+        node_color(body.kind)
+    });
+    context.fill();
+    if body.socket {
+        fill_radial_gradient(
+            &context,
+            face,
             -0.4,
             &[(0.0, "#afafaf"), (0.7, "#303030"), (1.0, "#141414")],
         );
-        fill_gradient(
+        fill_radial_gradient(
             &context,
-            r - 6.0,
+            face - 4.0,
             0.2,
             &[(0.0, "#474747"), (0.7, "#303030"), (1.0, "#141414")],
         );
-        context.set_fill_style_str("rgba(255,255,255,0.4)");
-        context.set_font("16px sans-serif");
-        context.set_text_align("center");
-        context.set_text_baseline("middle");
-        let _ = context.fill_text("+", 0.0, 0.0);
+        context.begin_path();
+        line(&context, (-4.0, 0.0), (4.0, 0.0));
+        line(&context, (0.0, -4.0), (0.0, 4.0));
+        context.set_stroke_style_str("#77777c");
+        context.set_line_width(1.5);
+        context.stroke();
     }
-    adjust_pixels(&sprite, &context, body.status.into(), None);
+
+    let inactive = body.status.purchase_status == PurchaseStatus::Inactive;
+    if !body.socket || inactive {
+        let stops = if inactive {
+            [
+                (0.2, "rgba(0, 0, 0, 0.65)"),
+                (0.7, "rgba(0, 0, 0, 0.82)"),
+                (1.0, "rgba(0, 0, 0, 0.92)"),
+            ]
+        } else {
+            [
+                (0.2, "transparent"),
+                (0.7, "rgba(0, 0, 0, 0.5)"),
+                (1.0, "rgba(0, 0, 0, 0.8)"),
+            ]
+        };
+        fill_radial_gradient(&context, face, 0.0, &stops);
+    }
+
+    circle(&context, (0.0, 0.0), face);
+    context.set_stroke_style_str(accent);
+    context.set_line_width(if body.root { 2.5 } else { 2.0 });
+    context.stroke();
     Some(sprite)
+}
+
+fn paint_upgrade_ring(ring: UpgradeRing, scale: f64) -> Option<Sprite> {
+    let r = frame_radius(ring.size, ring.root) + 2.0;
+    let (sprite, context) = Sprite::new(r + 4.0, scale)?;
+    // The node sits on this backing so the segments meet the frame.
+    circle(&context, (0.0, 0.0), r + 3.25);
+    context.set_fill_style_str("#111113");
+    context.fill();
+
+    context.set_line_width(4.0);
+    let (filled_color, empty_color) = match ring.purchase_status {
+        PurchaseStatus::Inactive => ("#0b8489", "#28282d"),
+        PurchaseStatus::Purchaseable => ("#159da0", "#37373d"),
+        PurchaseStatus::Purchased => ("cyan", "#424248"),
+    };
+    if ring.segments == 1 {
+        circle(&context, (0.0, 0.0), r);
+        context.close_path();
+        context.set_stroke_style_str(if ring.filled == 0 {
+            empty_color
+        } else {
+            filled_color
+        });
+        context.stroke();
+        return Some(sprite);
+    }
+
+    let step = TAU / f64::from(ring.segments);
+    let gap = (4.0 / r).min(step * 0.3);
+    for (segments, color) in [
+        (0..ring.filled, filled_color),
+        (ring.filled..ring.segments, empty_color),
+    ] {
+        if segments.is_empty() {
+            continue;
+        }
+        context.begin_path();
+        for index in segments {
+            let start = f64::from(index) * step - FRAC_PI_2 + gap / 2.0;
+            context.move_to(r * start.cos(), r * start.sin());
+            let _ = context.arc(0.0, 0.0, r, start, start + step - gap);
+        }
+        context.set_stroke_style_str(color);
+        context.stroke();
+    }
+    Some(sprite)
+}
+
+fn paint_upgrade_counter(context: &Context, (x, y): Point, size: u8, level: u8, scale: f64) {
+    let text = level.to_string();
+    let face_width = 2.0 * (radius(size) - 5.0) * scale;
+    let font_size = (scale * 28.0)
+        .clamp(10.0, 18.0)
+        .min(face_width / (text.len() as f64 * 0.65 + 0.3));
+    context.save();
+    let _ = context.translate(x, y);
+    let _ = context.scale(1.0 / scale, 1.0 / scale);
+    context.set_font(&format!(
+        "700 {font_size}px Consolas, 'Liberation Mono', monospace"
+    ));
+    context.set_text_align("center");
+    context.set_text_baseline("middle");
+    context.set_line_width(2.0_f64.min(font_size * 0.2));
+    context.set_line_join("round");
+    context.set_stroke_style_str("#111113");
+    context.set_shadow_color("#09090b");
+    context.set_shadow_blur(3.0);
+    let _ = context.stroke_text(&text, 0.0, 0.0);
+    context.set_shadow_blur(0.0);
+    context.set_shadow_color("transparent");
+    context.set_fill_style_str("cyan");
+    let _ = context.fill_text(&text, 0.0, 0.0);
+    context.restore();
 }
 
 fn paint_icon(
@@ -688,7 +845,13 @@ fn paint_icon(
     scale: f64,
     quality: GraphicsQuality,
 ) -> Option<Sprite> {
-    let r = radius(style.size) - 8.0;
+    let node_radius = radius(style.size);
+    let r = if style.socket {
+        node_radius - 8.0
+    } else {
+        // Fit the passive icon's square inside the circular face.
+        (node_radius - 5.0) * FRAC_1_SQRT_2
+    };
     let (sprite, context) = Sprite::new(r, scale)?;
     let width = f64::from(image.natural_width());
     let height = f64::from(image.natural_height());
@@ -707,7 +870,7 @@ fn paint_icon(
             height,
         )
         .ok()?;
-    adjust_pixels(&sprite, &context, style.tone, Some(style.invert));
+    adjust_icon_pixels(&sprite, &context, style);
     if quality.uses_heavy_effects() {
         let (shadowed, context) = Sprite::new(r + 7.0, scale)?;
         context.set_shadow_color("black");
@@ -722,23 +885,23 @@ fn paint_icon(
 
 // Apply color transforms to cached pixels so icons also work in browsers
 // without CanvasRenderingContext2D.filter.
-fn adjust_pixels(sprite: &Sprite, context: &Context, tone: Tone, icon_inverted: Option<bool>) {
-    if tone == Tone::Full && icon_inverted != Some(true) {
+fn adjust_icon_pixels(sprite: &Sprite, context: &Context, style: IconStyle) {
+    if style.tone == Tone::Full && style.socket {
         return;
     }
-    let (brightness, mut saturation) = match tone {
+    let (brightness, mut saturation) = match style.tone {
         Tone::Full => (1.0, 1.0),
         Tone::Available => (1.0, 0.5),
         Tone::Inactive => (0.3, 0.2),
         Tone::Locked => (0.3, 0.5),
     };
-    let (mut gain, offset) = if icon_inverted == Some(true) {
-        (-brightness, 255.0 * brightness)
-    } else {
+    let (mut gain, offset) = if style.socket {
         (brightness, 0.0)
+    } else {
+        (-brightness, 255.0 * brightness)
     };
     // Locked icons have an additional tint before inversion.
-    if tone == Tone::Locked && icon_inverted.is_some() {
+    if style.tone == Tone::Locked {
         gain *= 0.3;
         saturation *= 0.5;
     }

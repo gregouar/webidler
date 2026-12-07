@@ -1185,6 +1185,7 @@ fn AscendNode(
             on_click=purchase
             on_right_click=refund
             show_upgrade=true
+            show_upgrade_count=Signal::derive(move || active_tab.get() == PassivesTab::Ascend)
             socketable=true
             search_node
         />

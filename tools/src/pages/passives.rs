@@ -614,6 +614,7 @@ fn ToolNode(
             on_click
             on_right_click=|| {}
             show_upgrade=true
+            preview_upgrades=true
             on_press=Callback::new(move |()| on_mousedown())
             on_release=Callback::new(move |()| on_mouseup())
             search_node

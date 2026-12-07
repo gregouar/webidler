@@ -73,6 +73,7 @@ fn status_color(purchase_status: PurchaseStatus, meta_status: MetaStatus) -> &'s
         (PurchaseStatus::Purchaseable, MetaStatus::Ascended) => "darkcyan",
         (PurchaseStatus::Purchased, MetaStatus::Ascended) => "cyan",
 
+        (PurchaseStatus::Inactive, MetaStatus::Locked) => "#69272a",
         (_, MetaStatus::Locked) => "red",
     }
 }

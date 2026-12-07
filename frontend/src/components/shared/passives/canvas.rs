@@ -22,8 +22,8 @@ use crate::components::{
 use super::{
     NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
     painter::{
-        Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, Viewport, context_2d,
-        paint_highlights, paint_overlay, position, visible_highlights,
+        Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, UpgradeProgress,
+        Viewport, context_2d, paint_highlights, paint_overlay, position, visible_highlights,
     },
     status_color,
 };
@@ -33,6 +33,7 @@ struct TreeNode {
     specs: Memo<Arc<PassiveNodeSpecs>>,
     status: Memo<NodeStatus>,
     level: Memo<u8>,
+    upgrade_progress: Memo<Option<UpgradeProgress>>,
     highlighted: Memo<bool>,
     show_upgrade: bool,
     socketable: bool,
@@ -80,9 +81,24 @@ pub fn Node(
     #[prop(optional)] on_release: Option<Callback<()>>,
     #[prop(optional, into)] search_node: Option<Signal<Option<String>>>,
     #[prop(optional, into)] highlight_override: Option<Signal<Option<bool>>>,
+    #[prop(optional, into)] show_upgrade_count: Option<Signal<bool>>,
+    #[prop(optional)] preview_upgrades: bool,
 ) -> impl IntoView {
     let tree = expect_context::<Tree>();
     let specs = Memo::new(move |_| Arc::new(node_specs.get()));
+    let upgrade_progress = Memo::new(move |_| {
+        specs.with(|specs| {
+            UpgradeProgress::new(
+                specs,
+                if preview_upgrades {
+                    0
+                } else {
+                    node_level.get()
+                },
+                show_upgrade_count.is_some_and(|show| show.get()),
+            )
+        })
+    });
     let search_text = Memo::new(move |_| specs.with(|specs| node_text(specs).to_lowercase()));
     let highlighted = Memo::new(move |_| {
         if let Some(highlighted) = highlight_override.and_then(|signal| signal.get()) {
@@ -104,6 +120,7 @@ pub fn Node(
                 specs,
                 status: node_status,
                 level: node_level,
+                upgrade_progress,
                 highlighted,
                 show_upgrade,
                 socketable,
@@ -446,6 +463,7 @@ pub fn PassiveTreeCanvas(
                     id,
                     specs: node.specs.get(),
                     status: node.status.get(),
+                    upgrades: node.upgrade_progress.get(),
                 })
                 .collect()
         });
@@ -611,7 +629,13 @@ pub fn PassiveTreeCanvas(
                         PurchaseStatus::Purchaseable => "Available",
                         PurchaseStatus::Inactive => "Unavailable",
                     };
-                    node.specs.with(|specs| format!("{} {state}.", node_text(specs)))
+                    let upgrades = node.upgrade_progress.get().map_or_else(String::new, |upgrades| {
+                        match upgrades.max {
+                            Some(max) => format!(" Upgrade level {} of {max}.", upgrades.level),
+                            None => format!(" Upgrade level {}.", upgrades.level),
+                        }
+                    });
+                    node.specs.with(|specs| format!("{} {state}.{upgrades}", node_text(specs)))
                 })}
             </span>
         </div>
