@@ -29,7 +29,6 @@ pub(super) struct PaintedNode {
     pub id: PassiveNodeId,
     pub specs: Arc<PassiveNodeSpecs>,
     pub status: NodeStatus,
-    pub highlighted: bool,
 }
 
 impl PaintedNode {
@@ -44,6 +43,32 @@ impl PaintedNode {
         };
         (distance <= hit_radius.powi(2)).then_some(distance)
     }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct Highlight {
+    center: Point,
+    radius: f64,
+}
+
+impl Highlight {
+    pub fn new(specs: &PassiveNodeSpecs) -> Self {
+        Self {
+            center: position(specs),
+            radius: radius(specs.size) + 2.0,
+        }
+    }
+}
+
+pub(super) fn visible_highlights(
+    viewport: Viewport,
+    highlights: &[Highlight],
+) -> impl Iterator<Item = Highlight> {
+    let bounds = viewport.bounds();
+    highlights
+        .iter()
+        .copied()
+        .filter(move |highlight| point_visible(highlight.center, bounds, highlight.radius + 1.0))
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -100,8 +125,12 @@ impl Camera {
         factor: f64,
         limits: (f64, f64),
     ) {
+        let zoom = (self.zoom * factor).clamp(limits.0, limits.1);
+        if zoom == self.zoom && from == to {
+            return;
+        }
         let anchor = self.world(size, from);
-        self.zoom = (self.zoom * factor).clamp(limits.0, limits.1);
+        self.zoom = zoom;
         let basis = Self::basis(size);
         self.offset = (
             (to.0 - size.0 / 2.0) / basis - anchor.0 * self.zoom,
@@ -305,7 +334,6 @@ pub(super) struct Painter {
     icons: HashMap<String, Icon>,
     sprite_scale: f64,
     quality: GraphicsQuality,
-    highlighted: Vec<(Point, f64)>,
 }
 
 pub(super) fn context_2d(canvas: &HtmlCanvasElement) -> Option<Context> {
@@ -328,13 +356,16 @@ impl Painter {
         let device_scale = viewport.camera.scale(viewport.size)
             * (f64::from(viewport.pixels.0) / viewport.size.0)
                 .max(f64::from(viewport.pixels.1) / viewport.size.1);
-        // Keep a resolution bucket through small zoom changes and discard the old
-        // sprites when it changes so raster memory stays bounded.
-        if device_scale > self.sprite_scale
-            || device_scale < self.sprite_scale / 2.0
-            || quality != self.quality
-        {
-            self.sprite_scale = 2.0_f64.powf(device_scale.max(0.25).log2().ceil());
+        // Keep the higher resolution until zoom falls below the next lower bucket.
+        // Compare effective scales so zooming below the floor can reuse its sprites.
+        let sprite_scale =
+            if device_scale > self.sprite_scale || device_scale < self.sprite_scale / 4.0 {
+                2.0_f64.powf(device_scale.max(0.25).log2().ceil())
+            } else {
+                self.sprite_scale
+            };
+        if sprite_scale != self.sprite_scale || quality != self.quality {
+            self.sprite_scale = sprite_scale;
             self.quality = quality;
             self.bodies.clear();
             for icon in self.icons.values_mut() {
@@ -344,7 +375,6 @@ impl Painter {
 
         viewport.begin(context);
         context.set_image_smoothing_enabled(true);
-        self.highlighted.clear();
         let bounds = viewport.bounds();
         if show_grid {
             paint_grid(context, bounds, viewport.camera.zoom);
@@ -376,24 +406,25 @@ impl Painter {
             }
 
             if !node.specs.icon.is_empty() {
-                let icon = self
-                    .icons
-                    .entry(node.specs.icon.clone())
-                    .or_insert_with(|| {
-                        let source = HtmlImageElement::new().ok();
-                        if let Some(image) = &source {
-                            image.set_src(&img_asset(&node.specs.icon));
-                            let decoded = image.decode();
-                            spawn_local(async move {
-                                let _ = JsFuture::from(decoded).await;
-                                redraw.try_run(());
-                            });
-                        }
+                if !self.icons.contains_key(&node.specs.icon) {
+                    let source = HtmlImageElement::new().ok();
+                    if let Some(image) = &source {
+                        image.set_src(&img_asset(&node.specs.icon));
+                        let decoded = image.decode();
+                        spawn_local(async move {
+                            let _ = JsFuture::from(decoded).await;
+                            redraw.try_run(());
+                        });
+                    }
+                    self.icons.insert(
+                        node.specs.icon.clone(),
                         Icon {
                             source,
                             sprites: HashMap::new(),
-                        }
-                    });
+                        },
+                    );
+                }
+                let icon = self.icons.get_mut(&node.specs.icon).expect("icon cached");
                 let style = IconStyle {
                     size: body.size,
                     invert: !body.socket,
@@ -418,56 +449,52 @@ impl Painter {
                 context.set_line_width(1.0);
                 context.stroke();
             }
-            if node.highlighted {
-                self.highlighted.push((at, radius(body.size) + 2.0));
-            }
         }
     }
+}
 
-    pub fn has_highlights(&self) -> bool {
-        !self.highlighted.is_empty()
+pub(super) fn paint_highlights(
+    context: &Context,
+    viewport: Viewport,
+    highlights: impl Iterator<Item = Highlight>,
+) {
+    viewport.begin(context);
+    context.set_fill_style_str("rgba(232, 121, 249, 0.4)");
+    context.set_stroke_style_str("#d946ef");
+    context.set_line_width(2.0);
+    for highlight in highlights {
+        circle(context, highlight.center, highlight.radius);
+        context.fill();
+        context.stroke();
+    }
+}
+
+pub(super) fn paint_overlay(
+    context: &Context,
+    viewport: Viewport,
+    focused: Option<&PaintedNode>,
+    selection: Option<(Point, Point)>,
+) {
+    viewport.begin(context);
+    if let Some(node) = focused {
+        let at = position(&node.specs);
+        let scale = viewport.camera.scale(viewport.size);
+        circle(context, at, radius(node.specs.size) + 4.0 / scale);
+        context.set_line_width(2.0 / scale);
+        context.set_stroke_style_str("#fde68a");
+        context.stroke();
     }
 
-    pub fn paint_overlay(
-        &self,
-        context: &Context,
-        viewport: Viewport,
-        opacity: f64,
-        focused: Option<&PaintedNode>,
-        selection: Option<(Point, Point)>,
-    ) {
-        viewport.begin(context);
-        context.set_global_alpha(opacity);
-        context.set_fill_style_str("rgba(232, 121, 249, 0.4)");
-        context.set_stroke_style_str("#d946ef");
-        context.set_line_width(2.0);
-        for &(at, radius) in &self.highlighted {
-            circle(context, at, radius);
-            context.fill();
-            context.stroke();
-        }
-        context.set_global_alpha(1.0);
-
-        if let Some(node) = focused {
-            let at = position(&node.specs);
-            let scale = viewport.camera.scale(viewport.size);
-            circle(context, at, radius(node.specs.size) + 4.0 / scale);
-            context.set_line_width(2.0 / scale);
-            context.set_stroke_style_str("#fde68a");
-            context.stroke();
-        }
-
-        if let Some((start, end)) = selection {
-            let x = start.0.min(end.0);
-            let y = start.1.min(end.1);
-            let width = (end.0 - start.0).abs();
-            let height = (end.1 - start.1).abs();
-            context.set_fill_style_str("rgba(0, 165, 215, 0.2)");
-            context.set_stroke_style_str("rgb(0, 165, 215)");
-            context.set_line_width(1.0);
-            context.fill_rect(x, y, width, height);
-            context.stroke_rect(x, y, width, height);
-        }
+    if let Some((start, end)) = selection {
+        let x = start.0.min(end.0);
+        let y = start.1.min(end.1);
+        let width = (end.0 - start.0).abs();
+        let height = (end.1 - start.1).abs();
+        context.set_fill_style_str("rgba(0, 165, 215, 0.2)");
+        context.set_stroke_style_str("rgb(0, 165, 215)");
+        context.set_line_width(1.0);
+        context.fill_rect(x, y, width, height);
+        context.stroke_rect(x, y, width, height);
     }
 }
 

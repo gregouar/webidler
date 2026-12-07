@@ -367,9 +367,27 @@ fn PassiveSkillTree(
         }
     });
 
-    let dragging = RwSignal::new(None);
+    let dragging = RwSignal::new(None::<Arc<NodeDrag>>);
+
+    Effect::new(move |_| {
+        if let Some(drag) = dragging.get() {
+            drag.move_to(passives_tree_specs, mouse_position.get());
+        }
+    });
 
     let selection_rectangle = RwSignal::new(None);
+    Effect::new(move |_| {
+        if tool_mode.get() != ToolMode::Select {
+            selection_rectangle.set(None);
+        } else if let Some(start) = selection_rectangle.get() {
+            select_in_rectangle(
+                passives_tree_specs,
+                selected_node,
+                start,
+                mouse_position.get(),
+            );
+        }
+    });
 
     view! {
         <PassiveTreeCanvas
@@ -389,7 +407,16 @@ fn PassiveSkillTree(
                 handle_mousedown(mouse_position, tool_mode, selection_rectangle)
             })
             on_background_release=Callback::new(move |()| {
-                handle_mouseup(tool_mode, selection_rectangle)
+                if let Some(start) = selection_rectangle.write().take()
+                    && tool_mode.get_untracked() == ToolMode::Select
+                {
+                    select_in_rectangle(
+                        passives_tree_specs,
+                        selected_node,
+                        start,
+                        mouse_position.get_untracked(),
+                    );
+                }
             })
             disable_left_click_panning=Signal::derive(move || tool_mode.get() == ToolMode::Select)
             selection=Signal::derive(move || {
@@ -421,14 +448,43 @@ fn PassiveSkillTree(
                     search_node
                 />
             </For>
-            <SelectionRectangle
-                passives_tree_specs
-                selected_node
-                mouse_position
-                selection_rectangle
-                tool_mode
-            />
         </PassiveTreeCanvas>
+    }
+}
+
+struct NodeDrag {
+    pointer_start: (f64, f64),
+    positions: Vec<(PassiveNodeId, (f64, f64))>,
+}
+
+impl NodeDrag {
+    fn move_to(&self, tree: RwSignal<PassivesTreeSpecs>, pointer: (f64, f64)) -> bool {
+        let delta = mouse_position_to_node_position((
+            pointer.0 - self.pointer_start.0,
+            pointer.1 - self.pointer_start.1,
+        ));
+        let placements = || {
+            self.positions
+                .iter()
+                .map(|(id, (x, y))| (id, (x + delta.0, y + delta.1)))
+        };
+        let changed = tree.with_untracked(|tree| {
+            placements().any(|(id, position)| {
+                tree.nodes
+                    .get(id)
+                    .is_some_and(|node| (node.x, node.y) != position)
+            })
+        });
+        if changed {
+            tree.update(|tree| {
+                for (id, position) in placements() {
+                    if let Some(node) = tree.nodes.get_mut(id) {
+                        (node.x, node.y) = position;
+                    }
+                }
+            });
+        }
+        delta != (0.0, 0.0)
     }
 }
 
@@ -440,7 +496,7 @@ fn ToolNode(
     selected_node: RwSignal<SelectedNode>,
     tool_mode: RwSignal<ToolMode>,
     mouse_position: RwSignal<(f64, f64)>,
-    dragging: RwSignal<Option<(f64, f64)>>,
+    dragging: RwSignal<Option<Arc<NodeDrag>>>,
     search_node: RwSignal<Option<String>>,
 ) -> impl IntoView {
     let events_context: EventsContext = expect_context();
@@ -453,14 +509,6 @@ fn ToolNode(
             .cloned()
             .unwrap_or_default()
     });
-    let node_specs_untracked = move || {
-        passives_tree_specs
-            .read_untracked()
-            .nodes
-            .get(&node_id)
-            .cloned()
-            .unwrap_or_default()
-    };
 
     let node_text =
         Memo::new(move |_| node_specs.with(|node_specs| node_text(node_specs).to_lowercase()));
@@ -510,55 +558,31 @@ fn ToolNode(
         )
     };
 
-    let dragging_start: RwSignal<Option<(f64, f64)>> = RwSignal::new(None);
-
-    Effect::new(move || match dragging.get() {
-        Some(dragging) => {
-            if selected_node.read().is_selected(&node_id) {
-                match dragging_start.get() {
-                    Some(dragging_start) => {
-                        let mouse_position = mouse_position.get();
-
-                        let delta = mouse_position_to_node_position((
-                            mouse_position.0 - dragging.0,
-                            mouse_position.1 - dragging.1,
-                        ));
-
-                        if let Some(node) = passives_tree_specs.write().nodes.get_mut(&node_id) {
-                            (node.x, node.y) =
-                                (dragging_start.0 + delta.0, dragging_start.1 + delta.1);
-                        }
-                    }
-                    None => {
-                        let node_specs = node_specs_untracked();
-                        dragging_start.set(Some((node_specs.x, node_specs.y)))
-                    }
-                }
-            }
-        }
-        None => {
-            dragging_start.set(None);
-        }
-    });
-
     let on_mousedown = move || {
+        let selected = selected_node.read_untracked();
         if let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked()
-            && dragging.get_untracked().is_none()
-            && selected_node.read().is_selected(&node_id)
+            && selected.is_selected(&node_id)
         {
-            dragging.set(Some(mouse_position.get_untracked()))
+            let tree = passives_tree_specs.read_untracked();
+            let positions = tree
+                .nodes
+                .iter()
+                .filter_map(|(id, node)| {
+                    selected.is_selected(id).then_some((*id, (node.x, node.y)))
+                })
+                .collect();
+            dragging.set(Some(Arc::new(NodeDrag {
+                pointer_start: mouse_position.get_untracked(),
+                positions,
+            })));
         }
     };
 
     let on_mouseup = move || {
-        if let ToolMode::Edit | ToolMode::Select = tool_mode.get_untracked() {
-            if let Some(old_node_pos) = dragging_start.get_untracked() {
-                let node_specs = node_specs_untracked();
-                if old_node_pos != (node_specs.x, node_specs.y) {
-                    record_history(passives_history_tracker, passives_tree_specs);
-                }
-            }
-            dragging.set(None);
+        if let Some(drag) = dragging.write().take()
+            && drag.move_to(passives_tree_specs, mouse_position.get_untracked())
+        {
+            record_history(passives_history_tracker, passives_tree_specs);
         }
     };
 
@@ -951,48 +975,27 @@ fn EditNode(node_id: PassiveNodeId, node_specs: RwSignal<PassiveNodeSpecs>) -> i
     }
 }
 
-#[component]
-fn SelectionRectangle(
-    mouse_position: RwSignal<(f64, f64)>,
-    passives_tree_specs: RwSignal<PassivesTreeSpecs>,
+fn select_in_rectangle(
+    tree: RwSignal<PassivesTreeSpecs>,
     selected_node: RwSignal<SelectedNode>,
-    selection_rectangle: RwSignal<Option<(f64, f64)>>,
-    tool_mode: RwSignal<ToolMode>,
-) -> impl IntoView {
-    Effect::new(move || {
-        if let ToolMode::Select = tool_mode.get() {
-            if let Some(start) = selection_rectangle.get() {
-                let start = mouse_position_to_node_position(start);
-                let end = mouse_position_to_node_position(mouse_position.get());
-                let min_x = end.0.min(start.0);
-                let max_x = end.0.max(start.0);
-                let min_y = end.1.min(start.1);
-                let max_y = end.1.max(start.1);
-                selected_node.set(SelectedNode::Multiple(
-                    passives_tree_specs
-                        .read_untracked()
-                        .nodes
-                        .iter()
-                        .filter_map(|(node_id, node_specs)| {
-                            if node_specs.x >= min_x
-                                && node_specs.x <= max_x
-                                && node_specs.y >= min_y
-                                && node_specs.y <= max_y
-                            {
-                                Some(*node_id)
-                            } else {
-                                None
-                            }
-                        })
-                        .collect(),
-                ));
-            }
-        } else {
-            selection_rectangle.set(None)
-        }
-    });
-
-    view! {}
+    start: (f64, f64),
+    end: (f64, f64),
+) {
+    let start = mouse_position_to_node_position(start);
+    let end = mouse_position_to_node_position(end);
+    let x_range = start.0.min(end.0)..=start.0.max(end.0);
+    let y_range = start.1.min(end.1)..=start.1.max(end.1);
+    let selection = SelectedNode::Multiple(tree.with_untracked(|tree| {
+        tree.nodes
+            .iter()
+            .filter_map(|(id, node)| {
+                (x_range.contains(&node.x) && y_range.contains(&node.y)).then_some(*id)
+            })
+            .collect()
+    }));
+    if selected_node.with_untracked(|current| *current != selection) {
+        selected_node.set(selection);
+    }
 }
 
 fn mouse_position_to_node_position(mouse_position: (f64, f64)) -> (f64, f64) {
@@ -1031,15 +1034,6 @@ fn handle_mousedown(
 ) {
     if tool_mode.get_untracked() == ToolMode::Select {
         selection_rectangle.set(Some(mouse_position.get_untracked()))
-    }
-}
-
-fn handle_mouseup(
-    tool_mode: RwSignal<ToolMode>,
-    selection_rectangle: RwSignal<Option<(f64, f64)>>,
-) {
-    if tool_mode.get_untracked() == ToolMode::Select {
-        selection_rectangle.set(None);
     }
 }
 

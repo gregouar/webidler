@@ -22,7 +22,8 @@ use crate::components::{
 use super::{
     NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
     painter::{
-        Camera, PaintedConnection, PaintedNode, Painter, Point, Viewport, context_2d, position,
+        Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, Viewport, context_2d,
+        paint_highlights, paint_overlay, position, visible_highlights,
     },
     status_color,
 };
@@ -116,8 +117,6 @@ pub fn Node(
     on_cleanup(move || {
         tree.nodes.try_update(|nodes| nodes.remove(&node_id));
     });
-
-    view! {}
 }
 
 #[component]
@@ -159,8 +158,6 @@ pub fn Connection(
     on_cleanup(move || {
         tree.connections.try_update(|edges| edges.remove(&key));
     });
-
-    view! {}
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -235,11 +232,13 @@ impl TreeTooltip {
 struct Scene {
     nodes: Vec<PaintedNode>,
     edges: Vec<PaintedConnection>,
+    highlights: Vec<Highlight>,
     painter: Painter,
     viewport: Option<Viewport>,
     art_viewport: Option<Viewport>,
     layout_dirty: bool,
-    dirty: bool,
+    art_dirty: bool,
+    highlights_dirty: bool,
     overlay_dirty: bool,
     overlay_visible: bool,
     frame: Option<AnimationFrameRequestHandle>,
@@ -258,6 +257,22 @@ fn resize_canvas(canvas: &HtmlCanvasElement, (width, height): (u32, u32)) {
     if canvas.width() != width || canvas.height() != height {
         canvas.set_width(width);
         canvas.set_height(height);
+    }
+}
+
+fn update_highlight_layer(layer: &HtmlCanvasElement, viewport: Viewport, highlights: &[Highlight]) {
+    let mut highlights = visible_highlights(viewport, highlights).peekable();
+    if highlights.peek().is_some() {
+        if let Some(context) = context_2d(layer) {
+            resize_canvas(layer, viewport.pixels);
+            paint_highlights(&context, viewport, highlights);
+            if layer.hidden() {
+                layer.set_hidden(false);
+            }
+        }
+    } else if !layer.hidden() {
+        layer.set_hidden(true);
+        resize_canvas(layer, (1, 1));
     }
 }
 
@@ -306,25 +321,26 @@ pub fn PassiveTreeCanvas(
     provide_context(tree);
     let canvas = NodeRef::<Canvas>::new();
     let art = NodeRef::<Canvas>::new();
+    let highlight_layer = NodeRef::<Canvas>::new();
     let scene = StoredValue::new_local(RefCell::new(Scene::default()));
     let camera = RwSignal::new(Camera::default());
     let pressed = RwSignal::new(None);
     let focused = RwSignal::new(None);
     let tooltip = TreeTooltip::new(tree);
+    let quality = Memo::new(move |_| settings.graphics_quality());
 
     let paint = StoredValue::new(None::<Callback<()>>);
     let redraw = Callback::new(move |()| {
         if let Some(Some(paint)) = paint.try_get_value() {
-            scene.with_value(|scene| scene.borrow_mut().dirty = true);
+            scene.with_value(|scene| scene.borrow_mut().art_dirty = true);
             queue_frame(scene, paint);
         }
     });
 
     let paint_frame = Callback::new(move |()| {
-        let animate = scene.with_value(|scene| {
+        scene.with_value(|scene| {
             let mut scene = scene.borrow_mut();
             scene.frame = None;
-            let settings = settings.read_settings_untracked();
             let camera = camera.get_untracked();
             let previous = scene.viewport;
             let viewport = if scene.layout_dirty {
@@ -338,19 +354,19 @@ pub fn PassiveTreeCanvas(
             scene.viewport = viewport;
             let Some(viewport) = viewport else {
                 // A hidden panel may return with a different backing size.
-                scene.dirty = true;
-                return false;
+                scene.art_dirty = true;
+                return;
             };
             let camera_changed = previous != Some(viewport);
-            if scene.dirty || camera_changed {
+            if scene.art_dirty || camera_changed {
                 let Some(art) = art.get_untracked() else {
-                    return false;
+                    return;
                 };
                 let style = HtmlElement::style(&art);
                 let cached_translation = scene
                     .art_viewport
                     .and_then(|cached| viewport.art_translation(cached));
-                let shift = if let Some(shift) = cached_translation.filter(|_| !scene.dirty) {
+                let shift = if let Some(shift) = cached_translation.filter(|_| !scene.art_dirty) {
                     shift
                 } else {
                     let padded = viewport.padded();
@@ -364,7 +380,7 @@ pub fn PassiveTreeCanvas(
                         let _ = style.set_property("height", &format!("{}px", size.1));
                     }
                     let Some(context) = context_2d(&art) else {
-                        return false;
+                        return;
                     };
                     let Scene {
                         painter,
@@ -377,14 +393,13 @@ pub fn PassiveTreeCanvas(
                         padded,
                         nodes,
                         edges,
-                        settings.graphics_quality,
+                        quality.get_untracked(),
                         show_grid,
                         pressed.get_untracked(),
                         redraw,
                     );
                     scene.art_viewport = Some(padded);
-                    scene.dirty = false;
-                    scene.overlay_dirty = true;
+                    scene.art_dirty = false;
                     viewport.art_translation(padded).unwrap_or_default()
                 };
                 let _ = style.set_property(
@@ -393,37 +408,33 @@ pub fn PassiveTreeCanvas(
                 );
             }
 
-            let highlighted = scene.painter.has_highlights();
-            let animate = settings.enable_animations && highlighted;
-            if animate || camera_changed || scene.overlay_dirty {
+            if (camera_changed || scene.highlights_dirty)
+                && let Some(layer) = highlight_layer.get_untracked()
+            {
+                update_highlight_layer(&layer, viewport, &scene.highlights);
+                scene.highlights_dirty = false;
+            }
+
+            if camera_changed || scene.overlay_dirty {
                 let focus = focused
                     .get_untracked()
                     .and_then(|id| scene.nodes.iter().find(|node| node.id == id));
                 let selection = selection.and_then(|selection| selection.get_untracked());
-                let visible = highlighted || focus.is_some() || selection.is_some();
-                if (visible || scene.overlay_visible)
-                    && let Some(canvas) = canvas.get_untracked()
-                    && let Some(context) = context_2d(&canvas)
-                {
-                    resize_canvas(&canvas, viewport.pixels);
-                    let opacity = if animate {
-                        let time = window().performance().map_or(0.0, |clock| clock.now());
-                        0.75 + 0.25 * (time * std::f64::consts::TAU / 2000.0).cos()
-                    } else {
-                        1.0
-                    };
-                    scene
-                        .painter
-                        .paint_overlay(&context, viewport, opacity, focus, selection);
+                let visible = focus.is_some() || selection.is_some();
+                if let Some(canvas) = canvas.get_untracked() {
+                    if visible {
+                        if let Some(context) = context_2d(&canvas) {
+                            resize_canvas(&canvas, viewport.pixels);
+                            paint_overlay(&context, viewport, focus, selection);
+                        }
+                    } else if scene.overlay_visible {
+                        resize_canvas(&canvas, (1, 1));
+                    }
                 }
                 scene.overlay_visible = visible;
                 scene.overlay_dirty = false;
             }
-            animate
         });
-        if animate && let Some(paint) = paint.get_value() {
-            queue_frame(scene, paint);
-        }
     });
     paint.set_value(Some(paint_frame));
 
@@ -435,10 +446,18 @@ pub fn PassiveTreeCanvas(
                     id,
                     specs: node.specs.get(),
                     status: node.status.get(),
-                    highlighted: node.highlighted.get(),
                 })
                 .collect()
         });
+        scene.with_value(|scene| {
+            let mut scene = scene.borrow_mut();
+            scene.nodes = nodes;
+            scene.overlay_dirty = true;
+        });
+        redraw.run(());
+    });
+
+    Effect::new(move |_| {
         let mut edges = tree.connections.with(|edges| {
             edges
                 .values()
@@ -446,17 +465,35 @@ pub fn PassiveTreeCanvas(
                 .collect::<Vec<_>>()
         });
         edges.sort_unstable_by_key(|edge| (edge.solid, edge.colors));
-        scene.with_value(|scene| {
-            let mut scene = scene.borrow_mut();
-            scene.nodes = nodes;
-            scene.edges = edges;
-        });
+        scene.with_value(|scene| scene.borrow_mut().edges = edges);
         redraw.run(());
     });
 
     Effect::new(move |_| {
-        let _ = (pressed.get(), settings.read_settings());
+        let _ = (pressed.get(), quality.get());
         redraw.run(());
+    });
+
+    Effect::new(move |_| {
+        let highlights = tree.nodes.with(|nodes| {
+            nodes
+                .values()
+                .filter(|node| node.highlighted.get())
+                .map(|node| node.specs.with(|specs| Highlight::new(specs)))
+                .collect::<Vec<_>>()
+        });
+        let changed = scene.with_value(|scene| {
+            let mut scene = scene.borrow_mut();
+            if scene.highlights == highlights {
+                return false;
+            }
+            scene.highlights = highlights;
+            scene.highlights_dirty = true;
+            true
+        });
+        if changed {
+            queue_frame(scene, paint_frame);
+        }
     });
 
     Effect::new(move |_| {
@@ -478,7 +515,7 @@ pub fn PassiveTreeCanvas(
         queue_frame(scene, paint_frame);
     };
     Effect::new(move |_| {
-        let _ = (canvas.get(), art.get());
+        let _ = (canvas.get(), art.get(), highlight_layer.get());
         layout_changed();
     });
     use_resize_observer(canvas, move |_, _| layout_changed());
@@ -517,6 +554,15 @@ pub fn PassiveTreeCanvas(
             <div class="relative col-start-1 row-start-1 overflow-hidden pointer-events-none" aria-hidden="true">
                 <canvas node_ref=art width="1" height="1" class="absolute top-0 left-0 block max-w-none will-change-transform" />
             </div>
+            // Pulse search highlights as a composited layer. Focus and selection stay static.
+            <canvas
+                node_ref=highlight_layer
+                width="1"
+                height="1"
+                hidden
+                aria-hidden="true"
+                class="relative col-start-1 row-start-1 w-full h-full min-w-0 min-h-0 pointer-events-none passive-tree-highlight"
+            />
             <canvas
                 node_ref=canvas
                 width="1"
