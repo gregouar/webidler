@@ -307,7 +307,10 @@ pub fn PassivesPage() -> impl IntoView {
                     </div>
 
                     <div class=move || {
-                        let show_on_mobile = matches!(*selected_node.read(), SelectedNode::Single(_));
+                        let show_on_mobile = matches!(
+                            *selected_node.read(),
+                            SelectedNode::Single(_)
+                        );
                         format!(
                             "h-2/5 w-full xl:h-full xl:w-2xl xl:shrink-0 {}",
                             if show_on_mobile { "" } else { "max-xl:hidden" },
@@ -391,6 +394,7 @@ fn PassiveSkillTree(
 
     view! {
         <PassiveTreeCanvas
+            glow_allocated=Signal::derive(|| true)
             mouse_position
             max_dezoom=8.0
             show_grid=true
