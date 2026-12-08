@@ -25,9 +25,67 @@
 
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
+    <meta
+      name="description"
+      content="Grind to Rust is a free, open-source browser idle action RPG inspired by Path of Exile, with deep loot, crafting, trading, and character build progression."
+    />
     <title>Grind to Rust</title>
+    <link rel="canonical" href="https://grindtorust.com/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Grind to Rust" />
+    <meta property="og:title" content="Grind to Rust | Browser Idle Action RPG" />
+    <meta
+      property="og:description"
+      content="A free, open-source browser idle action RPG inspired by Path of Exile. Discover loot, craft equipment, trade, and develop your character."
+    />
+    <meta property="og:url" content="https://grindtorust.com/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Grind to Rust | Browser Idle Action RPG" />
+    <meta
+      name="twitter:description"
+      content="A free, open-source browser idle action RPG inspired by Path of Exile. Discover loot, craft equipment, trade, and develop your character."
+    />
   </head>
 
   <body class="flex h-screen bg-fixed bg-gradient-to-b from-stone-700 to-stone-800 text-white font-sans select-none">
+    <main
+      id="loading-page"
+      class="mx-auto flex min-h-full w-full max-w-3xl flex-col justify-center px-6 py-12"
+    >
+      <div
+        class="space-y-6 border border-[#6c5734]/50 bg-neutral-900/95 px-6 py-8 shadow-[inset_0_0_32px_rgba(0,0,0,0.6)] sm:px-10 sm:py-10"
+      >
+        <header class="space-y-3 text-center">
+          <h1 class="font-display text-4xl font-bold tracking-wide text-amber-200 sm:text-5xl">
+            Grind to Rust
+          </h1>
+          <p class="text-lg text-amber-200">
+            A browser idle action RPG inspired by Path of Exile
+          </p>
+        </header>
+
+        <section class="space-y-4 leading-relaxed text-zinc-300">
+          <p>
+            Grind to Rust is a free, open-source incremental game about building a character,
+            fighting waves of enemies, and discovering powerful loot. Play in your browser and
+            progress through repeated grinds, with systems for crafting, trading, skills, and
+            long-term character development.
+          </p>
+          <p>
+            Experiment with equipment and builds, improve your character over time, and return
+            to town between grinds to manage items and progression.
+          </p>
+        </section>
+
+        <p
+          class="border border-[#6c5329] bg-zinc-950/60 px-4 py-3 text-center text-sm text-amber-300"
+          role="status"
+          aria-live="polite"
+        >
+          Loading the game... This may take a moment.
+        </p>
+      </div>
+    </main>
+  </body>
 
 </html>
