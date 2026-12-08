@@ -321,7 +321,7 @@ fn measure_viewport(canvas: &HtmlCanvasElement, camera: Camera) -> Option<Viewpo
 #[component]
 pub fn PassiveTreeCanvas(
     children: Children,
-    #[prop(default = 10.0)] max_dezoom: f64,
+    #[prop(default = 5.0)] max_dezoom: f64,
     #[prop(default = false)] show_grid: bool,
     #[prop(optional, into)] glow_allocated: Option<Signal<bool>>,
     #[prop(optional)] mouse_position: Option<RwSignal<Point>>,
@@ -567,8 +567,16 @@ pub fn PassiveTreeCanvas(
 
     view! {
         <div class="grid w-full h-full min-h-0 min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] touch-none overflow-hidden">
-            <div class="relative col-start-1 row-start-1 overflow-hidden pointer-events-none" aria-hidden="true">
-                <canvas node_ref=art width="1" height="1" class="absolute top-0 left-0 block max-w-none will-change-transform" />
+            <div
+                class="relative col-start-1 row-start-1 overflow-hidden pointer-events-none"
+                aria-hidden="true"
+            >
+                <canvas
+                    node_ref=art
+                    width="1"
+                    height="1"
+                    class="absolute top-0 left-0 block max-w-none will-change-transform"
+                />
             </div>
             // Pulse search highlights as a composited layer. The editor selection stays static.
             <canvas
@@ -584,9 +592,15 @@ pub fn PassiveTreeCanvas(
                 width="1"
                 height="1"
                 class="relative col-start-1 row-start-1 block w-full h-full min-w-0 min-h-0 touch-none select-none"
-                class:cursor-pointer=move || input.hover.get()
-                    .and_then(|id| tree.node(id))
-                    .is_some_and(|node| node.status.get().purchase_status == PurchaseStatus::Purchaseable)
+                class:cursor-pointer=move || {
+                    input
+                        .hover
+                        .get()
+                        .and_then(|id| tree.node(id))
+                        .is_some_and(|node| {
+                            node.status.get().purchase_status == PurchaseStatus::Purchaseable
+                        })
+                }
                 aria-label="Passive skill tree"
                 on:wheel:capture=move |event| input.wheel(event)
                 on:pointerdown=move |event| input.pointer_down(event)

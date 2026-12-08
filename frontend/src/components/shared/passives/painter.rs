@@ -21,7 +21,7 @@ use super::{MetaStatus, NodeStatus, PurchaseStatus, status_color};
 
 pub(super) type Point = (f64, f64);
 
-const UPGRADE_RING_OFFSET: f64 = 2.0;
+const UPGRADE_RING_OFFSET: f64 = 4.0;
 const UPGRADE_RING_BACKING: f64 = 3.25;
 const NODE_FACE_INSET: f64 = 3.5;
 const SOCKET_RING_WIDTH: f64 = 2.5;
