@@ -3,7 +3,7 @@ use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
 use leptos::{
     html::Canvas,
     prelude::*,
-    web_sys::{HtmlCanvasElement, HtmlElement, KeyboardEvent, PointerEvent, WheelEvent},
+    web_sys::{HtmlCanvasElement, HtmlElement, PointerEvent, WheelEvent},
 };
 use leptos_use_resize_observer::use_resize_observer;
 use shared::data::passive::{
@@ -20,10 +20,10 @@ use crate::components::{
 };
 
 use super::{
-    MetaStatus, NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
+    NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
     painter::{
         Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, UpgradeProgress,
-        Viewport, context_2d, paint_highlights, paint_overlay, position, visible_highlights,
+        Viewport, context_2d, paint_highlights, paint_selection, position, visible_highlights,
     },
     status_color,
 };
@@ -343,7 +343,6 @@ pub fn PassiveTreeCanvas(
     let scene = StoredValue::new_local(RefCell::new(Scene::default()));
     let camera = RwSignal::new(Camera::default());
     let pressed = RwSignal::new(None);
-    let focused = RwSignal::new(None);
     let tooltip = TreeTooltip::new(tree);
     let quality = Memo::new(move |_| settings.graphics_quality());
 
@@ -434,17 +433,16 @@ pub fn PassiveTreeCanvas(
                 scene.highlights_dirty = false;
             }
 
-            if camera_changed || scene.overlay_dirty {
-                let focus = focused
-                    .get_untracked()
-                    .and_then(|id| scene.nodes.iter().find(|node| node.id == id));
-                let selection = selection.and_then(|selection| selection.get_untracked());
-                let visible = focus.is_some() || selection.is_some();
+            if let Some(selection) = selection
+                && (camera_changed || scene.overlay_dirty)
+            {
+                let selection = selection.get_untracked();
+                let visible = selection.is_some();
                 if let Some(canvas) = canvas.get_untracked() {
-                    if visible {
+                    if let Some(selection) = selection {
                         if let Some(context) = context_2d(&canvas) {
                             resize_canvas(&canvas, viewport.pixels);
-                            paint_overlay(&context, viewport, focus, selection);
+                            paint_selection(&context, viewport, selection);
                         }
                     } else if scene.overlay_visible {
                         resize_canvas(&canvas, (1, 1));
@@ -469,11 +467,7 @@ pub fn PassiveTreeCanvas(
                 })
                 .collect()
         });
-        scene.with_value(|scene| {
-            let mut scene = scene.borrow_mut();
-            scene.nodes = nodes;
-            scene.overlay_dirty = true;
-        });
+        scene.with_value(|scene| scene.borrow_mut().nodes = nodes);
         redraw.run(());
     });
 
@@ -525,14 +519,13 @@ pub fn PassiveTreeCanvas(
         queue_frame(scene, paint_frame);
     });
 
-    Effect::new(move |_| {
-        let _ = (
-            focused.get(),
-            selection.and_then(|selection| selection.get()),
-        );
-        scene.with_value(|scene| scene.borrow_mut().overlay_dirty = true);
-        queue_frame(scene, paint_frame);
-    });
+    if let Some(selection) = selection {
+        Effect::new(move |_| {
+            let _ = selection.get();
+            scene.with_value(|scene| scene.borrow_mut().overlay_dirty = true);
+            queue_frame(scene, paint_frame);
+        });
+    }
 
     let layout_changed = move || {
         scene.with_value(|scene| scene.borrow_mut().layout_dirty = true);
@@ -559,7 +552,6 @@ pub fn PassiveTreeCanvas(
         scene,
         camera,
         pressed,
-        focused,
         tooltip,
         gesture: StoredValue::new(Gesture::default()),
         hover: RwSignal::new(None),
@@ -578,7 +570,7 @@ pub fn PassiveTreeCanvas(
             <div class="relative col-start-1 row-start-1 overflow-hidden pointer-events-none" aria-hidden="true">
                 <canvas node_ref=art width="1" height="1" class="absolute top-0 left-0 block max-w-none will-change-transform" />
             </div>
-            // Pulse search highlights as a composited layer. Focus and selection stay static.
+            // Pulse search highlights as a composited layer. The editor selection stays static.
             <canvas
                 node_ref=highlight_layer
                 width="1"
@@ -591,12 +583,11 @@ pub fn PassiveTreeCanvas(
                 node_ref=canvas
                 width="1"
                 height="1"
-                class="relative col-start-1 row-start-1 block w-full h-full min-w-0 min-h-0 touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-amber-500/60"
+                class="relative col-start-1 row-start-1 block w-full h-full min-w-0 min-h-0 touch-none select-none"
                 class:cursor-pointer=move || input.hover.get()
                     .and_then(|id| tree.node(id))
                     .is_some_and(|node| node.status.get().purchase_status == PurchaseStatus::Purchaseable)
-                tabindex=if show_grid { "-1" } else { "0" }
-                aria-label="Passive skill tree. Use arrow keys to browse, Enter or Space to activate, and plus or minus to zoom."
+                aria-label="Passive skill tree"
                 on:wheel:capture=move |event| input.wheel(event)
                 on:pointerdown=move |event| input.pointer_down(event)
                 on:pointermove=move |event| input.pointer_move(event)
@@ -610,52 +601,15 @@ pub fn PassiveTreeCanvas(
                 on:lostpointercapture=move |event| input.end_pointer(event, true)
                 on:pointerleave=move |_| {
                     input.hover.set(None);
-                    if input.gesture.with_value(|gesture| gesture.pointers.is_empty()) && focused.get_untracked().is_none() {
+                    if input.gesture.with_value(|gesture| gesture.pointers.is_empty()) {
                         tooltip.set(None, false);
                     }
                 }
                 on:contextmenu=move |event| event.prevent_default()
                 on:click=move |event| event.stop_propagation()
-                on:keydown:capture=move |event| {
-                    if !show_grid {
-                        input.key_down(event);
-                    }
-                }
-                on:blur=move |_| {
-                    focused.set(None);
-                    tooltip.set(None, false);
-                }
             >
                 "Passive skill tree"
             </canvas>
-            <span class="sr-only" aria-live="polite">
-                {move || focused.get().and_then(|id| tree.nodes.with(|nodes| nodes.get(&id).copied())).map(|node| {
-                    let status = node.status.get();
-                    let state = match status.purchase_status {
-                        PurchaseStatus::Purchased => "Allocated",
-                        PurchaseStatus::Purchaseable => "Available",
-                        PurchaseStatus::Inactive => "Unavailable",
-                    };
-                    let upgrades = node.upgrade_progress.get().map_or_else(String::new, |upgrades| {
-                        match upgrades.max {
-                            Some(max) => format!(" Upgrade level {} of {max}.", upgrades.level),
-                            None => format!(" Upgrade level {}.", upgrades.level),
-                        }
-                    });
-                    node.specs.with(|specs| {
-                        let socket_state = if specs.socket {
-                            if status.meta_status == MetaStatus::Locked {
-                                " Socket locked."
-                            } else {
-                                " Socket unlocked."
-                            }
-                        } else {
-                            ""
-                        };
-                        format!("{} {state}.{socket_state}{upgrades}", node_text(specs))
-                    })
-                })}
-            </span>
         </div>
         {children()}
     }
@@ -685,7 +639,6 @@ struct TreeInput {
     scene: StoredValue<RefCell<Scene>, LocalStorage>,
     camera: RwSignal<Camera>,
     pressed: RwSignal<Option<PassiveNodeId>>,
-    focused: RwSignal<Option<PassiveNodeId>>,
     tooltip: TreeTooltip,
     gesture: StoredValue<Gesture>,
     hover: RwSignal<Option<PassiveNodeId>>,
@@ -805,7 +758,6 @@ impl TreeInput {
             let _ = canvas.set_pointer_capture(event.pointer_id());
         }
 
-        self.focused.set(None);
         self.mouse_position(rect, point);
         if first && button == 0 {
             if node.and_then(|id| self.tree.node(id)).is_some_and(|node| {
@@ -893,7 +845,7 @@ impl TreeInput {
                         .update(|camera| camera.move_anchor(rect.size, from, to, factor, limits));
                 }
             }
-        } else if mouse && self.focused.get_untracked().is_none() {
+        } else if mouse {
             self.hover(rect, point);
         }
         self.mouse_position(rect, point);
@@ -997,93 +949,7 @@ impl TreeInput {
             )
         });
         self.mouse_position(rect, point);
-        self.focused.set(None);
         self.hover(rect, point);
-    }
-
-    fn key_down(self, event: KeyboardEvent) {
-        if event.ctrl_key() || event.alt_key() || event.meta_key() {
-            return;
-        }
-        let Some(rect) = self.rect() else { return };
-        let key = event.key();
-        let direction = match key.as_str() {
-            "ArrowLeft" => Some((-1.0, 0.0)),
-            "ArrowRight" => Some((1.0, 0.0)),
-            "ArrowUp" => Some((0.0, -1.0)),
-            "ArrowDown" => Some((0.0, 1.0)),
-            _ => None,
-        };
-        let focus = self.focused.get_untracked();
-        let center = (rect.size.0 / 2.0, rect.size.1 / 2.0);
-        let origin = self.camera.get_untracked().world(rect.size, center);
-        if let Some(direction) = direction {
-            let next = self
-                .scene
-                .with_value(|scene| nearest_node(&scene.borrow().nodes, focus, origin, direction));
-            if let Some((id, position)) = next {
-                self.focused.set(Some(id));
-                let at = self.camera.get_untracked().screen(rect.size, position);
-                let margin = 30.0;
-                if at.0 < margin
-                    || at.0 > rect.size.0 - margin
-                    || at.1 < margin
-                    || at.1 > rect.size.1 - margin
-                {
-                    self.camera.update(|camera| camera.center_on(position));
-                }
-            }
-        } else {
-            match key.as_str() {
-                "Enter" | " " => {
-                    if let Some(node) = focus.and_then(|id| self.tree.node(id))
-                        && !event.repeat()
-                    {
-                        node.activate();
-                    }
-                }
-                "ContextMenu" | "F10"
-                    if self.alternate_enabled && (key == "ContextMenu" || event.shift_key()) =>
-                {
-                    if let Some(node) = focus.and_then(|id| self.tree.node(id))
-                        && !event.repeat()
-                    {
-                        node.alternate.run(());
-                    }
-                }
-                "+" | "=" | "-" => {
-                    let factor = if key == "-" { 0.9 } else { 1.1 };
-                    let at = focus
-                        .and_then(|id| self.tree.node(id))
-                        .map_or(center, |node| {
-                            self.camera
-                                .get_untracked()
-                                .screen(rect.size, position(&node.specs.get_untracked()))
-                        });
-                    self.camera.update(|camera| {
-                        camera.move_anchor(rect.size, at, at, factor, (1.0 / self.max_dezoom, 1.0))
-                    });
-                }
-                _ => return,
-            }
-        }
-        event.prevent_default();
-        event.stop_propagation();
-        if let Some(id) = self.focused.get_untracked()
-            && let Some(node) = self.tree.node(id)
-        {
-            let at = self
-                .camera
-                .get_untracked()
-                .screen(rect.size, position(&node.specs.get_untracked()));
-            self.tooltip.set(
-                Some(TooltipTarget {
-                    id,
-                    anchor: Some((rect.origin.0 + at.0 + 8.0, rect.origin.1 + at.1 + 8.0)),
-                }),
-                false,
-            );
-        }
     }
 }
 
@@ -1094,33 +960,4 @@ fn pinch(pointers: &[Pointer]) -> (Point, f64) {
         ((a.0 + b.0) / 2.0, (a.1 + b.1) / 2.0),
         (a.0 - b.0).hypot(a.1 - b.1),
     )
-}
-
-fn nearest_node(
-    nodes: &[PaintedNode],
-    focused: Option<PassiveNodeId>,
-    center: Point,
-    direction: Point,
-) -> Option<(PassiveNodeId, Point)> {
-    let current = focused.and_then(|id| nodes.iter().find(|node| node.id == id));
-    let origin = current.map_or(center, |node| position(&node.specs));
-    nodes
-        .iter()
-        .filter_map(|node| {
-            let at = position(&node.specs);
-            let delta = (at.0 - origin.0, at.1 - origin.1);
-            let distance = delta.0.powi(2) + delta.1.powi(2);
-            let forward = delta.0 * direction.0 + delta.1 * direction.1;
-            if current.is_some() && forward <= 0.0 {
-                return None;
-            }
-            let score = if current.is_some() {
-                distance / forward.sqrt()
-            } else {
-                distance
-            };
-            Some((node.id, at, score))
-        })
-        .min_by(|a, b| a.2.total_cmp(&b.2))
-        .map(|(id, at, _)| (id, at))
 }

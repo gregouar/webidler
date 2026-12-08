@@ -191,10 +191,6 @@ impl Camera {
             (to.1 - size.1 / 2.0) / basis - anchor.1 * self.zoom,
         );
     }
-
-    pub fn center_on(&mut self, world: Point) {
-        self.offset = (-world.0 * self.zoom, -world.1 * self.zoom);
-    }
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -581,40 +577,17 @@ pub(super) fn paint_highlights(
     }
 }
 
-pub(super) fn paint_overlay(
-    context: &Context,
-    viewport: Viewport,
-    focused: Option<&PaintedNode>,
-    selection: Option<(Point, Point)>,
-) {
+pub(super) fn paint_selection(context: &Context, viewport: Viewport, (start, end): (Point, Point)) {
     viewport.begin(context);
-    if let Some(node) = focused {
-        let at = position(&node.specs);
-        let scale = viewport.camera.scale(viewport.size);
-        let size = node.specs.size;
-        let root = node.specs.root_node;
-        let outer_radius = if node.specs.socket {
-            socket_ring_radius(size, root) + SOCKET_RING_WIDTH / 2.0
-        } else {
-            frame_radius(size, root) + if node.upgrades.is_some() { 6.0 } else { 1.5 }
-        };
-        circle(context, at, outer_radius + 3.0 / scale);
-        context.set_line_width(2.0 / scale);
-        context.set_stroke_style_str("#fde68a");
-        context.stroke();
-    }
-
-    if let Some((start, end)) = selection {
-        let x = start.0.min(end.0);
-        let y = start.1.min(end.1);
-        let width = (end.0 - start.0).abs();
-        let height = (end.1 - start.1).abs();
-        context.set_fill_style_str("rgba(0, 165, 215, 0.2)");
-        context.set_stroke_style_str("rgb(0, 165, 215)");
-        context.set_line_width(1.0);
-        context.fill_rect(x, y, width, height);
-        context.stroke_rect(x, y, width, height);
-    }
+    let x = start.0.min(end.0);
+    let y = start.1.min(end.1);
+    let width = (end.0 - start.0).abs();
+    let height = (end.1 - start.1).abs();
+    context.set_fill_style_str("rgba(0, 165, 215, 0.2)");
+    context.set_stroke_style_str("rgb(0, 165, 215)");
+    context.set_line_width(1.0);
+    context.fill_rect(x, y, width, height);
+    context.stroke_rect(x, y, width, height);
 }
 
 fn point_visible((x, y): Point, (min, max): (Point, Point), margin: f64) -> bool {
