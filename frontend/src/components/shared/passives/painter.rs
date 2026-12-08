@@ -881,7 +881,7 @@ fn paint_upgrade_counter(context: &Context, (x, y): Point, size: u8, level: u8, 
     let text = level.to_string();
     let face_width = 2.0 * (radius(size) - 5.0) * scale;
     let font_size = (scale * 28.0)
-        .clamp(10.0, 18.0)
+        .clamp(14.0, 20.0)
         .min(face_width / (text.len() as f64 * 0.65 + 0.3));
     context.save();
     let _ = context.translate(x, y);
