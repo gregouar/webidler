@@ -16,13 +16,14 @@ use leptos_use_window_size::use_window_size;
 pub struct DynamicTooltipContext {
     content: RwSignal<Option<ChildrenFn>>,
     position: RwSignal<DynamicTooltipPosition>,
+    anchor: RwSignal<Option<(f64, f64)>>,
     current_id: RwSignal<DynamicTooltipId>,
     next_id: RwSignal<usize>,
 }
 
 pub type DynamicTooltipId = usize;
 
-const TOOLTIP_LONG_PRESS_DURATION: Duration = Duration::from_millis(450);
+pub(crate) const TOOLTIP_LONG_PRESS_DURATION: Duration = Duration::from_millis(450);
 
 #[derive(Clone, Copy)]
 pub struct TooltipLongPress {
@@ -90,11 +91,21 @@ impl DynamicTooltipContext {
         content: impl Fn() -> AnyView + Send + Sync + 'static,
         position: DynamicTooltipPosition,
     ) -> DynamicTooltipId {
+        self.set_content_at(content, position, None)
+    }
+
+    pub fn set_content_at(
+        &self,
+        content: impl Fn() -> AnyView + Send + Sync + 'static,
+        position: DynamicTooltipPosition,
+        anchor: Option<(f64, f64)>,
+    ) -> DynamicTooltipId {
         let id = self.next_id.get_untracked();
         self.next_id
             .update(|next_id| *next_id = next_id.wrapping_add(1));
         self.current_id.set(id);
         self.position.set(position);
+        self.anchor.set(anchor);
         self.content.set(Some(Arc::new(content)));
         id
     }
@@ -127,6 +138,7 @@ pub fn DynamicTooltip() -> impl IntoView {
     let tooltip_context = DynamicTooltipContext {
         content: RwSignal::new(None),
         position: RwSignal::new(DynamicTooltipPosition::BottomRight),
+        anchor: RwSignal::new(None),
         current_id: RwSignal::new(0),
         next_id: RwSignal::new(1),
     };
@@ -149,8 +161,10 @@ pub fn DynamicTooltip() -> impl IntoView {
     let window_size = use_window_size();
 
     let style = move || {
-        let mouse_x = mouse.x.get();
-        let mouse_y = mouse.y.get();
+        let (mouse_x, mouse_y) = tooltip_context
+            .anchor
+            .get()
+            .unwrap_or_else(|| (mouse.x.get(), mouse.y.get()));
         let (width, height) = tooltip_size.get();
         let window_width = window_size.width.get();
         let window_height = window_size.height.get();

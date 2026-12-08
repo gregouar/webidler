@@ -26,7 +26,10 @@ use crate::components::{
     events::{EventsContext, Key},
     shared::{
         inventory::InventoryEquipFilter,
-        passives::{Connection, MetaStatus, Node, NodeStatus, PassiveSkillStats, PurchaseStatus},
+        passives::{
+            Connection, MetaStatus, Node, NodeStatus, PassiveSkillStats, PassiveTreeCanvas,
+            PurchaseStatus,
+        },
         resources::ShardsCounter,
     },
     town::TownContext,
@@ -37,7 +40,6 @@ use crate::components::{
         input::Input,
         menu_panel::MenuPanel,
         number::NumberInset,
-        pannable::Pannable,
         toast::*,
     },
     utils::file_loader::{save_json, use_json_loader},
@@ -869,7 +871,7 @@ fn PassiveSkillTree(
             passives_tree_ascension=passives_tree_ascension
             purchased_nodes
         />
-        <Pannable>
+        <PassiveTreeCanvas glow_allocated=Signal::derive(move || active_tab.get() == PassivesTab::Build)>
             <For
                 each=move || {
                     data_context.passives_tree_specs.read().connections.clone().into_iter()
@@ -906,7 +908,7 @@ fn PassiveSkillTree(
                     view_only
                 />
             </For>
-        </Pannable>
+        </PassiveTreeCanvas>
     }
 }
 
@@ -1175,20 +1177,18 @@ fn AscendNode(
     };
 
     view! {
-        {move || {
-            view! {
-                <Node
-                    node_specs=derived_node_specs.get()
-                    node_status
-                    node_level
-                    on_click=purchase.clone()
-                    on_right_click=refund.clone()
-                    show_upgrade=true
-                    socketable=true
-                    search_node
-                />
-            }
-        }}
+        <Node
+            node_id
+            node_specs=derived_node_specs
+            node_status
+            node_level
+            on_click=purchase
+            on_right_click=refund
+            show_upgrade=true
+            show_upgrade_count=Signal::derive(move || active_tab.get() == PassivesTab::Ascend)
+            socketable=true
+            search_node
+        />
     }
 }
 

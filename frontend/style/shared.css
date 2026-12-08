@@ -11,6 +11,15 @@ body {
   font-family: var(--font-sans);
 }
 
+:root:not([data-animations-disabled]) .passive-tree-highlight {
+  animation: passive-tree-highlight 1s ease-in-out infinite alternate;
+}
+
+@keyframes passive-tree-highlight {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
 /* Keep progress feedback moving even when decorative motion is disabled. */
 :root[data-animations-disabled] *:not(.progress-bar-animation),
 :root[data-animations-disabled] *:not(.progress-bar-animation)::before,

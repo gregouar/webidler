@@ -17,8 +17,8 @@ use crate::components::{
     events::{EventsContext, Key},
     game::{game_context::GameContext, pet_automation::PetAutomation, websocket::WebsocketContext},
     shared::passives::{
-        Connection, MetaStatus, Node, NodeStatus, PassiveSkillStats, PurchaseStatus,
-        node_meta_status,
+        Connection, MetaStatus, Node, NodeStatus, PassiveSkillStats, PassiveTreeCanvas,
+        PurchaseStatus, node_meta_status,
     },
     ui::{
         buttons::MenuButton,
@@ -27,7 +27,6 @@ use crate::components::{
         input::Input,
         menu_panel::MenuPanel,
         number::NumberInset,
-        pannable::Pannable,
         toast::*,
         tooltip::{StaticTooltip, StaticTooltipPosition},
     },
@@ -285,7 +284,7 @@ fn PassiveSkillTree(
             })
             purchased_nodes
         />
-        <Pannable>
+        <PassiveTreeCanvas glow_allocated=Signal::derive(|| true)>
             <For
                 each=move || {
                     game_context.passives_tree_specs.read().connections.clone().into_iter()
@@ -309,7 +308,7 @@ fn PassiveSkillTree(
                     purchased_nodes
                 />
             </For>
-        </Pannable>
+        </PassiveTreeCanvas>
     }
 }
 
@@ -350,18 +349,16 @@ fn InGameNode(
         })
         .collect();
 
+    let locked = node_specs.locked;
+    let root_node = node_specs.root_node;
     let node_status = Memo::new(move |_| {
-        let meta_status = node_meta_status(
-            node_level.get(),
-            node_specs.locked,
-            // node_specs.max_upgrade_level,
-        );
+        let meta_status = node_meta_status(node_level.get(), locked);
 
         let purchase_status = if purchased_nodes.read().contains(&node_id) {
             PurchaseStatus::Purchased
         } else if meta_status != MetaStatus::Locked
             && points_available.get()
-            && (node_specs.root_node
+            && (root_node
                 || game_context
                     .passives_tree_state
                     .with(|passives_tree_state| {
@@ -388,7 +385,8 @@ fn InGameNode(
 
     view! {
         <Node
-            node_specs
+            node_id
+            node_specs=Signal::derive(move || node_specs.clone())
             node_status
             node_level
             on_click=purchase
