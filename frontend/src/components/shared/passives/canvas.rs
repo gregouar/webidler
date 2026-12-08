@@ -323,6 +323,7 @@ pub fn PassiveTreeCanvas(
     children: Children,
     #[prop(default = 10.0)] max_dezoom: f64,
     #[prop(default = false)] show_grid: bool,
+    #[prop(optional, into)] glow_allocated: Option<Signal<bool>>,
     #[prop(optional)] mouse_position: Option<RwSignal<Point>>,
     #[prop(optional, into)] disable_left_click_panning: Option<Signal<bool>>,
     #[prop(optional, into)] selection: Option<Signal<Option<(Point, Point)>>>,
@@ -412,6 +413,7 @@ pub fn PassiveTreeCanvas(
                         edges,
                         quality.get_untracked(),
                         show_grid,
+                        glow_allocated.is_some_and(|enabled| enabled.get_untracked()),
                         pressed.get_untracked(),
                         redraw,
                     );
@@ -488,7 +490,11 @@ pub fn PassiveTreeCanvas(
     });
 
     Effect::new(move |_| {
-        let _ = (pressed.get(), quality.get());
+        let _ = (
+            pressed.get(),
+            quality.get(),
+            glow_allocated.is_some_and(|enabled| enabled.get()),
+        );
         redraw.run(());
     });
 

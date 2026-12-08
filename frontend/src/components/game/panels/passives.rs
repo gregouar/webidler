@@ -284,7 +284,7 @@ fn PassiveSkillTree(
             })
             purchased_nodes
         />
-        <PassiveTreeCanvas>
+        <PassiveTreeCanvas glow_allocated=Signal::derive(|| true)>
             <For
                 each=move || {
                     game_context.passives_tree_specs.read().connections.clone().into_iter()

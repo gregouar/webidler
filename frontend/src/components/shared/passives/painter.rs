@@ -21,6 +21,10 @@ use super::{MetaStatus, NodeStatus, PurchaseStatus, status_color};
 
 pub(super) type Point = (f64, f64);
 
+const UPGRADE_RING_OFFSET: f64 = 2.0;
+const UPGRADE_RING_BACKING: f64 = 3.25;
+const NODE_FACE_INSET: f64 = 3.5;
+
 pub(super) fn position(specs: &PassiveNodeSpecs) -> Point {
     (specs.x * 10.0, -specs.y * 10.0)
 }
@@ -283,16 +287,30 @@ struct Body {
     socket: bool,
     root: bool,
     status: NodeStatus,
+    glow: bool,
 }
 
-impl From<&PaintedNode> for Body {
-    fn from(node: &PaintedNode) -> Self {
+impl Body {
+    fn new(node: &PaintedNode, glow_allocated: bool) -> Self {
         Self {
             kind: node.specs.node_type,
             size: node.specs.size,
             socket: node.specs.socket,
             root: node.specs.root_node,
             status: node.status,
+            glow: glow_allocated
+                && node.status.purchase_status == PurchaseStatus::Purchased
+                && node.status.meta_status != MetaStatus::Locked,
+        }
+    }
+
+    fn sprite_radius(self, glow_spread: f64) -> f64 {
+        let r = radius(self.size);
+        let base = r + 5.0;
+        if self.glow {
+            base.max(r - NODE_FACE_INSET + glow_spread)
+        } else {
+            base
         }
     }
 }
@@ -402,6 +420,7 @@ impl Painter {
         connections: &[PaintedConnection],
         quality: GraphicsQuality,
         show_grid: bool,
+        glow_allocated: bool,
         pressed: Option<PassiveNodeId>,
         redraw: Callback<()>,
     ) {
@@ -435,13 +454,21 @@ impl Painter {
         }
         paint_connections(context, bounds, connections);
 
+        let glow_spread = match (glow_allocated, quality) {
+            (true, GraphicsQuality::High) => 16.0,
+            (true, GraphicsQuality::Medium) => 10.0,
+            _ => 0.0,
+        };
         for node in nodes {
             let at = position(&node.specs);
-            if !point_visible(at, bounds, radius(node.specs.size) + 10.0) {
+            let body = Body::new(node, glow_spread > 0.0);
+            let margin = body
+                .sprite_radius(glow_spread)
+                .max(radius(node.specs.size) + 10.0);
+            if !point_visible(at, bounds, margin) {
                 continue;
             }
 
-            let body = Body::from(node);
             if let Some(upgrades) = node.upgrades {
                 let ring = upgrades.ring(body);
                 if !self.upgrade_rings.contains_key(&ring)
@@ -460,7 +487,7 @@ impl Painter {
                 context.set_global_alpha(0.65);
             }
             if !self.bodies.contains_key(&body)
-                && let Some(sprite) = paint_body(body, self.sprite_scale, quality)
+                && let Some(sprite) = paint_body(body, self.sprite_scale, quality, glow_spread)
             {
                 self.bodies.insert(body, sprite);
             }
@@ -683,9 +710,14 @@ fn fill_radial_gradient(context: &Context, radius: f64, center: f64, stops: &[(f
     }
 }
 
-fn paint_body(body: Body, scale: f64, quality: GraphicsQuality) -> Option<Sprite> {
+fn paint_body(
+    body: Body,
+    scale: f64,
+    quality: GraphicsQuality,
+    glow_spread: f64,
+) -> Option<Sprite> {
     let r = radius(body.size);
-    let (sprite, context) = Sprite::new(r + 5.0, scale)?;
+    let (sprite, context) = Sprite::new(body.sprite_radius(glow_spread), scale)?;
     let accent = status_color(body.status.purchase_status, body.status.meta_status);
     if body.root {
         circle(&context, (0.0, 0.0), frame_radius(body.size, body.root));
@@ -711,7 +743,7 @@ fn paint_body(body: Body, scale: f64, quality: GraphicsQuality) -> Option<Sprite
     context.set_line_width(2.0);
     context.stroke();
 
-    let face = r - 3.5;
+    let face = r - NODE_FACE_INSET;
     circle(&context, (0.0, 0.0), face);
     context.set_fill_style_str(if body.socket {
         "#18181b"
@@ -758,6 +790,23 @@ fn paint_body(body: Body, scale: f64, quality: GraphicsQuality) -> Option<Sprite
         fill_radial_gradient(&context, face, 0.0, &stops);
     }
 
+    // The body is painted after the upgrade ring, so the glow reaches across the segments.
+    let glow_radius = face + glow_spread;
+    let inner_fade = 4.0;
+    if body.glow
+        && let Ok(glow) =
+            context.create_radial_gradient(0.0, 0.0, face - inner_fade, 0.0, 0.0, glow_radius)
+    {
+        let _ = glow.add_color_stop(0.0, "transparent");
+        let _ = glow.add_color_stop((inner_fade / (inner_fade + glow_spread)) as f32, accent);
+        let _ = glow.add_color_stop(1.0, "transparent");
+        circle(&context, (0.0, 0.0), glow_radius);
+        context.set_fill_style_canvas_gradient(&glow);
+        context.set_global_alpha(0.65);
+        context.fill();
+        context.set_global_alpha(1.0);
+    }
+
     circle(&context, (0.0, 0.0), face);
     context.set_stroke_style_str(accent);
     context.set_line_width(if body.root { 2.5 } else { 2.0 });
@@ -766,10 +815,10 @@ fn paint_body(body: Body, scale: f64, quality: GraphicsQuality) -> Option<Sprite
 }
 
 fn paint_upgrade_ring(ring: UpgradeRing, scale: f64) -> Option<Sprite> {
-    let r = frame_radius(ring.size, ring.root) + 2.0;
+    let r = frame_radius(ring.size, ring.root) + UPGRADE_RING_OFFSET;
     let (sprite, context) = Sprite::new(r + 4.0, scale)?;
     // The node sits on this backing so the segments meet the frame.
-    circle(&context, (0.0, 0.0), r + 3.25);
+    circle(&context, (0.0, 0.0), r + UPGRADE_RING_BACKING);
     context.set_fill_style_str("#111113");
     context.fill();
 

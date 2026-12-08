@@ -871,7 +871,7 @@ fn PassiveSkillTree(
             passives_tree_ascension=passives_tree_ascension
             purchased_nodes
         />
-        <PassiveTreeCanvas>
+        <PassiveTreeCanvas glow_allocated=Signal::derive(move || active_tab.get() == PassivesTab::Build)>
             <For
                 each=move || {
                     data_context.passives_tree_specs.read().connections.clone().into_iter()
