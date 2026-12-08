@@ -20,7 +20,7 @@ use crate::components::{
 };
 
 use super::{
-    NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
+    MetaStatus, NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
     painter::{
         Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, UpgradeProgress,
         Viewport, context_2d, paint_highlights, paint_overlay, position, visible_highlights,
@@ -630,7 +630,8 @@ pub fn PassiveTreeCanvas(
             </canvas>
             <span class="sr-only" aria-live="polite">
                 {move || focused.get().and_then(|id| tree.nodes.with(|nodes| nodes.get(&id).copied())).map(|node| {
-                    let state = match node.status.get().purchase_status {
+                    let status = node.status.get();
+                    let state = match status.purchase_status {
                         PurchaseStatus::Purchased => "Allocated",
                         PurchaseStatus::Purchaseable => "Available",
                         PurchaseStatus::Inactive => "Unavailable",
@@ -641,7 +642,18 @@ pub fn PassiveTreeCanvas(
                             None => format!(" Upgrade level {}.", upgrades.level),
                         }
                     });
-                    node.specs.with(|specs| format!("{} {state}.{upgrades}", node_text(specs)))
+                    node.specs.with(|specs| {
+                        let socket_state = if specs.socket {
+                            if status.meta_status == MetaStatus::Locked {
+                                " Socket locked."
+                            } else {
+                                " Socket unlocked."
+                            }
+                        } else {
+                            ""
+                        };
+                        format!("{} {state}.{socket_state}{upgrades}", node_text(specs))
+                    })
                 })}
             </span>
         </div>

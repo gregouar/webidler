@@ -24,6 +24,7 @@ pub(super) type Point = (f64, f64);
 const UPGRADE_RING_OFFSET: f64 = 2.0;
 const UPGRADE_RING_BACKING: f64 = 3.25;
 const NODE_FACE_INSET: f64 = 3.5;
+const SOCKET_RING_WIDTH: f64 = 2.5;
 
 pub(super) fn position(specs: &PassiveNodeSpecs) -> Point {
     (specs.x * 10.0, -specs.y * 10.0)
@@ -37,6 +38,10 @@ fn frame_radius(size: u8, root: bool) -> f64 {
     radius(size) + if root { 3.0 } else { 0.0 }
 }
 
+fn socket_ring_radius(size: u8, root: bool) -> f64 {
+    frame_radius(size, root) + 2.0
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct UpgradeProgress {
     pub level: u8,
@@ -46,6 +51,9 @@ pub(super) struct UpgradeProgress {
 
 impl UpgradeProgress {
     pub fn new(specs: &PassiveNodeSpecs, level: u8, show_count: bool) -> Option<Self> {
+        if specs.socket {
+            return None;
+        }
         let max = match specs.max_upgrade_level {
             Some(0) => Some(0),
             _ if specs.upgrade_effects.is_empty() => Some(u8::from(specs.locked)),
@@ -304,11 +312,23 @@ impl Body {
         }
     }
 
+    fn glow_edge(self) -> f64 {
+        if self.socket {
+            socket_ring_radius(self.size, self.root) + SOCKET_RING_WIDTH / 2.0
+        } else {
+            radius(self.size) - NODE_FACE_INSET
+        }
+    }
+
     fn sprite_radius(self, glow_spread: f64) -> f64 {
         let r = radius(self.size);
-        let base = r + 5.0;
+        let base = if self.socket {
+            socket_ring_radius(self.size, self.root) + SOCKET_RING_WIDTH
+        } else {
+            r + 5.0
+        };
         if self.glow {
-            base.max(r - NODE_FACE_INSET + glow_spread)
+            base.max(self.glow_edge() + glow_spread)
         } else {
             base
         }
@@ -571,8 +591,13 @@ pub(super) fn paint_overlay(
     if let Some(node) = focused {
         let at = position(&node.specs);
         let scale = viewport.camera.scale(viewport.size);
-        let frame = frame_radius(node.specs.size, node.specs.root_node);
-        let outer_radius = frame + if node.upgrades.is_some() { 6.0 } else { 1.5 };
+        let size = node.specs.size;
+        let root = node.specs.root_node;
+        let outer_radius = if node.specs.socket {
+            socket_ring_radius(size, root) + SOCKET_RING_WIDTH / 2.0
+        } else {
+            frame_radius(size, root) + if node.upgrades.is_some() { 6.0 } else { 1.5 }
+        };
         circle(context, at, outer_radius + 3.0 / scale);
         context.set_line_width(2.0 / scale);
         context.set_stroke_style_str("#fde68a");
@@ -718,14 +743,21 @@ fn paint_body(
 ) -> Option<Sprite> {
     let r = radius(body.size);
     let (sprite, context) = Sprite::new(body.sprite_radius(glow_spread), scale)?;
-    let accent = status_color(body.status.purchase_status, body.status.meta_status);
+    let accent_status = if body.socket && body.status.meta_status != MetaStatus::Locked {
+        MetaStatus::Ascended
+    } else {
+        body.status.meta_status
+    };
+    let accent = status_color(body.status.purchase_status, accent_status);
     if body.root {
         circle(&context, (0.0, 0.0), frame_radius(body.size, body.root));
         context.set_fill_style_str("#151315");
         context.fill();
-        context.set_stroke_style_str("#6c5734");
-        context.set_line_width(1.7);
-        context.stroke();
+        if !body.socket {
+            context.set_stroke_style_str("#6c5734");
+            context.set_line_width(1.7);
+            context.stroke();
+        }
     }
 
     circle(&context, (0.0, 0.0), r);
@@ -790,12 +822,13 @@ fn paint_body(
         fill_radial_gradient(&context, face, 0.0, &stops);
     }
 
-    // The body is painted after the upgrade ring, so the glow reaches across the segments.
-    let glow_radius = face + glow_spread;
-    let inner_fade = 4.0;
+    // Keep the socket halo outside the recess. Other glows spread from the inner circle.
+    let glow_edge = body.glow_edge();
+    let glow_radius = glow_edge + glow_spread;
+    let inner_fade = if body.socket { 1.0 } else { 4.0 };
     if body.glow
         && let Ok(glow) =
-            context.create_radial_gradient(0.0, 0.0, face - inner_fade, 0.0, 0.0, glow_radius)
+            context.create_radial_gradient(0.0, 0.0, glow_edge - inner_fade, 0.0, 0.0, glow_radius)
     {
         let _ = glow.add_color_stop(0.0, "transparent");
         let _ = glow.add_color_stop((inner_fade / (inner_fade + glow_spread)) as f32, accent);
@@ -807,9 +840,19 @@ fn paint_body(
         context.set_global_alpha(1.0);
     }
 
-    circle(&context, (0.0, 0.0), face);
-    context.set_stroke_style_str(accent);
-    context.set_line_width(if body.root { 2.5 } else { 2.0 });
+    if body.socket {
+        circle(
+            &context,
+            (0.0, 0.0),
+            socket_ring_radius(body.size, body.root),
+        );
+        context.set_stroke_style_str(accent);
+        context.set_line_width(SOCKET_RING_WIDTH);
+    } else {
+        circle(&context, (0.0, 0.0), face);
+        context.set_stroke_style_str(accent);
+        context.set_line_width(if body.root { 2.5 } else { 2.0 });
+    }
     context.stroke();
     Some(sprite)
 }
