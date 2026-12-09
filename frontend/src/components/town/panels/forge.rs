@@ -691,7 +691,8 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
                         }
                         disabled=Signal::derive({
                             move || {
-                                busy.get() || affix_price().is_none_or(|price| price.get() > user_gems())
+                                busy.get()
+                                    || affix_price().is_none_or(|price| price.get() > user_gems())
                             }
                         })
                         class:w-full
@@ -720,7 +721,8 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
                         disabled=Signal::derive({
                             move || {
                                 busy.get()
-                                    || replace_price(None).is_none_or(|price| price.get() > user_gems())
+                                    || replace_price(None)
+                                        .is_none_or(|price| price.get() > user_gems())
                             }
                         })
                         class:w-full
@@ -750,7 +752,8 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
                         }
                         disabled=Signal::derive({
                             move || {
-                                busy.get() || prefix_price().is_none_or(|price| price.get() > user_gems())
+                                busy.get()
+                                    || prefix_price().is_none_or(|price| price.get() > user_gems())
                             }
                         })
                         class:w-full
@@ -807,7 +810,8 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
                         on:click=move |_| try_add_affix(Some(AffixType::Suffix))
                         disabled=Signal::derive({
                             move || {
-                                busy.get() || suffix_price().is_none_or(|price| price.get() > user_gems())
+                                busy.get()
+                                    || suffix_price().is_none_or(|price| price.get() > user_gems())
                             }
                         })
                         class:w-full
@@ -863,7 +867,8 @@ pub fn ForgeAffixDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView
                         on:click=move |_| try_remove_affix()
                         disabled=Signal::derive({
                             move || {
-                                busy.get() || remove_price().is_none_or(|price| price.get() > user_gems())
+                                busy.get()
+                                    || remove_price().is_none_or(|price| price.get() > user_gems())
                             }
                         })
                         class:w-full
@@ -1256,9 +1261,9 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
                     disabled=Signal::derive(move || {
                         busy.get()
                             || sacrifice_price()
-                            .is_none_or(|price| {
-                                price.get() > town_context.character.read().resource_gems.get()
-                            })
+                                .is_none_or(|price| {
+                                    price.get() > town_context.character.read().resource_gems.get()
+                                })
                     })
                     class:w-full
                 >
@@ -1321,7 +1326,8 @@ pub fn ImbueDetails(
 
                                     affix.affix_type != AffixType::Soul
                                         && soul_affix_family == affix_family
-                                })
+                                }) && (item.item_specs.modifiers.rarity != ItemRarity::Unique
+                                    || soul.item_specs.categories.contains(&ItemCategory::Eldritch))
                         })
                 }
                 _ => false,
@@ -1548,7 +1554,8 @@ pub fn UpgradeUniqueDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoV
                     on:click=move |_| try_upgrade_item()
                     disabled=Signal::derive({
                         move || {
-                            busy.get() || upgrade_price().is_none_or(|price| price.get() > user_gems())
+                            busy.get()
+                                || upgrade_price().is_none_or(|price| price.get() > user_gems())
                         }
                     })
                 >
@@ -1656,7 +1663,7 @@ fn gamble_category_icon(item_category: Option<ItemCategory>) -> &'static str {
         Some(Amulet) => "ui/gamble/amulet.webp",
         Some(Ring | Jewelry) => "ui/gamble/ring.webp",
         Some(Map) => "ui/gamble/edict.webp",
-        Some(Rune | Soul | Remnant) => "ui/gamble/any_item.webp",
+        Some(Rune | Soul | Eldritch | Remnant) => "ui/gamble/any_item.webp",
     }
 }
 
@@ -1810,7 +1817,8 @@ pub fn GambleDetails(
                         on:click=move |_| do_sell_and_gamble(true)
                         disabled=Signal::derive({
                             move || {
-                                busy.get() || gamble_price() > user_gems() || selected_item.read().is_empty()
+                                busy.get() || gamble_price() > user_gems()
+                                    || selected_item.read().is_empty()
                             }
                         })
                         class:w-full
@@ -1824,7 +1832,9 @@ pub fn GambleDetails(
 
                     <MenuButtonRed
                         on:click=move |_| do_sell_and_gamble(false)
-                        disabled=Signal::derive(move || busy.get() || selected_item.read().is_empty())
+                        disabled=Signal::derive(move || {
+                            busy.get() || selected_item.read().is_empty()
+                        })
                         class:w-full
                     >
                         "Discard"

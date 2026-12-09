@@ -77,6 +77,7 @@ pub fn ItemTooltipContent(
         let suffixes = formatted_affixes_list(&item_specs.affixes, AffixType::Suffix);
         let upgrade_affixes = formatted_affixes_list(&item_specs.affixes, AffixType::Upgrade);
         let soul_affixes = formatted_affixes_list(&item_specs.affixes, AffixType::Soul);
+        let eldritch_affixes = formatted_affixes_list(&item_specs.affixes, AffixType::Eldritch);
         // let effects = formatted_affixes_list(&item_specs.modifiers.affixes);
         (
             !base_affixes.is_empty()
@@ -84,53 +85,33 @@ pub fn ItemTooltipContent(
                 || !suffixes.is_empty()
                 || !unique_affixes.is_empty()
                 || !upgrade_affixes.is_empty()
-                || !soul_affixes.is_empty(),
+                || !soul_affixes.is_empty()
+                || !eldritch_affixes.is_empty(),
             view! {
                 {(!base_affixes.is_empty())
                     .then(|| {
-                        view! {
-                            // <li class="text-zinc-400 text-xs xl:text-sm ">
-                            // "Base affixes:"
-                            // </li>
-                            {base_affixes}
-                        }
+                        view! { {base_affixes} }
                     })}
                 {(!prefixes.is_empty())
                     .then(|| {
-                        view! {
-                            // <li class="text-zinc-400 text-xs xl:text-sm ">
-                            // "Prefixes:"
-                            // </li>
-                            {prefixes}
-                        }
+                        view! { {prefixes} }
                     })}
                 {(!suffixes.is_empty())
                     .then(|| {
-                        view! {
-                            // <li class="text-zinc-400 text-xs xl:text-sm ">
-                            // "Suffixes:"
-                            // </li>
-                            {suffixes}
-                        }
+                        view! { {suffixes} }
                     })}
                 {(!unique_affixes.is_empty()).then(|| view! { {unique_affixes} })}
                 {(!upgrade_affixes.is_empty())
                     .then(|| {
-                        view! {
-                            // <li class="text-zinc-400 text-xs xl:text-sm ">
-                            // "Base affixes:"
-                            // </li>
-                            {upgrade_affixes}
-                        }
+                        view! { {upgrade_affixes} }
                     })}
                 {(!soul_affixes.is_empty())
                     .then(|| {
-                        view! {
-                            // <li class="text-zinc-400 text-xs xl:text-sm ">
-                            // "Base affixes:"
-                            // </li>
-                            {soul_affixes}
-                        }
+                        view! { {soul_affixes} }
+                    })}
+                {(!eldritch_affixes.is_empty())
+                    .then(|| {
+                        view! { {eldritch_affixes} }
                     })}
             }
             .into_any(),
@@ -723,10 +704,23 @@ pub fn QualityTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
 
 #[component]
 pub fn SoulTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
+    let is_eldritch_soul = item_specs.categories.contains(&ItemCategory::Eldritch);
+    let is_soul = item_specs.categories.contains(&ItemCategory::Soul) && !is_eldritch_soul;
     view! {
-        {item_specs
-            .categories
-            .contains(&ItemCategory::Soul)
+        {is_eldritch_soul
+            .then(|| {
+                let soul_category = soul_category_str(&item_specs.categories);
+
+                view! {
+                    <li class="text-zinc-400 text-xs xl:text-sm">
+                        {format!("{} Eldritch Soul", soul_category)}
+                    </li>
+                    <li class="text-zinc-400 text-xs xl:text-sm  italic">
+                        "Can be imbued into a Rare or Unique Item of the same category to grant:"
+                    </li>
+                }
+            })}
+        {is_soul
             .then(|| {
                 let soul_category = soul_category_str(&item_specs.categories);
 
@@ -825,7 +819,9 @@ pub fn formatted_affixes_list(
                         .collect();
 
                     view! {
-                        <li class=if affix_type == AffixType::Soul {
+                        <li class=if affix_type == AffixType::Eldritch {
+                            "text-teal-300 text-xs -mb-1"
+                        } else if affix_type == AffixType::Soul {
                             "text-fuchsia-300 text-xs -mb-1"
                         } else {
                             "text-zinc-400 text-xs -mb-1"
@@ -921,6 +917,7 @@ pub fn affix_type_str(affix_type: AffixType) -> &'static str {
         AffixType::Prefix => "Prefix",
         AffixType::Suffix => "Suffix",
         AffixType::Soul => "Soul affix",
+        AffixType::Eldritch => "Eldritch affix",
         AffixType::Unique => "Unique affix",
         AffixType::Upgrade => "Empowering affix",
     }
@@ -971,6 +968,7 @@ pub fn item_category_str(item_category: ItemCategory) -> &'static str {
         ItemCategory::Map => "Edict",
         ItemCategory::Rune => "Rune",
         ItemCategory::Soul => "Soul",
+        ItemCategory::Eldritch => "Eldritch",
         ItemCategory::Remnant => "Remnant",
     }
 }

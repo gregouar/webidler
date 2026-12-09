@@ -206,6 +206,7 @@ pub enum ItemCategory {
     Map,
     Rune,
     Soul,
+    Eldritch,
     Remnant,
 }
 
