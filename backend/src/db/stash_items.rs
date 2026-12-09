@@ -130,9 +130,9 @@ fn flatten_affixes(item: &ItemSpecs) -> Vec<StashItemAffixProjection> {
         .affixes
         .iter()
         .filter(|affix_roll| {
-            matches!(
+            !matches!(
                 affix_roll.affix_type,
-                AffixType::Prefix | AffixType::Suffix | AffixType::Soul
+                AffixType::Base | AffixType::Unique | AffixType::Upgrade
             )
         })
         .filter_map(|affix_roll| {
@@ -201,18 +201,18 @@ async fn create_stash_item<'c>(
         r#"
         INSERT INTO stash_items (
             stash_id,
-            character_id, 
-            base_item_id, 
-            item_name, 
-            item_rarity, 
-            item_level, 
-            item_armor, 
-            item_block, 
-            item_damages, 
-            item_damage_physical, 
-            item_damage_fire, 
-            item_damage_poison, 
-            item_damage_storm, 
+            character_id,
+            base_item_id,
+            item_name,
+            item_rarity,
+            item_level,
+            item_armor,
+            item_block,
+            item_damages,
+            item_damage_physical,
+            item_damage_fire,
+            item_damage_poison,
+            item_damage_storm,
             item_crit_chance,
             item_crit_damage,
             item_data,
@@ -334,23 +334,23 @@ pub async fn read_stash_item<'c>(
     sqlx::query_as!(
         StashItemEntry,
         r#"
-        SELECT 
+        SELECT
             stash_items.stash_item_id,
             stash_items.stash_id as "stash_id: StashId",
             stashes.user_id as "user_id: UserId",
-            characters.character_id as "character_id?: UserCharacterId", 
+            characters.character_id as "character_id?: UserCharacterId",
             characters.character_name as "character_name?: String",
             stash_items.item_data as "item_data: JsonValue",
             stash_items.created_at
-        FROM 
+        FROM
             stash_items
         INNER JOIN
             stashes ON stashes.stash_id = stash_items.stash_id
         INNER JOIN
             characters ON characters.character_id = stash_items.character_id
-        WHERE 
+        WHERE
             stash_items.stash_item_id = $1
-            AND stash_items.deleted_at is NULL            
+            AND stash_items.deleted_at is NULL
         "#,
         stash_item_id
     )
@@ -365,13 +365,13 @@ pub async fn read_full_stash_items<'c>(
     sqlx::query_as!(
         StashItemEntry,
         r#"
-        SELECT 
+        SELECT
             stash_items.stash_id as "stash_id!: StashId",
             stash_items.stash_item_id as "stash_item_id!",
             stashes.user_id as "user_id!: UserId",
             owner.character_id as "character_id?: UserCharacterId",
             owner.character_name as "character_name?: String",
-            stash_items.item_data as "item_data: JsonValue", 
+            stash_items.item_data as "item_data: JsonValue",
             stash_items.created_at
         FROM stash_items
         INNER JOIN stashes ON stashes.stash_id = stash_items.stash_id
@@ -800,11 +800,11 @@ pub async fn take_item<'c>(
     sqlx::query_as!(
         StashItemEntry,
         r#"
-        UPDATE 
+        UPDATE
             stash_items
-        SET 
+        SET
             deleted_at = CURRENT_TIMESTAMP
-        WHERE 
+        WHERE
             stash_item_id = $1
             AND ($2 OR stash_id = $3)
             AND deleted_at is NULL
@@ -816,7 +816,7 @@ pub async fn take_item<'c>(
                 WHERE stashes.stash_id = stash_items.stash_id
             ) as "user_id!: UserId",
             stash_item_id as "stash_item_id!",
-            character_id as "character_id?: UserCharacterId", 
+            character_id as "character_id?: UserCharacterId",
             NULL as "character_name?: String",
             item_data as "item_data: JsonValue",
             created_at

@@ -83,9 +83,9 @@ pub fn reroll_item(
     modifiers.affixes = loot_generator::roll_base_affixes(&modifiers.base_item_id, item_base)
         .into_iter()
         .chain(modifiers.affixes.into_iter().filter(|affix| {
-            matches!(
+            !matches!(
                 affix.affix_type,
-                AffixType::Prefix | AffixType::Suffix | AffixType::Soul
+                AffixType::Base | AffixType::Unique | AffixType::Upgrade
             )
         }))
         .map(|affix| AffixRoll {
