@@ -372,10 +372,11 @@ pub fn should_apply_status(
         .get(status_id)
         .map(|cur_status_states| {
             cur_status_states.iter().any(|cur_status_state| {
-                compute_effect_weight(value, duration, escalation, replace_on_value_only)
+                compute_effect_weight(value, duration, duration, escalation, replace_on_value_only)
                     > compute_effect_weight(
                         cur_status_state.base_value,
                         cur_status_state.duration,
+                        cur_status_state.max_duration,
                         cur_status_state.escalation,
                         replace_on_value_only,
                     )
@@ -480,8 +481,13 @@ pub fn apply_status(
             ));
         } else if let Some((weakest_status_state, weakest_weight)) =
             weakest_status_stack(status_stacks, replace_on_value_only)
-            && compute_effect_weight(*value, *duration, escalation, replace_on_value_only)
-                > weakest_weight
+            && compute_effect_weight(
+                *value,
+                *duration,
+                *duration,
+                escalation,
+                replace_on_value_only,
+            ) > weakest_weight
         {
             weakest_status_state.owner = attacker;
             weakest_status_state.base_value = *value;
@@ -551,10 +557,11 @@ pub fn apply_status(
 fn compute_effect_weight(
     value: Damage,
     duration: NonNegative,
+    max_duration: NonNegative,
     escalation: NonNegative,
     value_only: bool,
 ) -> f64 {
-    let value = value.get() * (1.0 + escalation.get() * 0.01) + 1.0;
+    let value = value.get() * (1.0 + escalation.get() * 0.01 * max_duration.get() * 0.1) + 1.0;
     if value_only {
         if duration.get() < 2.0 {
             value * 0.1
@@ -576,6 +583,7 @@ fn weakest_status_stack(
             let weight = compute_effect_weight(
                 status_state.base_value,
                 status_state.duration,
+                status_state.max_duration,
                 status_state.escalation,
                 value_only,
             );
