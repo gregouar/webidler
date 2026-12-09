@@ -214,25 +214,28 @@ pub fn imbue(
         ));
     }
 
-    let item_base = items_store.get_item_base(item_specs)?;
-
-    let extracted_affix = soul_specs
-        .modifiers
-        .affixes
-        .first()
-        .ok_or(AppError::NotFound)?;
-
     let soul_affix_type = if soul_specs.categories.contains(&ItemCategory::Eldritch) {
         AffixType::Eldritch
     } else {
         AffixType::Soul
     };
 
+    let item_base = items_store.get_item_base(item_specs)?;
+
+    let mut extracted_affix = soul_specs
+        .modifiers
+        .affixes
+        .first()
+        .ok_or(AppError::NotFound)?
+        .clone();
+
+    extracted_affix.affix_type = soul_affix_type;
+
     let mut item_modifiers = item_specs.modifiers.clone();
     item_modifiers
         .affixes
         .retain(|roll| roll.affix_type != soul_affix_type);
-    item_modifiers.affixes.push(extracted_affix.clone());
+    item_modifiers.affixes.push(extracted_affix);
 
     if item_modifiers.rarity != ItemRarity::Unique {
         item_modifiers.rarity = ItemRarity::Masterwork;
