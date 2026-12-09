@@ -211,11 +211,11 @@
         "title"       : "Debilitating Fists",
         "base_cost"   : 1,
         "upgrade_cost": 1,
-        "max_level"   : 10,
+        "max_level"   : 20,
         "effects"     : [
           {
-            "value"        : 20,
-            "upgrade_value": 20,
+            "value"        : 10,
+            "upgrade_value": 10,
             "StatEffect"   : {
               "stat"    : {
                 "SuccessChance": {
