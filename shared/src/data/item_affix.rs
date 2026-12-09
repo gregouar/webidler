@@ -23,6 +23,7 @@ pub enum AffixType {
     Prefix,
     Suffix,
     Soul,
+    Eldritch,
     Unique,
     Upgrade,
 }

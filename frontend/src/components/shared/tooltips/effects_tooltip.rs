@@ -303,7 +303,7 @@ pub fn status_type_value_str(status_filter: &StatStatusFilter) -> String {
     } else if let Some(damage_type) = status_filter.damage_type {
         status_damage_type_str(damage_type).into()
     } else {
-        "Status Effects".to_string()
+        "Effects over Time".to_string()
     }
 }
 
@@ -313,7 +313,7 @@ fn is_empty_status_filter(status_filter: &StatStatusFilter) -> bool {
 
 pub(super) fn status_damage_type_str(damage_type: StatusDamageType) -> &'static str {
     match damage_type {
-        StatusDamageType::None => "Non-damaging Status Effects",
+        StatusDamageType::None => "Non-damaging Effects over Time",
         StatusDamageType::Any => damage_over_time_type_str(None),
         StatusDamageType::Physical => damage_over_time_type_str(Some(DamageType::Physical)),
         StatusDamageType::Fire => damage_over_time_type_str(Some(DamageType::Fire)),

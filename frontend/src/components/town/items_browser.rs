@@ -88,7 +88,7 @@ fn inventory_item_allowed(item: &ItemSpecs, eligibility: InventoryItemEligibilit
         InventoryItemEligibility::Imbue => {
             (matches!(
                 item.modifiers.rarity,
-                ItemRarity::Rare | ItemRarity::Masterwork
+                ItemRarity::Rare | ItemRarity::Masterwork | ItemRarity::Unique
             ) && !item.categories.contains(&ItemCategory::Soul)
                 && !item.categories.contains(&ItemCategory::Remnant))
                 || item.categories.contains(&ItemCategory::Soul)

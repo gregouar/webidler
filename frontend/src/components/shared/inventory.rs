@@ -74,7 +74,12 @@ pub fn Inventory(inventory: InventoryConfig, open: RwSignal<bool>) -> impl IntoV
         <MenuPanel open=open h_full=false center=false>
             <div class="relative w-full max-h-full flex justify-between gap-1 xl:gap-4 ">
                 <EquippedItemsCard inventory=inventory.clone() class:justify-self-end />
-                <BagCard inventory=inventory.clone() open=open sell_queue class:justify-self-start />
+                <BagCard
+                    inventory=inventory.clone()
+                    open=open
+                    sell_queue
+                    class:justify-self-start
+                />
             </div>
         </MenuPanel>
     }
@@ -543,12 +548,19 @@ fn BagCard(
                 }
 
                 <div class="flex items-center gap-1 xl:gap-2">
-                    {inventory.on_sell.clone().map(|on_sell| {
-                        view! {
-                            <SellAllButton sell_queue sell_reward busy on_sell=move |indexes| on_sell(indexes) />
-                        }
-                    })}
-                    <CloseButton on:click=move |_| open.set(false) />
+                    {inventory
+                        .on_sell
+                        .clone()
+                        .map(|on_sell| {
+                            view! {
+                                <SellAllButton
+                                    sell_queue
+                                    sell_reward
+                                    busy
+                                    on_sell=move |indexes| on_sell(indexes)
+                                />
+                            }
+                        })} <CloseButton on:click=move |_| open.set(false) />
                 </div>
             </div>
 
@@ -603,10 +615,7 @@ pub fn SellAllButton(
                 </span>
             </MenuButton>
             <Portal>
-                <div
-                    class="fixed z-50 pointer-events-none overflow-visible"
-                    style=reward_position
-                >
+                <div class="fixed z-50 pointer-events-none overflow-visible" style=reward_position>
                     <ResourceRewardOverlay reward=sell_reward />
                 </div>
             </Portal>
@@ -639,6 +648,7 @@ pub fn loot_filter_category_to_str(opt: Option<ItemCategory>) -> &'static str {
             Map => "Edict",
             Rune => "Rune",
             Soul => "Soul",
+            Eldritch => "Eldritch",
             Remnant => "Remnant",
         },
         None => "Any Category",

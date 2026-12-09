@@ -120,12 +120,17 @@ pub async fn post_delete_items(
     let mut item_indexes = payload.item_indexes;
     item_indexes.sort_by_key(|&i| i);
 
-    let gold_reward: NonNegative = Default::default();
+    let mut gold_reward: NonNegative = Default::default();
     let mut gems_reward: NonNegative = Default::default();
     for &item_index in item_indexes.iter().rev() {
         let item_specs = inventory_controller::remove_item_from_bag(&mut inventory, item_index)?;
-        // gold_reward +=
-        //     computations::item_gold_price(item_specs.modifiers.level, item_specs.modifiers.rarity);
+        gold_reward += computations::item_gold_price(
+            item_specs
+                .modifiers
+                .level
+                .min(character.max_area_level as u16),
+            item_specs.modifiers.rarity,
+        );
         gems_reward += computations::item_gems_price(
             item_specs.modifiers.level,
             item_specs.modifiers.rarity,

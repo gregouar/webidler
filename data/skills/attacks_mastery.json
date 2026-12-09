@@ -194,19 +194,6 @@
           }
         ]
       },
-      "crit_chance"       : {
-        "title"       : "Critical Hit Chance",
-        "base_cost"   : 1,
-        "upgrade_cost": 1,
-        "max_level"   : 10,
-        "effects"     : [
-          {
-            "value"        : 10,
-            "upgrade_value": 10,
-            "StatEffect"   : { "stat": {"CritChance": {}}, "modifier": "Increased" }
-          }
-        ]
-      },
       "crit_damage"       : {
         "title"       : "Critical Hit Damage",
         "base_cost"   : 2,
@@ -220,8 +207,30 @@
           }
         ]
       },
+      "debuff_chance"     : {
+        "title"       : "Debilitating Fists",
+        "base_cost"   : 1,
+        "upgrade_cost": 1,
+        "max_level"   : 20,
+        "effects"     : [
+          {
+            "value"        : 10,
+            "upgrade_value": 10,
+            "StatEffect"   : {
+              "stat"    : {
+                "SuccessChance": {
+                  "effect_type": { "ApplyStatus": {"debuff": true} },
+                  "skill_type" : "Attack"
+                }
+              },
+              "modifier": "Increased",
+              "scope"   : "Global"
+            }
+          }
+        ]
+      },
       "fangbreaker_stacks": {
-        "title"       : "Fangbreaker",
+        "title"       : "Unique Expertise",
         "base_cost"   : 1,
         "upgrade_cost": 1,
         "max_level"   : 20,
@@ -234,33 +243,28 @@
               "modifier": "Flat",
               "scope"   : "Global"
             }
+          },
+          {
+            "value"        : 5,
+            "upgrade_value": 5,
+            "StatEffect"   : {
+              "stat"    : { "StatusPower": {"status_id": "wolf_curse"} },
+              "modifier": "Flat",
+              "scope"   : "Global"
+            }
           }
         ]
       },
       "stun"              : {
         "title"       : "Way of the Open Hand",
         "base_cost"   : 5,
-        "upgrade_cost": 1,
-        "max_level"   : 6,
+        "upgrade_cost": 0,
+        "max_level"   : 1,
         "effects"     : [
           {
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : { "success_chance": 10, "ApplyStatus": {"status_id": "stun", "value": 1} }
-          },
-          {
-            "value"        : 0,
-            "upgrade_value": 2,
-            "StatEffect"   : {
-              "stat"    : {
-                "SuccessChance": {
-                  "skill_type" : null,
-                  "skill_id"   : null,
-                  "effect_type": { "ApplyStatus": {"status_id": "stun"} }
-                }
-              },
-              "modifier": "Flat"
-            }
           }
         ]
       }
@@ -1387,12 +1391,12 @@
       },
       "stack_damage": {
         "title"       : "Compound Explosion",
-        "base_cost"   : 20,
-        "upgrade_cost": 5,
-        "max_level"   : 1,
+        "base_cost"   : 4,
+        "upgrade_cost": 4,
+        "max_level"   : 10,
         "effects"     : [
           {
-            "value"        : 50,
+            "value"        : 10,
             "upgrade_value": 10,
             "StatEffect"   : {
               "stat"    : {

@@ -328,7 +328,9 @@ pub fn roll_base_affixes(base_item_id: &BaseItemId, base_item: &ItemBase) -> Vec
         .affixes
         .iter()
         .map(|(effect_id, effect_blueprint)| AffixRoll {
-            affix_type: if base_item.categories.contains(&ItemCategory::Soul) {
+            affix_type: if base_item.categories.contains(&ItemCategory::Eldritch) {
+                AffixType::Eldritch
+            } else if base_item.categories.contains(&ItemCategory::Soul) {
                 AffixType::Soul
             } else if effect_blueprint.is_unique {
                 AffixType::Unique
@@ -440,7 +442,11 @@ pub fn remove_affix(
     let affixes_amount = match affix_type {
         AffixType::Prefix => prefixes_amount,
         AffixType::Suffix => suffixes_amount,
-        AffixType::Base | AffixType::Unique | AffixType::Upgrade | AffixType::Soul => 0,
+        AffixType::Base
+        | AffixType::Unique
+        | AffixType::Upgrade
+        | AffixType::Soul
+        | AffixType::Eldritch => 0,
     };
 
     let affix_subindex = rng::random_range(0..affixes_amount).unwrap_or_default();
