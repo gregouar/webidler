@@ -496,7 +496,7 @@
       "reward_picks": 0,
       "reward_slots": 1,
       "max_power_shard_level": null,
-      "replace_area_id": null,
+      "replace_area_id": "castle_music.json",
       "reward_loot_table": "edict_music.json"
     },
     "ignore_quality": true,
@@ -591,6 +591,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
