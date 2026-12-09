@@ -1,8 +1,10 @@
+use std::collections::HashMap;
+
 use crate::{
     data::{
         area::AreaLevel,
         item::{ItemBase, ItemCategory, ItemModifiers, ItemRarity, ItemSpecs},
-        item_affix::{AffixType, ItemAffix},
+        item_affix::{AffixType, ItemAffix, ItemAffixBlueprint},
         values::NonNegative,
     },
     http::client::ForgeAffixOperation,
@@ -153,4 +155,36 @@ pub fn temper_item_price(
     (!item_base.ignore_quality && quality < MAX_TEMPERED_ITEM_QUALITY)
         .then(|| ((f64::from(quality) / 5.0).floor() + 1.0).powi(2))
         .map(Into::into)
+}
+
+pub fn can_imbue(item: &ItemSpecs) -> bool {
+    matches!(
+        item.modifiers.rarity,
+        ItemRarity::Rare | ItemRarity::Masterwork | ItemRarity::Unique
+    ) && !item.categories.contains(&ItemCategory::Soul)
+        && !item.categories.contains(&ItemCategory::Remnant)
+}
+
+pub fn is_compatible_soul(
+    affixes_table: &HashMap<String, ItemAffixBlueprint>,
+    item: &ItemSpecs,
+    soul: &ItemSpecs,
+) -> bool {
+    can_imbue(item)
+        && soul.categories.contains(&ItemCategory::Soul)
+        && soul.categories.is_superset(&item.categories)
+        && soul.affixes.len() == 1
+        && soul.affixes.first().is_some_and(|soul_affix| {
+            soul_affix.base_item_id.is_some()
+                || !item.affixes.iter().any(|affix| {
+                    let affix_family = affixes_table.get(&affix.affix_id).map(|a| &a.family);
+                    let soul_affix_family =
+                        affixes_table.get(&soul_affix.affix_id).map(|a| &a.family);
+
+                    affix.affix_type != AffixType::Soul && soul_affix_family == affix_family
+                })
+        })
+        && (item.modifiers.rarity != ItemRarity::Unique
+            || soul.categories.contains(&ItemCategory::Eldritch))
+    // .is_some_and(|affix| item.can_replace_soul_affix(affix))
 }

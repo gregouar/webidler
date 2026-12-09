@@ -1312,23 +1312,27 @@ pub fn ImbueDetails(
         selected_item.with(|selected_item| {
             selected_soul.with(|selected_soul| match (selected_item, selected_soul) {
                 (SelectedItem::InMarket(item), SelectedItem::InMarket(soul)) => {
-                    soul.item_specs
-                        .categories
-                        .is_superset(&item.item_specs.categories)
-                        && soul.item_specs.affixes.first().is_some_and(|soul_affix| {
-                            soul_affix.base_item_id.is_some()
-                                || !item.item_specs.affixes.iter().any(|affix| {
-                                    let item_affixes = data_context.item_affixes.read_untracked();
-                                    let affix_family =
-                                        item_affixes.get(&affix.affix_id).map(|a| &a.family);
-                                    let soul_affix_family =
-                                        item_affixes.get(&soul_affix.affix_id).map(|a| &a.family);
+                    data_context.item_affixes.with(|item_affixes| {
+                        forge::is_compatible_soul(item_affixes, &item.item_specs, &soul.item_specs)
+                    })
 
-                                    affix.affix_type != AffixType::Soul
-                                        && soul_affix_family == affix_family
-                                }) && (item.item_specs.modifiers.rarity != ItemRarity::Unique
-                                    || soul.item_specs.categories.contains(&ItemCategory::Eldritch))
-                        })
+                    // soul.item_specs
+                    //     .categories
+                    //     .is_superset(&item.item_specs.categories)
+                    //     && soul.item_specs.affixes.first().is_some_and(|soul_affix| {
+                    //         soul_affix.base_item_id.is_some()
+                    //             || !item.item_specs.affixes.iter().any(|affix| {
+                    //                 let item_affixes = data_context.item_affixes.read_untracked();
+                    //                 let affix_family =
+                    //                     item_affixes.get(&affix.affix_id).map(|a| &a.family);
+                    //                 let soul_affix_family =
+                    //                     item_affixes.get(&soul_affix.affix_id).map(|a| &a.family);
+
+                    //                 affix.affix_type != AffixType::Soul
+                    //                     && soul_affix_family == affix_family
+                    //             }) && (item.item_specs.modifiers.rarity != ItemRarity::Unique
+                    //                 || soul.item_specs.categories.contains(&ItemCategory::Eldritch))
+                    //     })
                 }
                 _ => false,
             })

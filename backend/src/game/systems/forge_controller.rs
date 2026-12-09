@@ -1,5 +1,5 @@
 use shared::data::{
-    forge::{self, MAX_TEMPERED_ITEM_QUALITY},
+    forge::{self, MAX_TEMPERED_ITEM_QUALITY, is_compatible_soul},
     item::{AffixRoll, ItemCategory, ItemModifiers, ItemRarity, ItemSpecs},
     item_affix::AffixType,
 };
@@ -114,37 +114,6 @@ pub fn can_sacrifice(item: &ItemSpecs) -> bool {
     item.modifiers.rarity == ItemRarity::Rare && item.modifiers.count_presuffixes() == 4
 }
 
-pub fn can_imbue(item: &ItemSpecs) -> bool {
-    matches!(
-        item.modifiers.rarity,
-        ItemRarity::Rare | ItemRarity::Masterwork
-    ) && !item.categories.contains(&ItemCategory::Soul)
-        && !item.categories.contains(&ItemCategory::Remnant)
-}
-
-pub fn is_compatible_soul(items_store: &ItemsStore, item: &ItemSpecs, soul: &ItemSpecs) -> bool {
-    can_imbue(item)
-        && soul.categories.contains(&ItemCategory::Soul)
-        && soul.categories.is_superset(&item.categories)
-        && soul.affixes.len() == 1
-        && soul.affixes.first().is_some_and(|soul_affix| {
-            soul_affix.base_item_id.is_some()
-                || !item.affixes.iter().any(|affix| {
-                    let affix_family = items_store
-                        .affixes_table
-                        .get(&affix.affix_id)
-                        .map(|a| &a.family);
-                    let soul_affix_family = items_store
-                        .affixes_table
-                        .get(&soul_affix.affix_id)
-                        .map(|a| &a.family);
-
-                    affix.affix_type != AffixType::Soul && soul_affix_family == affix_family
-                })
-        })
-    // .is_some_and(|affix| item.can_replace_soul_affix(affix))
-}
-
 pub fn sacrifice(items_store: &ItemsStore, item: &ItemSpecs) -> Result<ItemSpecs, AppError> {
     if !can_sacrifice(item) {
         return Err(AppError::UserError(
@@ -239,7 +208,7 @@ pub fn imbue(
     item_specs: &ItemSpecs,
     soul_specs: &ItemSpecs,
 ) -> Result<ItemSpecs, AppError> {
-    if !is_compatible_soul(items_store, item_specs, soul_specs) {
+    if !is_compatible_soul(&items_store.affixes_table, item_specs, soul_specs) {
         return Err(AppError::UserError(
             "Item and Soul are not compatible".to_string(),
         ));
@@ -253,12 +222,21 @@ pub fn imbue(
         .first()
         .ok_or(AppError::NotFound)?;
 
+    let soul_affix_type = if soul_specs.categories.contains(&ItemCategory::Eldritch) {
+        AffixType::Eldritch
+    } else {
+        AffixType::Soul
+    };
+
     let mut item_modifiers = item_specs.modifiers.clone();
     item_modifiers
         .affixes
-        .retain(|roll| roll.affix_type != AffixType::Soul);
+        .retain(|roll| roll.affix_type != soul_affix_type);
     item_modifiers.affixes.push(extracted_affix.clone());
-    item_modifiers.rarity = ItemRarity::Masterwork;
+
+    if item_modifiers.rarity != ItemRarity::Unique {
+        item_modifiers.rarity = ItemRarity::Masterwork;
+    }
 
     Ok(items_controller::create_item_specs(
         items_store,
