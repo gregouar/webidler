@@ -49,7 +49,18 @@
         "max_stacks": 1,
         "effects"   : [
             {
-                "StatModifier": { "stat": {"SuccessChance": {}}, "debuff": true },
+                "StatModifier": {
+                    "stat"  : { "SuccessChance": {"skill_type": "Attack"} },
+                    "debuff": true
+                },
+                "value"       : 100,
+                "modifier"    : "Percent"
+            },
+            {
+                "StatModifier": {
+                    "stat"  : { "SuccessChance": {"skill_type": "Spell"} },
+                    "debuff": true
+                },
                 "value"       : 100,
                 "modifier"    : "Percent"
             },

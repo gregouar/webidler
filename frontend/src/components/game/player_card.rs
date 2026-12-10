@@ -157,7 +157,7 @@ pub fn PlayerCard() -> impl IntoView {
     let just_evaded =
         Memo::new(move |_| game_context.player_state.read().character_state.just_evaded);
 
-    let moving_status_id = StatusId::from("0_moving");
+    let moving_status_id = StatusId::from("zz_moving");
     let statuses = Signal::derive(move || {
         let player_state = game_context.player_state.read();
         let mut statuses = player_state.character_state.statuses.clone();

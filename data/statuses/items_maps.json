@@ -8,7 +8,16 @@
         "effects"   : [
             {
                 "StatModifier": {
-                    "stat"    : { "SuccessChance": {"skill_type": null, "effect_type": null} },
+                    "stat"    : { "SuccessChance": {"skill_type": "Attack", "effect_type": null} },
+                    "modifier": "Increased",
+                    "debuff"  : true
+                },
+                "value"       : 5,
+                "modifier"    : "Flat"
+            },
+            {
+                "StatModifier": {
+                    "stat"    : { "SuccessChance": {"skill_type": "Spell", "effect_type": null} },
                     "modifier": "Increased",
                     "debuff"  : true
                 },
