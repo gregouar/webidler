@@ -108,7 +108,7 @@ pub fn PetsPanel(
                     </div>
                 </CardHeader>
                 <CardInset class="min-h-0 overflow-y-auto">
-                    <div class="grid grid-cols-2 gap-2 xl:grid-cols-3">
+                    <div class="grid grid-cols-3 gap-2">
                         <For
                             each=move || buttons.get_value()
                             key=|(button, _)| *button

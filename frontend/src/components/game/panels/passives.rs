@@ -71,7 +71,11 @@ pub fn PassivesPanel(open: RwSignal<bool>) -> impl IntoView {
                         <div class="flex-1" />
 
                         <span class="flex text-sm xl:text-base text-zinc-400 gap-1">
-                            "Remaining Points: " <NumberInset>
+                            <span class="inline xl:hidden">"Remaining:"</span>
+                            <span class="hidden xl:inline font-variant:small-caps">
+                                "Remaining Points: "
+                            </span>
+                            <NumberInset>
                                 <div class="w-[2ch] font-semibold text-white text-right">
                                     {move || {
                                         game_context.player_resources.read().passive_points
@@ -179,7 +183,8 @@ fn AutoButton(highlighted_node: RwSignal<Option<PassiveNodeId>>) -> impl IntoVie
                         }
                         disabled
                     >
-                        "Auto Assign"
+                        <span class="inline xl:hidden">"Auto"</span>
+                        <span class="hidden xl:inline font-variant:small-caps">"Auto Assign"</span>
                     </MenuButton>
                 </PetAutomation>
             </StaticTooltip>
@@ -242,7 +247,8 @@ fn ExportButton() -> impl IntoView {
 
     view! {
         <MenuButton on:click=try_export disabled>
-            "Export Build"
+            <span class="inline xl:hidden">"Export"</span>
+            <span class="hidden xl:inline font-variant:small-caps">"Export Build"</span>
         </MenuButton>
     }
 }
