@@ -3,7 +3,7 @@ use backend_shared::signature::HmacKey;
 use futures::future::join_all;
 use indexmap::IndexMap;
 use std::{
-    collections::{HashMap, HashSet},
+    collections::{BTreeMap, HashMap, HashSet},
     fmt::Debug,
     hash::Hash,
     path::{Path, PathBuf},
@@ -16,6 +16,7 @@ use shared::data::{
     cosmetics::CosmeticType,
     grind::QuestReward,
     item::ItemCategory,
+    item_affix::affix_group_id,
     monster::MonsterSpecs,
     passive::PassivesTreeSpecs,
     pets::PetSpecs,
@@ -320,25 +321,8 @@ fn verify_store_integrity(master_store: &MasterStore) -> Result<()> {
         }
     }
 
-    // for (item_id, item) in master_store.items_store.items.iter() {
-    //     let Some(map_specs) = &item.map_specs else {
-    //         continue;
-    //     };
-
-    //     for loot_table_id in map_specs
-    //         .loot_tables
-    //         .iter()
-    //         .chain(map_specs.reward_loot_table.iter())
-    //     {
-    //         if !master_store.loot_tables_store.contains_key(loot_table_id) {
-    //             errors.push(anyhow!(
-    //                 "Missing loot table '{}' referenced by map item '{}'",
-    //                 loot_table_id,
-    //                 item_id
-    //             ));
-    //         }
-    //     }
-    // }
+    verify_map_area_references(master_store, &mut errors);
+    verify_affix_group_tiers(&master_store.items_store, &mut errors);
 
     for (area_id, area) in master_store.area_blueprints_store.iter() {
         let Some(quest) = &area.specs.quest else {
@@ -482,6 +466,52 @@ fn verify_store_integrity(master_store: &MasterStore) -> Result<()> {
                 .collect::<Vec<_>>()
                 .join("\n")
         ))
+    }
+}
+
+fn verify_map_area_references(master_store: &MasterStore, errors: &mut Vec<anyhow::Error>) {
+    for (item_id, item) in master_store.items_store.items.iter() {
+        let Some(map_specs) = &item.map_specs else {
+            continue;
+        };
+
+        for (field, area_id) in [
+            ("area_id", &map_specs.area_id),
+            ("replace_area_id", &map_specs.replace_area_id),
+        ] {
+            if let Some(area_id) = area_id
+                && !master_store.area_blueprints_store.contains_key(area_id)
+            {
+                errors.push(anyhow!(
+                    "Map item '{item_id}' has unknown {field} '{area_id}'"
+                ));
+            }
+        }
+    }
+}
+
+fn verify_affix_group_tiers(items_store: &ItemsStore, errors: &mut Vec<anyhow::Error>) {
+    let mut affixes_by_group_and_tier = BTreeMap::<_, Vec<_>>::new();
+
+    for (affix_id, affix) in &items_store.affixes_table {
+        affixes_by_group_and_tier
+            .entry((affix_group_id(affix_id), affix.tier))
+            .or_default()
+            .push((affix_id.as_str(), affix.affix_type));
+    }
+
+    for ((group_id, tier), mut affixes) in affixes_by_group_and_tier {
+        if affixes.windows(2).any(|pair| pair[0].1 != pair[1].1) {
+            affixes.sort_unstable();
+            let definitions = affixes
+                .iter()
+                .map(|(affix_id, affix_type)| format!("{affix_id} ({affix_type:?})"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            errors.push(anyhow!(
+                "Affix group '{group_id}' has conflicting affix types for tier {tier}: {definitions}"
+            ));
+        }
     }
 }
 
