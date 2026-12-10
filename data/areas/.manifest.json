@@ -4,10 +4,10 @@
     "areas": [
       "training.json",        "inn_basement.json",    "inn_basement_2.json",  "forest.json",
       "forest_mosquito.json", "witch_lair.json",      "witch_lair_2.json",    "castle.json",
-      "island.json",          "island_treasure.json", "peaks.json",           "peaks_dragon.json",
-      "yokai.json",           "yokai_ghosts.json",    "desert.json",          "desert_mummy.json",
-      "farwest.json",         "farwest_wanted.json",  "mythos.json",          "mythos_stars.json",
-      "chaos.json",           "chaos_gold.json"
+      "castle_music.json",    "island.json",          "island_treasure.json", "peaks.json",
+      "peaks_dragon.json",    "yokai.json",           "yokai_ghosts.json",    "desert.json",
+      "desert_mummy.json",    "farwest.json",         "farwest_wanted.json",  "mythos.json",
+      "mythos_stars.json",    "chaos.json",           "chaos_gold.json"
     ]
   }
 }
