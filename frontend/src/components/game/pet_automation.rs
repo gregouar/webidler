@@ -12,6 +12,7 @@ pub const PET_CLICK_DELAY_MS: u64 = 1000;
 pub fn PetAutomation(
     pet_button: PetButton,
     #[prop(default = false)] flipped: bool,
+    #[prop(default = false)] centered: bool,
     callback: Callback<()>,
     #[prop(into)] disabled: Signal<bool>,
     children: Children,
@@ -45,7 +46,7 @@ pub fn PetAutomation(
 
     view! {
         <div class="relative" class:button-auto-pressed=pet_clicking>
-            <AssignedPet pet_button flipped pressed=Signal::from(pet_clicking) />
+            <AssignedPet pet_button flipped centered pressed=Signal::from(pet_clicking) />
             {children()}
         </div>
     }
@@ -55,6 +56,7 @@ pub fn PetAutomation(
 pub fn AssignedPet(
     pet_button: PetButton,
     #[prop(default = false)] flipped: bool,
+    #[prop(default = false)] centered: bool,
     #[prop(default = Signal::derive(|| false), into)] pressed: Signal<bool>,
 ) -> impl IntoView {
     let game_context: GameContext = expect_context();
@@ -69,10 +71,32 @@ pub fn AssignedPet(
                 .map(|pet_id| {
                     view! {
                         <div class=move || {
+                            let horizontal_position = if flipped {
+                                "left-0 xl:left-1"
+                            } else {
+                                "right-0 xl:right-1"
+                            };
+                            let vertical_position = if centered {
+                                "top-1/2"
+                            } else {
+                                "bottom-0 xl:bottom-1"
+                            };
+                            let vertical_translation = if centered {
+                                if pressed.get() {
+                                    "translate-y-[calc(-50%_+_2px)]"
+                                } else {
+                                    "-translate-y-1/2"
+                                }
+                            } else if pressed.get() {
+                                "translate-y-[2px]"
+                            } else {
+                                ""
+                            };
                             format!(
-                                "pointer-events-none absolute z-2 bottom-0 xl:bottom-1 transition-transform duration-300 {} {}",
-                                if pressed.get() { "translate-y-[2px]" } else { "" },
-                                if flipped { "left-0 xl:left-1" } else { "right-0 xl:right-1" },
+                                "pointer-events-none absolute z-2 transition-transform duration-300 {} {} {}",
+                                horizontal_position,
+                                vertical_position,
+                                vertical_translation,
                             )
                         }>
                             <PetSprite pet_id flipped tooltip=false />

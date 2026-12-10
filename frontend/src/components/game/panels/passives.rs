@@ -164,6 +164,7 @@ fn AutoButton(highlighted_node: RwSignal<Option<PassiveNodeId>>) -> impl IntoVie
                         move |_| assign_nodes(1)
                     })
                     disabled=disabled
+                    centered=true
                 >
                     <MenuButton
                         on:click={
