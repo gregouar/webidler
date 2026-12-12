@@ -1750,7 +1750,10 @@
           {
             "value"        : 3,
             "upgrade_value": 3,
-            "StatEffect"   : { "modifier": "Increased", "stat": {"Speed": {}} }
+            "StatEffect"   : {
+              "modifier": "Increased",
+              "stat"    : { "Speed": {"skill_id": "taunt"} }
+            }
           }
         ]
       },
