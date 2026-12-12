@@ -133,7 +133,7 @@
         ]
     },
     "drake_voyage"      : {
-        "name"      : "Zael's Voyage",
+        "name"      : "Zael's Voyage Blessing",
         "icon"      : "statuses/dragon_spiral.svg",
         "debuff"    : false,
         "duration"  : 50,

@@ -81,6 +81,19 @@ pub fn LootQueue() -> impl IntoView {
     };
 
     let hover_lock = RwSignal::new(None);
+    Effect::new(move || {
+        if let Some(hovered_identifier) = hover_lock.get() {
+            let still_active = game_context.queued_loot.with(|queue| {
+                queue.iter().any(|loot| {
+                    loot.identifier == hovered_identifier && !loot.state.has_disappeared()
+                })
+            });
+            if !still_active {
+                // A card can disappear without firing mouseleave.
+                hover_lock.set(None);
+            }
+        }
+    });
 
     let loot_state = move |loot_identifier| {
         game_context

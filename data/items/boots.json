@@ -318,6 +318,7 @@
           "status_id": "bleed",
           "damage_type": null,
           "debuff": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -541,6 +542,7 @@
               "status_id": "storm_claquettes",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },
@@ -955,6 +957,7 @@
                 "status_id": "blizzard_vulnerability",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1143,6 +1146,7 @@
                 "status_id": null,
                 "damage_type": "Poison",
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1165,6 +1169,7 @@
           "status_id": null,
           "damage_type": "Poison",
           "debuff": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -1175,7 +1180,7 @@
         "target": "Me",
         "modifiers": [],
         "trigger_propagate": false,
-        "skill_type": "Other",
+        "skill_type": "Blessing",
         "skill_range": "Melee",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -1537,6 +1542,7 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1655,6 +1661,7 @@
               "status_id": "madness",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },

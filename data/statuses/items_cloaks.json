@@ -18,7 +18,7 @@
         ]
     },
     "backstab_cloak": {
-        "name"      : "Backstabbing",
+        "name"      : "Blessing of Shadows",
         "icon"      : "statuses/cowled.svg",
         "debuff"    : false,
         "duration"  : 60,
