@@ -286,6 +286,7 @@
                     "status_id": "poison",
                     "damage_type": null,
                     "debuff": null,
+                    "is_permanent": null,
                     "skill_type": "Attack",
                     "skill_id": null,
                     "min_max": null
@@ -299,6 +300,7 @@
                       "status_id": "open_wound",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0
                     }
@@ -309,6 +311,72 @@
             "modifier": "More",
             "scope": "Global",
             "value": 50.0
+          },
+          {
+            "stat": {
+              "SkillConditionalModifier": {
+                "stat": {
+                  "StatusEscalation": {
+                    "status_id": "poison",
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null,
+                    "skill_type": "Attack",
+                    "skill_id": null
+                  }
+                },
+                "skill_type": null,
+                "skill_id": null,
+                "conditions": [
+                  {
+                    "StatusStacks": {
+                      "status_id": "open_wound",
+                      "damage_type": null,
+                      "debuff": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "min_stacks": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": 50.0
+          },
+          {
+            "stat": {
+              "SkillConditionalModifier": {
+                "stat": {
+                  "StatusDuration": {
+                    "status_id": "poison",
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null,
+                    "skill_type": "Attack",
+                    "skill_id": null
+                  }
+                },
+                "skill_type": null,
+                "skill_id": null,
+                "conditions": [
+                  {
+                    "StatusStacks": {
+                      "status_id": "open_wound",
+                      "damage_type": null,
+                      "debuff": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "min_stacks": 0
+                    }
+                  }
+                ]
+              }
+            },
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": 5.0
           }
         ],
         "is_unique": true
@@ -540,6 +608,7 @@
                 "status_id": "open_wound",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -596,6 +665,7 @@
                       "status_id": "open_wound",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0
                     }
@@ -845,6 +915,7 @@
                 "status_id": "poison",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -919,6 +990,7 @@
                       "status_id": "sickening_concoction",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0,
                       "not": false,
@@ -1069,6 +1141,7 @@
                     "status_id": "sickening_concoction",
                     "damage_type": null,
                     "debuff": null,
+                    "is_permanent": null,
                     "skill_type": null,
                     "min_stacks": 0,
                     "not": false,
@@ -1201,6 +1274,7 @@
                 "status_id": null,
                 "damage_type": "Any",
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1440,6 +1514,7 @@
               "status_id": null,
               "damage_type": "Any",
               "debuff": null,
+              "is_permanent": null,
               "skill_type": null,
               "skill_id": null,
               "min_max": null
@@ -1556,6 +1631,7 @@
                 "status_id": "double_strike_feint",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1818,6 +1894,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": "Curse",
                 "skill_id": null,
                 "min_max": null
@@ -1841,6 +1918,7 @@
                 "status_id": null,
                 "damage_type": "Any",
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1876,6 +1954,7 @@
                       "status_id": "blessing_gold",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0,
                       "not": false,
@@ -2022,6 +2101,7 @@
               "status_id": null,
               "damage_type": "Any",
               "debuff": null,
+              "is_permanent": null,
               "skill_type": null,
               "skill_id": null,
               "min_max": null
@@ -2307,6 +2387,7 @@
               "status_id": "desert_whip",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": -100.0,
               "modifier": "Percent"
             },
@@ -2521,6 +2602,7 @@
                 "status_id": "spark_crit_vuln",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -2551,6 +2633,7 @@
                 "status_id": "spark_crit_vuln",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "min_stacks": 5,
                 "not": false,
@@ -2597,6 +2680,7 @@
                 "status_id": "spark_crit_vuln",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null
               }
             },
@@ -2634,6 +2718,7 @@
               "status_id": "spark_crit_vuln",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": -100.0,
               "modifier": "Percent"
             },
@@ -2664,18 +2749,18 @@
             },
             "ignore_stat_effects": [
               {
-                "CritDamage": {
-                  "skill_type": "Attack",
-                  "skill_id": null
-                }
-              },
-              {
                 "Damage": {
                   "skill_type": "Attack",
                   "skill_id": null,
                   "damage_type": "Storm",
                   "min_max": null,
                   "is_hit": null
+                }
+              },
+              {
+                "CritDamage": {
+                  "skill_type": "Attack",
+                  "skill_id": null
                 }
               },
               {
