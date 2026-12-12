@@ -118,6 +118,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": "Curse",
                 "skill_id": null,
                 "min_max": null
@@ -173,6 +174,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": "Curse",
                 "min_stacks": 0,
                 "not": false,
@@ -277,6 +279,7 @@
               "status_id": null,
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "skill_type": "Curse",
               "skill_id": null,
               "min_max": null
@@ -625,6 +628,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -647,6 +651,7 @@
                 "status_id": "bleed",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -797,6 +802,7 @@
               "status_id": null,
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "skill_type": null,
               "skill_id": null
             }
@@ -899,6 +905,7 @@
                 "status_id": null,
                 "damage_type": "Poison",
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -978,6 +985,7 @@
           "status_id": null,
           "damage_type": "Poison",
           "debuff": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": null,
           "is_max_stacks": null,
@@ -1015,19 +1023,21 @@
             },
             "ignore_stat_effects": [
               {
-                "StatusEscalation": {
+                "StatusDuration": {
                   "status_id": null,
                   "damage_type": null,
                   "debuff": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null
                 }
               },
               {
-                "StatusDuration": {
+                "StatusEscalation": {
                   "status_id": null,
                   "damage_type": null,
                   "debuff": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -1046,6 +1056,7 @@
                   "status_id": null,
                   "damage_type": null,
                   "debuff": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null,
                   "min_max": null
@@ -1488,6 +1499,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": true,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1781,6 +1793,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": "Curse",
                 "skill_id": null,
                 "min_max": null
@@ -1861,7 +1874,7 @@
     "triggers": [
       {
         "OnTick": {
-          "tick_interval": 10,
+          "tick_interval": 5,
           "conditions": [
             "NotLowLife"
           ]
@@ -1889,6 +1902,7 @@
               "status_id": "hunger",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },
@@ -1915,7 +1929,18 @@
               "avoidable": null,
               "replace_on_value_only": false
             },
-            "ignore_stat_effects": [],
+            "ignore_stat_effects": [
+              {
+                "StatusDuration": {
+                  "status_id": null,
+                  "damage_type": null,
+                  "debuff": null,
+                  "is_permanent": null,
+                  "skill_type": null,
+                  "skill_id": null
+                }
+              }
+            ],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
@@ -2062,6 +2087,7 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -2107,6 +2133,7 @@
                       "status_id": "madness",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0
                     }

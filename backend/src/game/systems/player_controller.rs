@@ -8,7 +8,7 @@ use shared::{
         area::{AreaSpecs, AreaState, AreaThreat},
         character::{CharacterId, CharacterSize},
         item::{ItemSlot, ItemSpecs},
-        modifier::{BaseModifiableValue, Modifier},
+        modifier::BaseModifiableValue,
         monster::{MonsterRarity, MonsterSpecs},
         player::{
             PlayerBaseSkill, PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs,
@@ -185,7 +185,7 @@ pub fn reward_player(
 ) -> (NonNegative, NonNegative) {
     let gold_reward = if area_specs.can_reward_gold() {
         let mut gold_reward = monster_specs.gold_reward;
-        gold_reward.apply_modifier(player_specs.gold_find.get() - 100.0, Modifier::More);
+        gold_reward.base_mut(|gold| gold * player_specs.gold_find.get() * 0.1);
         *gold_reward
     } else {
         Default::default()

@@ -62,17 +62,17 @@
         "name"      : "Curse of Hunger",
         "icon"      : "statuses/hunger.svg",
         "debuff"    : false,
-        "duration"  : 15,
+        "duration"  : 10,
         "max_stacks": 50,
         "effects"   : [
             {
                 "StatModifier": {"stat": "LifeRegen", "modifier": "Flat", "debuff": true},
-                "value"       : 10,
+                "value"       : 5,
                 "modifier"    : "Flat"
             },
             {
                 "StatModifier": { "stat": {"Damage": {}}, "modifier": "More", "debuff": false },
-                "value"       : 30,
+                "value"       : 20,
                 "modifier"    : "Percent"
             }
         ]
