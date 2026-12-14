@@ -21,7 +21,7 @@ use shared::data::{
     stat_effect::{
         DamageMap, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
         StatConverterSpecs, StatEffect, StatSkillEffectType, StatStatusFilter, StatType,
-        compare_options,
+        StatusDamageType, compare_options,
     },
     trigger::TriggerEffect,
     values::{Damage, NonNegative},
@@ -1748,10 +1748,14 @@ pub(super) fn into_stat_skill_effect_type(
         SkillEffectType::FlatDamage { .. } => Some(StatSkillEffectType::FlatDamage {}),
         SkillEffectType::ApplyStatus { status_id, .. } => {
             let status_specs = statuses_store.get(status_id)?;
+            let damage_type = match status_specs.damage_type {
+                Some(damage_type) => damage_type.into(),
+                None => StatusDamageType::None,
+            };
             Some(StatSkillEffectType::ApplyStatus {
                 status_filter: StatStatusFilter {
                     status_id: Some(status_id.clone()),
-                    damage_type: status_specs.damage_type.map(Into::into),
+                    damage_type: Some(damage_type),
                     debuff: Some(status_specs.debuff),
                     is_permanent: Some(status_specs.is_permanent()),
                 },
