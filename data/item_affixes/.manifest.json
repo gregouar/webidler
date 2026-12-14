@@ -13,7 +13,7 @@
       "life_suffixes.json",             "mana_prefixes.json",             "mana_suffixes.json",
       "remnant_affixes.json",           "resistance_suffixes.json",       "shield_prefixes.json",
       "shield_suffixes.json",           "skill_damage_suffixes.json",     "speed_prefixes.json",
-      "spell_suffixes.json"
+      "spell_suffixes.json",            "status_suffixes.json"
     ]
   }
 }

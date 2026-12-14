@@ -20,7 +20,8 @@ use shared::data::{
     },
     stat_effect::{
         DamageMap, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
-        StatConverterSpecs, StatEffect, StatSkillEffectType, StatType, compare_options,
+        StatConverterSpecs, StatEffect, StatSkillEffectType, StatStatusFilter, StatType,
+        StatusDamageType, compare_options,
     },
     trigger::TriggerEffect,
     values::{Damage, NonNegative},
@@ -309,6 +310,7 @@ fn weapon_skill_effect(
                 },
                 crit_damage: weapon_specs.crit_damage.as_new_base(),
                 unblockable: false,
+                block_bypass: Default::default(),
                 armor_penetration: Default::default(),
                 item_slot: Some(item_slot),
             },
@@ -343,6 +345,7 @@ fn weapon_skill_effect(
                 max_stacks: None,
                 // damage_type: None,
                 avoidable: None,
+                evade_bypass: Default::default(),
                 replace_on_value_only: false,
                 computed_status_triggers: None,
             },
@@ -982,6 +985,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
         escalation,
         max_stacks,
         avoidable,
+        evade_bypass: _,
         // damage_type,
         replace_on_value_only: _,
         computed_status_triggers: _,
@@ -1430,8 +1434,9 @@ pub fn apply_stat_effect_on_skill_effect(
             crit_chance,
             crit_damage,
             unblockable,
+            block_bypass,
             armor_penetration: _,
-            item_slot: _,
+            item_slot,
         } => {
             for damage_type in DamageType::iter().filter(|d| *d != DamageType::Poison) {
                 let value = damage.entry(damage_type).or_default();
@@ -1501,6 +1506,16 @@ pub fn apply_stat_effect_on_skill_effect(
                 *unblockable = *stat_unblockable;
             }
 
+            if let StatType::BlockBypass {
+                skill_filter,
+                item_slot: stat_item_slot,
+            } = &effect.stat
+                && skill_filter.is_match_with_skill(skill_type, skill_id)
+                && compare_options(stat_item_slot, item_slot)
+            {
+                block_bypass.apply_effect(effect);
+            }
+
             for (damage_type, value) in damage.iter() {
                 damage_factors.insert(damage_type, value.max.factor());
             }
@@ -1515,6 +1530,7 @@ pub fn apply_stat_effect_on_skill_effect(
             max_stacks,
             // damage_type: skill_damage_type,
             avoidable,
+            evade_bypass,
             replace_on_value_only: _,
             computed_status_triggers: _,
         } => {
@@ -1674,6 +1690,16 @@ pub fn apply_stat_effect_on_skill_effect(
                 *avoidable = Some(*stat_avoidable);
             }
 
+            if let StatType::EvadeBypass {
+                skill_filter,
+                damage_type,
+            } = &effect.stat
+                && skill_filter.is_match_with_skill(skill_type, skill_id)
+                && compare_options(damage_type, &status_specs.damage_type)
+            {
+                evade_bypass.apply_effect(effect);
+            }
+
             *value_factor = value.max.factor();
         }
         SkillEffectType::RefreshStatus { .. } => {}
@@ -1722,9 +1748,17 @@ pub(super) fn into_stat_skill_effect_type(
         SkillEffectType::FlatDamage { .. } => Some(StatSkillEffectType::FlatDamage {}),
         SkillEffectType::ApplyStatus { status_id, .. } => {
             let status_specs = statuses_store.get(status_id)?;
+            let damage_type = match status_specs.damage_type {
+                Some(damage_type) => damage_type.into(),
+                None => StatusDamageType::None,
+            };
             Some(StatSkillEffectType::ApplyStatus {
-                status_id: Some(status_id.clone()),
-                debuff: Some(status_specs.debuff),
+                status_filter: StatStatusFilter {
+                    status_id: Some(status_id.clone()),
+                    damage_type: Some(damage_type),
+                    debuff: Some(status_specs.debuff),
+                    is_permanent: Some(status_specs.is_permanent()),
+                },
             })
         }
         SkillEffectType::RefreshStatus { .. } => Some(StatSkillEffectType::RefreshStatus),

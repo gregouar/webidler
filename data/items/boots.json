@@ -243,7 +243,7 @@
   "leech_boots": {
     "name": "Groundleeches",
     "icon": "items/boots/leech_boots.webp",
-    "description": "They cling to the earth, drinking whatever magic-tainted blood spills upon it.",
+    "description": "They cling to the earth, drinking whatever blood spills upon it.",
     "slot": "Boots",
     "extra_slots": [],
     "categories": [
@@ -314,7 +314,7 @@
     "triggers": [
       {
         "OnApplyStatus": {
-          "skill_type": "Spell",
+          "skill_type": null,
           "status_id": "bleed",
           "damage_type": null,
           "debuff": null,

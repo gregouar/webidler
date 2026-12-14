@@ -20,7 +20,8 @@ use shared::data::{
 use crate::components::{
     data_context::DataContext,
     shared::tooltips::{
-        conditions_tooltip, item_tooltip,
+        conditions_tooltip,
+        item_tooltip::{self},
         skill_tooltip::{
             self, restore_type_str, skill_filter_str, skill_type_str, skills_type_str,
         },
@@ -327,13 +328,8 @@ pub fn stat_skill_effect_type_str(effect_type: Option<&StatSkillEffectType>) -> 
         Some(skill_effect_type) => match skill_effect_type {
             StatSkillEffectType::WeaponEffect => "Weapon Effect".into(),
             StatSkillEffectType::FlatDamage {} => "Hit".into(),
-            StatSkillEffectType::ApplyStatus { status_id, debuff } => {
-                let status_filter = StatStatusFilter {
-                    status_id: status_id.clone(),
-                    debuff: *debuff,
-                    ..Default::default()
-                };
-                format!("Apply {}", status_filter_str(&status_filter))
+            StatSkillEffectType::ApplyStatus { status_filter } => {
+                format!("Apply {}", status_filter_str(status_filter))
             }
             StatSkillEffectType::RefreshStatus => "Refresh Statuses".into(),
             StatSkillEffectType::Restore { restore_type } => {
@@ -598,11 +594,29 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
         StatType::TakeFromLifeBeforeMana => "Life spent instead of Mana".to_string(),
         StatType::Block(skill_type) => format!("{}Block Chance", skill_type_str(*skill_type)),
         StatType::BlockDamageTaken => "Blocked Damage Taken".to_string(),
+        StatType::BlockBypass {
+            skill_filter,
+            item_slot,
+        } => format!(
+            "Bypass Blocked {}Hits{}",
+            skill_filter_str(skill_filter, "", false),
+            with_item_slot_str(item_slot),
+        ),
         StatType::EvadeDamageTaken => "Evaded Damage over Time Taken".to_string(),
         StatType::Evade(damage_type) => {
             format!(
                 "Chance to Evade {}",
                 damage_over_time_type_str(*damage_type)
+            )
+        }
+        StatType::EvadeBypass {
+            skill_filter,
+            damage_type,
+        } => {
+            format!(
+                "Bypass {} Evade{}",
+                damage_over_time_type_str(*damage_type),
+                skill_filter_str(skill_filter, " with ", true),
             )
         }
         StatType::Damage {
@@ -932,6 +946,17 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
                 format_flat_number(value, false)
             )
         }
+        StatType::BlockBypass {
+            skill_filter,
+            item_slot,
+        } => {
+            format!(
+                "Blocked {}Hits{} deal {}% of Damage",
+                skill_filter_str(skill_filter, "", false),
+                with_item_slot_str(item_slot),
+                format_flat_number(value, false)
+            )
+        }
         StatType::Evade(damage_type) => format!(
             "{} Chance to Evade {}",
             format_adds_removes(value, false, "%"),
@@ -940,6 +965,17 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         StatType::EvadeDamageTaken => {
             format!(
                 "Take {}% of Evaded Damage over Time",
+                format_flat_number(value, false)
+            )
+        }
+        StatType::EvadeBypass {
+            skill_filter,
+            damage_type,
+        } => {
+            format!(
+                "Avoided {}{} deal {}% of Damage",
+                damage_over_time_type_str(*damage_type),
+                skill_filter_str(skill_filter, " with ", true),
                 format_flat_number(value, false)
             )
         }

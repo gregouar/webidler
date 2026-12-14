@@ -446,6 +446,7 @@ fn compute_player_specs(
                         escalation: None,
                         max_stacks: None,
                         avoidable: None,
+                        evade_bypass: Default::default(),
                         replace_on_value_only: false,
                         computed_status_triggers: None,
                     },
@@ -637,6 +638,8 @@ fn modify_player_specs(
             | StatType::StatConditionalModifier { .. } => {}
             // Delegate to skills
             StatType::ManaCost { .. }
+            | StatType::EvadeBypass { .. }
+            | StatType::BlockBypass { .. }
             | StatType::Damage { .. }
             | StatType::Restore { .. }
             | StatType::CritChance(_)

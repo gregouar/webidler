@@ -209,8 +209,20 @@ pub enum StatType {
     },
     Block(#[serde(default)] Option<SkillType>),
     BlockDamageTaken,
+    BlockBypass {
+        #[serde(flatten)]
+        skill_filter: StatSkillFilter,
+        #[serde(default)]
+        item_slot: Option<ItemSlot>,
+    },
     Evade(#[serde(default)] Option<DamageType>),
     EvadeDamageTaken,
+    EvadeBypass {
+        #[serde(flatten)]
+        skill_filter: StatSkillFilter,
+        #[serde(default)]
+        damage_type: Option<DamageType>,
+    },
     StatusResistance {
         #[serde(default)]
         status_id: Option<StatusId>,
@@ -668,10 +680,8 @@ pub enum StatSkillEffectType {
         // damage_type: Option<DamageType>,
     },
     ApplyStatus {
-        #[serde(default)]
-        status_id: Option<StatusId>,
-        #[serde(default)]
-        debuff: Option<bool>,
+        #[serde(flatten)]
+        status_filter: StatStatusFilter,
     },
     RefreshStatus,
     Restore {
@@ -694,12 +704,11 @@ impl Matchable for StatSkillEffectType {
                 },
             ) => compare_options(restore_type, restore_type_2),
             (
-                ApplyStatus { status_id, debuff },
+                ApplyStatus { status_filter },
                 ApplyStatus {
-                    status_id: status_id_2,
-                    debuff: debuff_2,
+                    status_filter: status_filter_2,
                 },
-            ) => compare_options(status_id, status_id_2) && compare_options(debuff, debuff_2),
+            ) => status_filter.is_match(status_filter_2),
             _ => self == skill_effect_type,
         }
     }

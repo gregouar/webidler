@@ -191,6 +191,7 @@ pub fn init_area_specs(
                             escalation: None,
                             max_stacks: None,
                             avoidable: None,
+                            evade_bypass: Default::default(),
                             replace_on_value_only: false,
                             computed_status_triggers: None,
                         },

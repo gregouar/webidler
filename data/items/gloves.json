@@ -527,7 +527,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -651,7 +653,9 @@
               "effect_type": {
                 "ApplyStatus": {
                   "status_id": null,
-                  "debuff": true
+                  "damage_type": null,
+                  "debuff": true,
+                  "is_permanent": null
                 }
               }
             }
@@ -745,7 +749,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -831,6 +837,7 @@
               "status_id": "focus",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },
@@ -893,7 +900,9 @@
               "effect_type": {
                 "ApplyStatus": {
                   "status_id": null,
-                  "debuff": true
+                  "damage_type": null,
+                  "debuff": true,
+                  "is_permanent": null
                 }
               }
             }
@@ -1004,6 +1013,7 @@
                       "status_id": "burn",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0,
                       "not": false,
@@ -1103,18 +1113,18 @@
                 }
               },
               {
+                "CritChance": {
+                  "skill_type": null,
+                  "skill_id": null
+                }
+              },
+              {
                 "Damage": {
                   "skill_type": null,
                   "skill_id": null,
                   "damage_type": "Storm",
                   "min_max": null,
                   "is_hit": null
-                }
-              },
-              {
-                "CritChance": {
-                  "skill_type": null,
-                  "skill_id": null
                 }
               }
             ],
@@ -1279,6 +1289,7 @@
                       "status_id": null,
                       "damage_type": "Poison",
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0,
                       "not": false,
@@ -1320,6 +1331,7 @@
           "status_id": null,
           "damage_type": "Poison",
           "debuff": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": null,
           "is_max_stacks": null,
@@ -1494,6 +1506,7 @@
                 "status_id": "bleed",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1699,6 +1712,99 @@
           },
           "modifier": "Flat",
           "value": 6.0
+        }
+      }
+    ]
+  },
+  "shackles": {
+    "name": "The Unending Sentence",
+    "icon": "items/gloves/shackles.webp",
+    "description": "The Law always catches up.",
+    "slot": "Gloves",
+    "extra_slots": [],
+    "categories": [
+      "Armor",
+      "Gloves"
+    ],
+    "min_area_level": 500,
+    "rarity": "Unique",
+    "affixes": {
+      "unique_1": {
+        "effects": [
+          {
+            "stat": {
+              "StatusDuration": {
+                "status_id": null,
+                "damage_type": "Any",
+                "debuff": null,
+                "is_permanent": null,
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": 99999.0
+          },
+          {
+            "stat": {
+              "StatusEscalation": {
+                "status_id": null,
+                "damage_type": "Any",
+                "debuff": null,
+                "is_permanent": null,
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": -1e+300
+          },
+          {
+            "stat": {
+              "SuccessChance": {
+                "skill_type": null,
+                "skill_id": null,
+                "effect_type": {
+                  "ApplyStatus": {
+                    "status_id": null,
+                    "damage_type": "Any",
+                    "debuff": null,
+                    "is_permanent": null
+                  }
+                }
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": -100.0
+          }
+        ],
+        "is_unique": true
+      }
+    },
+    "triggers": [],
+    "weapon_specs": null,
+    "armor_specs": {
+      "armor": 90.0,
+      "block": 0.0
+    },
+    "rune_specs": null,
+    "map_specs": null,
+    "ignore_quality": false,
+    "upgrade_levels": [
+      600
+    ],
+    "upgrade_effects": [
+      {
+        "scope": "Local",
+        "stat_effect": {
+          "stat": {
+            "Armor": "Physical"
+          },
+          "modifier": "Flat",
+          "value": 10.0
         }
       }
     ]
