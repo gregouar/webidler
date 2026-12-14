@@ -430,6 +430,8 @@ fn compute_character_specs(
             | StatType::AllocatePassive(_) => {}
             // Delegate to skills
             StatType::ManaCost { .. }
+            | StatType::EvadeBypass { .. }
+            | StatType::BlockBypass { .. }
             | StatType::Damage { .. }
             | StatType::Restore { .. }
             | StatType::CritChance(_)

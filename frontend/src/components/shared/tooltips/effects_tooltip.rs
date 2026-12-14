@@ -593,11 +593,25 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
         StatType::TakeFromLifeBeforeMana => "Life spent instead of Mana".to_string(),
         StatType::Block(skill_type) => format!("{}Block Chance", skill_type_str(*skill_type)),
         StatType::BlockDamageTaken => "Blocked Damage Taken".to_string(),
+        StatType::BlockBypass { skill_filter } => format!(
+            "Block Bypass{}",
+            skill_filter_str(skill_filter, " with ", true),
+        ),
         StatType::EvadeDamageTaken => "Evaded Damage over Time Taken".to_string(),
         StatType::Evade(damage_type) => {
             format!(
                 "Chance to Evade {}",
                 damage_over_time_type_str(*damage_type)
+            )
+        }
+        StatType::EvadeBypass {
+            skill_filter,
+            damage_type,
+        } => {
+            format!(
+                "{} Evade Bypass{}",
+                damage_over_time_type_str(*damage_type),
+                skill_filter_str(skill_filter, " with ", true),
             )
         }
         StatType::Damage {
@@ -927,6 +941,13 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
                 format_flat_number(value, false)
             )
         }
+        StatType::BlockBypass { skill_filter } => {
+            format!(
+                "Blocked Hits{} deal {}% of Damage",
+                skill_filter_str(skill_filter, " with ", true),
+                format_flat_number(value, false)
+            )
+        }
         StatType::Evade(damage_type) => format!(
             "{} Chance to Evade {}",
             format_adds_removes(value, false, "%"),
@@ -935,6 +956,17 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         StatType::EvadeDamageTaken => {
             format!(
                 "Take {}% of Evaded Damage over Time",
+                format_flat_number(value, false)
+            )
+        }
+        StatType::EvadeBypass {
+            skill_filter,
+            damage_type,
+        } => {
+            format!(
+                "Avoided {}{} deal {}% of Damage",
+                damage_over_time_type_str(*damage_type),
+                skill_filter_str(skill_filter, " with ", true),
                 format_flat_number(value, false)
             )
         }

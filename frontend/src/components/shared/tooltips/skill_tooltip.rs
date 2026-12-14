@@ -634,6 +634,7 @@ pub fn format_skill_effect(
             crit_damage,
             unblockable,
             armor_penetration,
+            block_bypass,
             item_slot:_,
         } => view! {
             {
@@ -656,6 +657,8 @@ pub fn format_skill_effect(
                     if value.max.get() > 0.0 || trigger_modifier_str.is_some() {
                         damage_lines
                             .push(
+                                // let unblockable_str = (block_bypass.get() == 100.0).then_some("Unblockable ");
+                                // let block_bypass_str = (0.0 < block_bypass.get() && block_bypass.get() < 100.0).then_some(format!(""))
                                 view! {
                                     <EffectLi>
                                         {success_chance}"Hit for "
@@ -679,6 +682,17 @@ pub fn format_skill_effect(
                             <span class="font-semibold">
                                 {format_number(armor_penetration.get() as f64)}
                             </span> "% of Defenses"
+                        </EffectLi>
+                    }
+                })}
+            {(block_bypass.get() > 0.0)
+                .then(|| {
+                    view! {
+                        <EffectLi>
+                            "Blocked Hits deal "
+                            <span class="font-semibold">
+                                {format_number(block_bypass.get() as f64)}
+                            </span> "% of Damage"
                         </EffectLi>
                     }
                 })}
@@ -709,6 +723,7 @@ pub fn format_skill_effect(
             // damage_type: _,
             max_stacks,
             avoidable: _,
+            evade_bypass,
             replace_on_value_only: _,
             computed_status_triggers,
         } => {
@@ -801,17 +816,27 @@ pub fn format_skill_effect(
                         skip = true;
                     }
 
-                     view! {
-                         <EffectLi>
-                             {success_chance}{apply_str}" "{stacks_str}{status_name}
-                             {modified_value_str}" "
-                             {format_duration_values(duration.0, duration.1)}
-                             {trigger_modifier_duration_str}{format_escalation(escalation)}
-                             {max_stacks_str}
-                         </EffectLi>
-                         {status_effects_str
-                             .map(|status_effects| view! { <EffectLi>{status_effects}</EffectLi> })}
-                     }
+                    view! {
+                        <EffectLi>
+                            {success_chance}{apply_str}" "{stacks_str}{status_name}
+                            {modified_value_str}" " {format_duration_values(duration.0, duration.1)}
+                            {trigger_modifier_duration_str}{format_escalation(escalation)}
+                            {max_stacks_str}
+                        </EffectLi>
+                        {status_effects_str
+                            .map(|status_effects| view! { <EffectLi>{status_effects}</EffectLi> })}
+                        {(evade_bypass.get() > 0.0)
+                            .then(|| {
+                                view! {
+                                    <EffectLi>
+                                        "Evaded Applications deal "
+                                        <span class="font-semibold">
+                                            {format_number(evade_bypass.get() as f64)}
+                                        </span> "% of Damage"
+                                    </EffectLi>
+                                }
+                            })}
+                    }
                         .into_any()
 
                     // status_effects_str.map(|status_effects| {

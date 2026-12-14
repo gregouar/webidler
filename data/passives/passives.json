@@ -1219,7 +1219,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -1239,7 +1241,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -1455,7 +1459,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -1489,7 +1495,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -1870,7 +1878,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -1890,7 +1900,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -3903,7 +3915,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -3937,7 +3951,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -3995,7 +4011,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -4087,7 +4105,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -4107,7 +4127,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -4389,7 +4411,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -4423,7 +4447,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -4701,6 +4727,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -5350,7 +5377,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -5370,7 +5399,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -5488,7 +5519,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -5522,7 +5555,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -8469,6 +8504,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -8564,7 +8600,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -8584,7 +8622,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -9303,6 +9343,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -9355,6 +9396,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -9406,6 +9448,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -9895,13 +9938,27 @@
           },
           {
             "stat": {
-              "CritDamage": {
-                "skill_type": "Attack",
-                "skill_id": null
+              "StatConditionalModifier": {
+                "stat": {
+                  "BlockBypass": {
+                    "skill_type": "Attack",
+                    "skill_id": null
+                  }
+                },
+                "conditions": [
+                  {
+                    "HasItem": {
+                      "item_slot": null,
+                      "item_category": "MeleeWeapon2H",
+                      "not": false
+                    }
+                  }
+                ],
+                "conditions_duration": 0
               }
             },
-            "modifier": "Increased",
-            "value": 25.0
+            "modifier": "Flat",
+            "value": 10.0
           }
         ],
         "triggers": [],
@@ -10254,7 +10311,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -10274,7 +10333,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -11014,6 +11075,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -11245,7 +11307,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -11265,7 +11329,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -11519,6 +11585,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [
@@ -12394,6 +12461,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [
@@ -12560,6 +12628,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -12633,7 +12702,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -12653,7 +12724,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -13166,7 +13239,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -13186,7 +13261,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": null,
-                    "debuff": true
+                    "damage_type": null,
+                    "debuff": true,
+                    "is_permanent": null
                   }
                 }
               }
@@ -13760,6 +13837,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -13841,7 +13919,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -13875,7 +13955,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -14061,6 +14143,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -15033,18 +15116,18 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusPower": {
+                    "StatusDuration": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
                       "is_permanent": null,
                       "skill_type": null,
-                      "skill_id": null,
-                      "min_max": null
+                      "skill_id": null
                     }
                   },
                   {
@@ -15058,17 +15141,18 @@
                     }
                   },
                   {
-                    "StatusEscalation": {
+                    "StatusPower": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
                       "is_permanent": null,
                       "skill_type": null,
-                      "skill_id": null
+                      "skill_id": null,
+                      "min_max": null
                     }
                   },
                   {
-                    "StatusDuration": {
+                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
@@ -15188,11 +15272,22 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [
                   {
                     "StatusFaster": {
+                      "status_id": null,
+                      "damage_type": "Fire",
+                      "debuff": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
+                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Fire",
                       "debuff": null,
@@ -15223,16 +15318,6 @@
                   },
                   {
                     "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": "Fire",
-                      "debuff": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
-                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Fire",
                       "debuff": null,
@@ -15343,30 +15428,10 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [
-                  {
-                    "StatusEscalation": {
-                      "status_id": null,
-                      "damage_type": "Poison",
-                      "debuff": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
-                    "StatusPower": {
-                      "status_id": null,
-                      "damage_type": "Poison",
-                      "debuff": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null,
-                      "min_max": null
-                    }
-                  },
                   {
                     "Damage": {
                       "skill_type": null,
@@ -15388,6 +15453,27 @@
                   },
                   {
                     "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": "Poison",
+                      "debuff": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
+                    "StatusPower": {
+                      "status_id": null,
+                      "damage_type": "Poison",
+                      "debuff": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null,
+                      "min_max": null
+                    }
+                  },
+                  {
+                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Poison",
                       "debuff": null,
@@ -16281,6 +16367,7 @@
                   "escalation": null,
                   "max_stacks": null,
                   "avoidable": null,
+                  "evade_bypass": 0.0,
                   "replace_on_value_only": false
                 },
                 "ignore_stat_effects": [],
@@ -17252,7 +17339,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -17272,7 +17361,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -17456,7 +17547,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -17490,7 +17583,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18414,7 +18509,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18434,7 +18531,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18584,7 +18683,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18604,7 +18705,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18634,7 +18737,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18654,7 +18759,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "stun",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18880,7 +18987,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -18914,7 +19023,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }

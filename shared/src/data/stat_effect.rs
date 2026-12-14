@@ -209,16 +209,18 @@ pub enum StatType {
     },
     Block(#[serde(default)] Option<SkillType>),
     BlockDamageTaken,
-    // BlockBypass {
-    //     #[serde(flatten)]
-    //     skill_filter: StatSkillFilter,
-    // },
+    BlockBypass {
+        #[serde(flatten)]
+        skill_filter: StatSkillFilter,
+    },
     Evade(#[serde(default)] Option<DamageType>),
     EvadeDamageTaken,
-    // EvadeBypass {
-    //     #[serde(flatten)]
-    //     skill_filter: StatSkillFilter,
-    // },
+    EvadeBypass {
+        #[serde(flatten)]
+        skill_filter: StatSkillFilter,
+        #[serde(default)]
+        damage_type: Option<DamageType>,
+    },
     StatusResistance {
         #[serde(default)]
         status_id: Option<StatusId>,

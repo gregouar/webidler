@@ -36,6 +36,7 @@ pub fn attack_character(
     range: SkillRange,
     crit_damage: Option<Damage>,
     unblockable: bool,
+    block_bypass: Percent,
     armor_penetration: Percent,
     skill_id: &str,
     item_slot: &Option<ItemSlot>,
@@ -62,7 +63,9 @@ pub fn attack_character(
     };
 
     if is_blocked {
-        let block_factor = target_specs.character_attrs.block_damage.get() as f64 * 0.01;
+        let block_factor = (target_specs.character_attrs.block_damage.get() as f64 * 0.01
+            + block_bypass.get() as f64 * 0.01)
+            .clamp(0.0, 1.0);
         for amount in damage.values_mut() {
             amount.base_mut(|base| base.multiply_value(block_factor));
         }
@@ -398,6 +401,7 @@ pub fn apply_status(
     escalation: NonNegative,
     max_stacks: u8,
     avoidable: bool,
+    evade_bypass: Percent,
     skill_id: &str,
     trigger_depth: u8,
     replace_on_value_only: bool,
@@ -455,7 +459,9 @@ pub fn apply_status(
     }
 
     let evade_factor = if is_evaded {
-        target_specs.character_attrs.evade_damage.get() as f64 * 0.01
+        (target_specs.character_attrs.evade_damage.get() as f64 * 0.01
+            + evade_bypass.get() as f64 * 0.01)
+            .clamp(0.0, 1.0)
     } else {
         1.0
     };
@@ -545,6 +551,7 @@ pub fn apply_status(
             0.0.into(),
             1,
             false,
+            Default::default(),
             "stun_lockout",
             0,
             false,

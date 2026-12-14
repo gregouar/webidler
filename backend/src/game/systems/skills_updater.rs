@@ -310,6 +310,7 @@ fn weapon_skill_effect(
                 },
                 crit_damage: weapon_specs.crit_damage.as_new_base(),
                 unblockable: false,
+                block_bypass: Default::default(),
                 armor_penetration: Default::default(),
                 item_slot: Some(item_slot),
             },
@@ -344,6 +345,7 @@ fn weapon_skill_effect(
                 max_stacks: None,
                 // damage_type: None,
                 avoidable: None,
+                evade_bypass: Default::default(),
                 replace_on_value_only: false,
                 computed_status_triggers: None,
             },
@@ -983,6 +985,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
         escalation,
         max_stacks,
         avoidable,
+        evade_bypass: _,
         // damage_type,
         replace_on_value_only: _,
         computed_status_triggers: _,
@@ -1431,6 +1434,7 @@ pub fn apply_stat_effect_on_skill_effect(
             crit_chance,
             crit_damage,
             unblockable,
+            block_bypass,
             armor_penetration: _,
             item_slot: _,
         } => {
@@ -1502,6 +1506,12 @@ pub fn apply_stat_effect_on_skill_effect(
                 *unblockable = *stat_unblockable;
             }
 
+            if let StatType::BlockBypass { skill_filter } = &effect.stat
+                && skill_filter.is_match_with_skill(skill_type, skill_id)
+            {
+                block_bypass.apply_effect(effect);
+            }
+
             for (damage_type, value) in damage.iter() {
                 damage_factors.insert(damage_type, value.max.factor());
             }
@@ -1516,6 +1526,7 @@ pub fn apply_stat_effect_on_skill_effect(
             max_stacks,
             // damage_type: skill_damage_type,
             avoidable,
+            evade_bypass,
             replace_on_value_only: _,
             computed_status_triggers: _,
         } => {
@@ -1673,6 +1684,16 @@ pub fn apply_stat_effect_on_skill_effect(
                 && let Some(stat_avoidable) = stat_avoidable
             {
                 *avoidable = Some(*stat_avoidable);
+            }
+
+            if let StatType::EvadeBypass {
+                skill_filter,
+                damage_type,
+            } = &effect.stat
+                && skill_filter.is_match_with_skill(skill_type, skill_id)
+                && compare_options(damage_type, &status_specs.damage_type)
+            {
+                evade_bypass.apply_effect(effect);
             }
 
             *value_factor = value.max.factor();
