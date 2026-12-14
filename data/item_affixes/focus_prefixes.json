@@ -162,7 +162,7 @@
     ]
   },
   "item_inc_status_power_t10": {
-    "name"        : "Fantastic",
+    "name"        : "Nightmarish",
     "family"      : "inc_status_power",
     "tags"        : ["Spell", "Status"],
     "affix_type"  : "Prefix",

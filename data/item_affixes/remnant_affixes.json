@@ -444,6 +444,31 @@
       }
     ]
   },
+  "remnant_wound_damage"          : {
+    "name"        : "Butcher",
+    "family"      : "remnant_affix",
+    "tags"        : ["Fire", "Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["AttackWeapon", "Boots"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "SkillConditionalModifier": {
+            "stat": {"Damage": {}},
+            "conditions": [
+              { "StatusStacks": {"status_id": "open_wound"} }
+            ]
+          }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : 30
+      }
+    ]
+  },
   "remnant_1h_multi"              : {
     "name"        : "Flickering",
     "family"      : "remnant_affix",
@@ -618,6 +643,14 @@
         "modifier": "Flat",
         "scope"   : "Global",
         "value"   : 100
+      },
+      {
+        "stat"    : {
+          "SkillConditionalModifier": { "stat": {"Damage": {}}, "conditions": ["MaximumLife"] }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : 300
       }
     ]
   },

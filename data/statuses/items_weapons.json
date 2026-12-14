@@ -149,7 +149,7 @@
         "debuff"     : true,
         "damage_type": "Poison",
         "avoidable"  : true,
-        "duration"   : 10,
+        "duration"   : 15,
         "max_stacks" : 50,
         "effects"    : [
             { "DamageOverTime": {"damage_type": "Poison"}, "value": 100, "modifier": "Percent" },
@@ -160,7 +160,7 @@
             },
             {
                 "StatModifier": { "stat": {"DamageTaken": {}}, "modifier": "More", "debuff": false },
-                "value"       : 10,
+                "value"       : 20,
                 "modifier"    : "Flat"
             }
         ]
