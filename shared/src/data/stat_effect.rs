@@ -212,6 +212,8 @@ pub enum StatType {
     BlockBypass {
         #[serde(flatten)]
         skill_filter: StatSkillFilter,
+        #[serde(default)]
+        item_slot: Option<ItemSlot>,
     },
     Evade(#[serde(default)] Option<DamageType>),
     EvadeDamageTaken,

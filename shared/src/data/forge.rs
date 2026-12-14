@@ -121,16 +121,24 @@ pub fn can_reroll(item: &ItemSpecs) -> bool {
         && !item.categories.contains(&ItemCategory::Remnant)
 }
 
-pub fn reroll_price(affixes: &[ItemAffix]) -> NonNegative {
-    (affixes
+pub fn reroll_price(affixes: &[ItemAffix], item_rarity: ItemRarity) -> NonNegative {
+    let base_price = (affixes
         .iter()
+        .filter(|affix| affix.affix_type != AffixType::Upgrade)
         .map(|affix| affix.item_level as f64)
         .max_by(|a, b| a.total_cmp(b))
         .unwrap_or_default()
         / 15.0
         + 1.0)
-        .round()
-        .into()
+        .round();
+
+    let price = if item_rarity == ItemRarity::Unique {
+        5.0
+    } else {
+        1.0
+    } * base_price;
+
+    price.into()
 }
 
 pub fn upgrade_item_price(

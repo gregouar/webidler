@@ -20,7 +20,8 @@ use shared::data::{
 use crate::components::{
     data_context::DataContext,
     shared::tooltips::{
-        conditions_tooltip, item_tooltip,
+        conditions_tooltip,
+        item_tooltip::{self},
         skill_tooltip::{
             self, restore_type_str, skill_filter_str, skill_type_str, skills_type_str,
         },
@@ -593,9 +594,13 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
         StatType::TakeFromLifeBeforeMana => "Life spent instead of Mana".to_string(),
         StatType::Block(skill_type) => format!("{}Block Chance", skill_type_str(*skill_type)),
         StatType::BlockDamageTaken => "Blocked Damage Taken".to_string(),
-        StatType::BlockBypass { skill_filter } => format!(
-            "Block Bypass{}",
-            skill_filter_str(skill_filter, " with ", true),
+        StatType::BlockBypass {
+            skill_filter,
+            item_slot,
+        } => format!(
+            "Bypass Blocked {}Hits{}",
+            skill_filter_str(skill_filter, "", false),
+            with_item_slot_str(item_slot),
         ),
         StatType::EvadeDamageTaken => "Evaded Damage over Time Taken".to_string(),
         StatType::Evade(damage_type) => {
@@ -609,7 +614,7 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
             damage_type,
         } => {
             format!(
-                "{} Evade Bypass{}",
+                "Bypass {} Evade{}",
                 damage_over_time_type_str(*damage_type),
                 skill_filter_str(skill_filter, " with ", true),
             )
@@ -941,10 +946,14 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
                 format_flat_number(value, false)
             )
         }
-        StatType::BlockBypass { skill_filter } => {
+        StatType::BlockBypass {
+            skill_filter,
+            item_slot,
+        } => {
             format!(
-                "Blocked Hits{} deal {}% of Damage",
-                skill_filter_str(skill_filter, " with ", true),
+                "Blocked {}Hits{} deal {}% of Damage",
+                skill_filter_str(skill_filter, "", false),
+                with_item_slot_str(item_slot),
                 format_flat_number(value, false)
             )
         }

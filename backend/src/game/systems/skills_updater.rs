@@ -1436,7 +1436,7 @@ pub fn apply_stat_effect_on_skill_effect(
             unblockable,
             block_bypass,
             armor_penetration: _,
-            item_slot: _,
+            item_slot,
         } => {
             for damage_type in DamageType::iter().filter(|d| *d != DamageType::Poison) {
                 let value = damage.entry(damage_type).or_default();
@@ -1506,8 +1506,12 @@ pub fn apply_stat_effect_on_skill_effect(
                 *unblockable = *stat_unblockable;
             }
 
-            if let StatType::BlockBypass { skill_filter } = &effect.stat
+            if let StatType::BlockBypass {
+                skill_filter,
+                item_slot: stat_item_slot,
+            } = &effect.stat
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
+                && compare_options(stat_item_slot, item_slot)
             {
                 block_bypass.apply_effect(effect);
             }
