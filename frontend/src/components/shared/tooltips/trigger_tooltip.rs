@@ -304,18 +304,33 @@ pub fn trigger_modifier_source_str(
         TriggerEffectModifierSource::TargetStatusStacks {
             status_filter,
             skill_type,
+            different,
         } => {
-            format!(
-                "{} Stack",
-                skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
+            if *different {
+                format!(
+                    "Different {}",
+                    skill_status_filter_str(
+                        &StatSkillFilter {
+                            skill_type: *skill_type,
+                            ..Default::default()
+                        },
+                        status_filter,
+                        false
+                    )
                 )
-            )
+            } else {
+                format!(
+                    "{} Stack",
+                    skill_status_filter_str(
+                        &StatSkillFilter {
+                            skill_type: *skill_type,
+                            ..Default::default()
+                        },
+                        status_filter,
+                        false
+                    )
+                )
+            }
         }
         TriggerEffectModifierSource::RestoreValue => "Restored Amount".to_string(),
         TriggerEffectModifierSource::TriggeringStatusDuration => {

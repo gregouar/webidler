@@ -225,13 +225,18 @@ pub fn apply_trigger_effects(
                     TriggerEffectModifierSource::TargetStatusStacks {
                         status_filter,
                         skill_type,
+                        different,
                     } => aggregate_target_statuses(
                         statuses_store,
                         game_data,
                         trigger_context.target,
                         status_filter,
                         skill_type,
-                        StatusAggregate::Stacks,
+                        if *different {
+                            StatusAggregate::Different
+                        } else {
+                            StatusAggregate::Stacks
+                        },
                     ),
                     TriggerEffectModifierSource::RestoreValue => trigger_context
                         .restore_context
@@ -409,6 +414,7 @@ enum StatusAggregate {
     Value,
     Duration,
     Stacks,
+    Different,
 }
 
 fn aggregate_target_statuses(
@@ -419,6 +425,31 @@ fn aggregate_target_statuses(
     skill_type: &Option<SkillType>,
     aggregate: StatusAggregate,
 ) -> f64 {
+    if let StatusAggregate::Different = aggregate {
+        return game_data
+            .character_state(target)
+            .into_iter()
+            .flat_map(|character_state| &character_state.statuses)
+            .map(|(status_id, status_stacks)| {
+                let (damage_type, debuff, is_permanent) = statuses_store
+                    .get(status_id)
+                    .map(|status_specs| {
+                        (
+                            status_specs.damage_type,
+                            status_specs.debuff,
+                            status_specs.is_permanent(),
+                        )
+                    })
+                    .unwrap_or_default();
+
+                status_stacks.iter().any(move |status_state| {
+                    status_filter.is_match_with_status(status_id, damage_type, debuff, is_permanent)
+                        && compare_options(&skill_type.as_ref(), &Some(&status_state.skill_type))
+                }) as usize as f64
+            })
+            .sum();
+    }
+
     game_data
         .character_state(target)
         .into_iter()
@@ -445,6 +476,7 @@ fn aggregate_target_statuses(
                     StatusAggregate::Value => status_state.value.get(),
                     StatusAggregate::Duration => status_state.duration.get(),
                     StatusAggregate::Stacks => 1.0,
+                    StatusAggregate::Different => 0.0,
                 })
         })
         .sum()

@@ -150,7 +150,7 @@
         "damage_type": "Poison",
         "avoidable"  : true,
         "duration"   : 15,
-        "max_stacks" : 50,
+        "max_stacks" : 100,
         "effects"    : [
             { "DamageOverTime": {"damage_type": "Poison"}, "value": 100, "modifier": "Percent" },
             {

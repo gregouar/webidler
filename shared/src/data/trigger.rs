@@ -239,6 +239,8 @@ pub enum TriggerEffectModifierSource {
         status_filter: StatStatusFilter,
         #[serde(default)]
         skill_type: Option<SkillType>,
+        #[serde(default)]
+        different: bool,
     },
     TriggerStatusDuration,
     TriggerStatusValue,

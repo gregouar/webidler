@@ -747,6 +747,7 @@
           "status_id": null,
           "damage_type": "Fire",
           "debuff": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -903,6 +904,7 @@
                 "status_id": "focus",
                 "damage_type": null,
                 "debuff": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -931,6 +933,7 @@
                       "status_id": "focus",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0
                     }
@@ -958,6 +961,7 @@
                       "status_id": "focus",
                       "damage_type": null,
                       "debuff": null,
+                      "is_permanent": null,
                       "skill_type": null,
                       "min_stacks": 0
                     }
@@ -1018,6 +1022,7 @@
               "status_id": "focus",
               "damage_type": null,
               "debuff": null,
+              "is_permanent": null,
               "skill_type": null,
               "skill_id": null
             }
@@ -1100,6 +1105,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": false,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1145,20 +1151,53 @@
     },
     "triggers": [
       {
-        "OnReceiveStatus": {
-          "skill_type": "Blessing",
-          "status_id": null,
-          "damage_type": null,
-          "debuff": null,
-          "is_triggered": null,
-          "is_evaded": null,
-          "is_max_stacks": null,
-          "conditions": []
+        "OnTick": {
+          "tick_interval": 50,
+          "conditions": [
+            {
+              "HasStatus": {
+                "status_id": null,
+                "damage_type": null,
+                "debuff": null,
+                "is_permanent": null,
+                "skill_type": "Blessing",
+                "min_stacks": 0,
+                "not": false,
+                "counting": false
+              }
+            }
+          ]
         },
         "description": null,
         "trigger_id": "solar_armor",
         "target": "Enemy",
-        "modifiers": [],
+        "modifiers": [
+          {
+            "stat": {
+              "StatusApplyStacks": {
+                "status_id": "solar_armor",
+                "damage_type": null,
+                "debuff": null,
+                "is_permanent": null,
+                "skill_type": null,
+                "skill_id": null
+              }
+            },
+            "modifier": "Flat",
+            "factor": 1.0,
+            "source": {
+              "TargetStatusStacks": {
+                "status_id": null,
+                "damage_type": null,
+                "debuff": null,
+                "is_permanent": null,
+                "skill_type": "Blessing",
+                "different": true
+              }
+            },
+            "hidden": false
+          }
+        ],
         "trigger_propagate": false,
         "skill_type": "Blessing",
         "skill_range": "Any",
@@ -1178,6 +1217,7 @@
               "status_id": "solar_armor",
               "value": 100.0,
               "value_factor": 1.0,
+              "stacks": 0,
               "duration": null,
               "escalation": null,
               "max_stacks": null,

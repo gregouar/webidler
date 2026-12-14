@@ -280,11 +280,11 @@ pub fn format_affected_by_status_condition(status_filter: &StatStatusFilter) -> 
 
 pub fn skilled_type_str(skill_type: Option<SkillType>) -> &'static str {
     match skill_type {
-        Some(SkillType::Attack) => "Attacked ",
-        Some(SkillType::Spell) => "Spelled ",
-        Some(SkillType::Curse) => "Cursed ",
-        Some(SkillType::Blessing) => "Blessed ",
-        Some(SkillType::Other) => "??? ",
+        Some(SkillType::Attack) => "Attacked",
+        Some(SkillType::Spell) => "Spelled",
+        Some(SkillType::Curse) => "Cursed",
+        Some(SkillType::Blessing) => "Blessed",
+        Some(SkillType::Other) => "???",
         None => "",
     }
 }
