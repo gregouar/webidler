@@ -107,7 +107,7 @@ pub async fn post_reroll(
     let resource_gems = buy_with_gems(
         &mut tx,
         &payload.character_id,
-        forge::reroll_price(&item.affixes),
+        forge::reroll_price(&item.affixes, item.modifiers.rarity),
     )
     .await?;
 

@@ -905,9 +905,9 @@ pub fn RerollDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView {
 
     let reroll_price = move || {
         selected_item.with(|selected| match selected {
-            SelectedItem::InMarket(item) if forge::can_reroll(&item.item_specs) => {
-                Some(forge::reroll_price(&item.item_specs.affixes))
-            }
+            SelectedItem::InMarket(item) if forge::can_reroll(&item.item_specs) => Some(
+                forge::reroll_price(&item.item_specs.affixes, item.item_specs.modifiers.rarity),
+            ),
             _ => None,
         })
     };

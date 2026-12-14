@@ -576,7 +576,7 @@ fn compute_effect_weight(
             value
         }
     } else {
-        value * duration.get().min(99999.0)
+        value * duration.get().min(9999.0)
     }
 }
 
