@@ -5,7 +5,7 @@ Body: 7
 Boots: 8
 Cloak: 7
 Focus: 8
-Gloves: 7
+Gloves: 7 + 1
 Helmet: 7
 Rings: 7
 Shields: 6
@@ -14,7 +14,7 @@ Shields: 6
 Ranged: 7
 Wand: 7
 ----
-Total: 95
+Total: 95 + 1
 
 Runes: 14
 Maps: 12
