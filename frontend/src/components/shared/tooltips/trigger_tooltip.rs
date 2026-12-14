@@ -534,7 +534,7 @@ fn format_target_conditions(
         format!(
             "{}{}{}{}",
             prefix,
-            conditions_tooltip::format_skill_modifier_conditions_pre(conditions, ""),
+            conditions_tooltip::format_skill_modifier_conditions_pre(conditions, "").trim(),
             middlefix,
             conditions_tooltip::format_skill_modifier_conditions_post(conditions, "", "")
         )
