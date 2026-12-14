@@ -20,6 +20,7 @@ use crate::{assets::img_asset, components::settings::GraphicsQuality};
 use super::{MetaStatus, NodeStatus, PurchaseStatus, status_color};
 
 pub(super) type Point = (f64, f64);
+pub(super) type Bounds = (Point, Point);
 
 const UPGRADE_RING_OFFSET: f64 = 4.0;
 const UPGRADE_RING_BACKING: f64 = 3.25;
@@ -78,6 +79,7 @@ impl UpgradeProgress {
     }
 }
 
+#[derive(Clone, PartialEq)]
 pub(super) struct PaintedNode {
     pub id: PassiveNodeId,
     pub specs: Arc<PassiveNodeSpecs>,
@@ -86,6 +88,12 @@ pub(super) struct PaintedNode {
 }
 
 impl PaintedNode {
+    pub fn bounds(&self) -> Bounds {
+        let (x, y) = position(&self.specs);
+        let margin = radius(self.specs.size) + 32.0;
+        ((x - margin, y - margin), (x + margin, y + margin))
+    }
+
     pub fn hit(&self, point: Point, scale: f64, touch: bool) -> Option<f64> {
         let center = position(&self.specs);
         let distance = (point.0 - center.0).powi(2) + (point.1 - center.1).powi(2);
@@ -133,10 +141,21 @@ pub(super) struct PaintedConnection {
     pub solid: bool,
 }
 
+impl PaintedConnection {
+    pub fn bounds(self) -> Bounds {
+        let (x, y) = self.from;
+        let (other_x, other_y) = self.to;
+        (
+            (x.min(other_x) - 3.0, y.min(other_y) - 3.0),
+            (x.max(other_x) + 3.0, y.max(other_y) + 3.0),
+        )
+    }
+}
+
 #[derive(Clone, Copy, PartialEq)]
 pub(super) struct Camera {
     offset: Point,
-    zoom: f64,
+    pub(super) zoom: f64,
 }
 
 impl Default for Camera {
@@ -198,89 +217,32 @@ pub(super) struct Viewport {
     pub size: Point,
     pub camera: Camera,
     pub pixels: (u32, u32),
-    pub padding: (u32, u32),
 }
 
 impl Viewport {
-    pub fn padded(mut self) -> Self {
-        let (width, height) = (f64::from(self.pixels.0), f64::from(self.pixels.1));
-        // Reserve room to pan at the current resolution, with a bound on the
-        // size of the composited layer even on large high-DPI displays.
-        let factor = 1.65_f64
-            .min(4096.0 / width.max(height))
-            .min((10_000_000.0 / (width * height)).sqrt());
-        self.padding = (
-            (width * (factor - 1.0) / 2.0).floor() as u32,
-            (height * (factor - 1.0) / 2.0).floor() as u32,
-        );
-        self
-    }
-
-    pub fn surface_pixels(self) -> (u32, u32) {
-        (
-            self.pixels.0 + 2 * self.padding.0,
-            self.pixels.1 + 2 * self.padding.1,
-        )
-    }
-
-    fn pixel_ratio(self) -> Point {
+    pub fn pixel_ratio(self) -> Point {
         (
             f64::from(self.pixels.0) / self.size.0,
             f64::from(self.pixels.1) / self.size.1,
         )
     }
 
-    pub fn surface_size(self) -> Point {
-        let (width, height) = self.surface_pixels();
-        let (dx, dy) = self.pixel_ratio();
-        (f64::from(width) / dx, f64::from(height) / dy)
-    }
-
-    pub fn art_translation(self, cached: Self) -> Option<Point> {
-        if self.size != cached.size
-            || self.pixels != cached.pixels
-            || self.camera.zoom != cached.camera.zoom
-        {
-            return None;
-        }
-        let (x, y) = self.camera.screen(self.size, (0.0, 0.0));
-        let (old_x, old_y) = cached.camera.screen(self.size, (0.0, 0.0));
-        let (dx, dy) = self.pixel_ratio();
-        let (px, py) = (f64::from(cached.padding.0), f64::from(cached.padding.1));
-        let shift = (((x - old_x) * dx).round(), ((y - old_y) * dy).round());
-        (shift.0.abs() <= px && shift.1.abs() <= py)
-            .then_some(((shift.0 - px) / dx, (shift.1 - py) / dy))
-    }
-
-    fn bounds(self) -> (Point, Point) {
-        let (dx, dy) = self.pixel_ratio();
-        let pad = (
-            f64::from(self.padding.0) / dx,
-            f64::from(self.padding.1) / dy,
-        );
+    fn bounds(self) -> Bounds {
         (
-            self.camera.world(self.size, (-pad.0, -pad.1)),
-            self.camera
-                .world(self.size, (self.size.0 + pad.0, self.size.1 + pad.1)),
+            self.camera.world(self.size, (0.0, 0.0)),
+            self.camera.world(self.size, self.size),
         )
     }
 
     fn begin(self, context: &Context) {
-        let (width, height) = self.surface_pixels();
+        let (width, height) = self.pixels;
         let _ = context.reset_transform();
         context.clear_rect(0.0, 0.0, f64::from(width), f64::from(height));
 
         let (x, y) = self.camera.screen(self.size, (0.0, 0.0));
         let scale = self.camera.scale(self.size);
         let (dx, dy) = self.pixel_ratio();
-        let _ = context.set_transform(
-            scale * dx,
-            0.0,
-            0.0,
-            scale * dy,
-            x * dx + f64::from(self.padding.0),
-            y * dy + f64::from(self.padding.1),
-        );
+        let _ = context.set_transform(scale * dx, 0.0, 0.0, scale * dy, x * dx, y * dy);
     }
 }
 
@@ -426,24 +388,40 @@ pub(super) fn context_2d(canvas: &HtmlCanvasElement) -> Option<Context> {
     canvas.get_context("2d").ok().flatten()?.dyn_into().ok()
 }
 
+#[derive(Clone, Copy)]
+pub(super) struct PaintArea {
+    pub bounds: Bounds,
+    pub pixels: (u32, u32),
+    pub device_scale: Point,
+    pub css_scale: f64,
+    pub zoom: f64,
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(super) struct PaintStyle {
+    pub quality: GraphicsQuality,
+    pub show_grid: bool,
+    pub glow_allocated: bool,
+    pub pressed: Option<PassiveNodeId>,
+}
+
 impl Painter {
-    #[allow(clippy::too_many_arguments)]
     pub fn paint_tree(
         &mut self,
         context: &Context,
-        viewport: Viewport,
+        area: PaintArea,
         nodes: &[PaintedNode],
         connections: &[PaintedConnection],
-        quality: GraphicsQuality,
-        show_grid: bool,
-        glow_allocated: bool,
-        pressed: Option<PassiveNodeId>,
-        redraw: Callback<()>,
+        style: PaintStyle,
+        redraw_icon: Callback<String>,
     ) {
-        let css_scale = viewport.camera.scale(viewport.size);
-        let device_scale = css_scale
-            * (f64::from(viewport.pixels.0) / viewport.size.0)
-                .max(f64::from(viewport.pixels.1) / viewport.size.1);
+        let PaintStyle {
+            quality,
+            show_grid,
+            glow_allocated,
+            pressed,
+        } = style;
+        let device_scale = area.device_scale.0.max(area.device_scale.1);
         // Keep the higher resolution until zoom falls below the next lower bucket.
         // Compare effective scales so zooming below the floor can reuse its sprites.
         let sprite_scale =
@@ -462,11 +440,22 @@ impl Painter {
             }
         }
 
-        viewport.begin(context);
+        let ((min_x, min_y), _) = area.bounds;
+        let (scale_x, scale_y) = area.device_scale;
+        let _ = context.reset_transform();
+        context.clear_rect(0.0, 0.0, f64::from(area.pixels.0), f64::from(area.pixels.1));
+        let _ = context.set_transform(
+            scale_x,
+            0.0,
+            0.0,
+            scale_y,
+            -min_x * scale_x,
+            -min_y * scale_y,
+        );
         context.set_image_smoothing_enabled(true);
-        let bounds = viewport.bounds();
+        let bounds = area.bounds;
         if show_grid {
-            paint_grid(context, bounds, viewport.camera.zoom);
+            paint_grid(context, bounds, area.zoom);
         }
         paint_connections(context, bounds, connections);
 
@@ -520,9 +509,10 @@ impl Painter {
                     if let Some(image) = &source {
                         image.set_src(&img_asset(&node.specs.icon));
                         let decoded = image.decode();
+                        let icon = node.specs.icon.clone();
                         spawn_local(async move {
                             let _ = JsFuture::from(decoded).await;
-                            redraw.try_run(());
+                            redraw_icon.try_run(icon);
                         });
                     }
                     self.icons.insert(
@@ -555,7 +545,7 @@ impl Painter {
             if let Some(upgrades) = node.upgrades
                 && upgrades.show_count
             {
-                paint_upgrade_counter(context, at, body.size, upgrades.level, css_scale);
+                paint_upgrade_counter(context, at, body.size, upgrades.level, area.css_scale);
             }
         }
     }

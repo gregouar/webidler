@@ -1,5 +1,6 @@
 mod canvas;
 mod painter;
+mod tiles;
 
 pub use canvas::{Connection, Node, PassiveTreeCanvas};
 

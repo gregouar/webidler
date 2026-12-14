@@ -1,9 +1,9 @@
 use std::{cell::RefCell, collections::BTreeMap, sync::Arc};
 
 use leptos::{
-    html::Canvas,
+    html::{Canvas, Div},
     prelude::*,
-    web_sys::{HtmlCanvasElement, HtmlElement, PointerEvent, WheelEvent},
+    web_sys::{HtmlCanvasElement, PointerEvent, WheelEvent},
 };
 use leptos_use_resize_observer::use_resize_observer;
 use shared::data::passive::{
@@ -22,10 +22,11 @@ use crate::components::{
 use super::{
     NodeStatus, NodeTooltip, PurchaseStatus, node_meta_status, node_text,
     painter::{
-        Camera, Highlight, PaintedConnection, PaintedNode, Painter, Point, UpgradeProgress,
+        Camera, Highlight, PaintStyle, PaintedConnection, PaintedNode, Point, UpgradeProgress,
         Viewport, context_2d, paint_highlights, paint_selection, position, visible_highlights,
     },
     status_color,
+    tiles::{TileScene, Tiles},
 };
 
 #[derive(Clone, Copy)]
@@ -250,9 +251,8 @@ struct Scene {
     nodes: Vec<PaintedNode>,
     edges: Vec<PaintedConnection>,
     highlights: Vec<Highlight>,
-    painter: Painter,
+    tiles: Tiles,
     viewport: Option<Viewport>,
-    art_viewport: Option<Viewport>,
     layout_dirty: bool,
     art_dirty: bool,
     highlights_dirty: bool,
@@ -314,7 +314,6 @@ fn measure_viewport(canvas: &HtmlCanvasElement, camera: Camera) -> Option<Viewpo
         size,
         camera,
         pixels,
-        padding: (0, 0),
     })
 }
 
@@ -338,7 +337,7 @@ pub fn PassiveTreeCanvas(
     };
     provide_context(tree);
     let canvas = NodeRef::<Canvas>::new();
-    let art = NodeRef::<Canvas>::new();
+    let art = NodeRef::<Div>::new();
     let highlight_layer = NodeRef::<Canvas>::new();
     let scene = StoredValue::new_local(RefCell::new(Scene::default()));
     let camera = RwSignal::new(Camera::default());
@@ -353,9 +352,17 @@ pub fn PassiveTreeCanvas(
             queue_frame(scene, paint);
         }
     });
+    let redraw_icon = Callback::new(move |icon: String| {
+        if let Some(Some(paint)) = paint.try_get_value()
+            && scene.try_with_value(|scene| scene.borrow_mut().tiles.invalidate_icon(&icon))
+                == Some(true)
+        {
+            queue_frame(scene, paint);
+        }
+    });
 
     let paint_frame = Callback::new(move |()| {
-        scene.with_value(|scene| {
+        let more_art = scene.with_value(|scene| {
             let mut scene = scene.borrow_mut();
             scene.frame = None;
             let camera = camera.get_untracked();
@@ -372,59 +379,37 @@ pub fn PassiveTreeCanvas(
             let Some(viewport) = viewport else {
                 // A hidden panel may return with a different backing size.
                 scene.art_dirty = true;
-                return;
+                return false;
             };
             let camera_changed = previous != Some(viewport);
-            if scene.art_dirty || camera_changed {
-                let Some(art) = art.get_untracked() else {
-                    return;
-                };
-                let style = HtmlElement::style(&art);
-                let cached_translation = scene
-                    .art_viewport
-                    .and_then(|cached| viewport.art_translation(cached));
-                let shift = if let Some(shift) = cached_translation.filter(|_| !scene.art_dirty) {
-                    shift
-                } else {
-                    let padded = viewport.padded();
-                    resize_canvas(&art, padded.surface_pixels());
-                    let size = padded.surface_size();
-                    if scene
-                        .art_viewport
-                        .is_none_or(|old| old.surface_size() != size)
-                    {
-                        let _ = style.set_property("width", &format!("{}px", size.0));
-                        let _ = style.set_property("height", &format!("{}px", size.1));
-                    }
-                    let Some(context) = context_2d(&art) else {
-                        return;
-                    };
-                    let Scene {
-                        painter,
-                        nodes,
-                        edges,
-                        ..
-                    } = &mut *scene;
-                    painter.paint_tree(
-                        &context,
-                        padded,
-                        nodes,
-                        edges,
-                        quality.get_untracked(),
-                        show_grid,
-                        glow_allocated.is_some_and(|enabled| enabled.get_untracked()),
-                        pressed.get_untracked(),
-                        redraw,
-                    );
-                    scene.art_viewport = Some(padded);
+            let more_art = art.get_untracked().is_some_and(|art| {
+                if scene.art_dirty {
+                    scene.tiles.invalidate();
                     scene.art_dirty = false;
-                    viewport.art_translation(padded).unwrap_or_default()
-                };
-                let _ = style.set_property(
-                    "transform",
-                    &format!("translate3d({}px, {}px, 0)", shift.0, shift.1),
-                );
-            }
+                }
+                let Scene {
+                    tiles,
+                    nodes,
+                    edges,
+                    ..
+                } = &mut *scene;
+                tiles.update(
+                    &art,
+                    viewport,
+                    TileScene {
+                        nodes,
+                        edges,
+                        style: PaintStyle {
+                            quality: quality.get_untracked(),
+                            show_grid,
+                            glow_allocated: glow_allocated
+                                .is_some_and(|enabled| enabled.get_untracked()),
+                            pressed: pressed.get_untracked(),
+                        },
+                        redraw_icon,
+                    },
+                )
+            });
 
             if (camera_changed || scene.highlights_dirty)
                 && let Some(layer) = highlight_layer.get_untracked()
@@ -451,7 +436,11 @@ pub fn PassiveTreeCanvas(
                 scene.overlay_visible = visible;
                 scene.overlay_dirty = false;
             }
+            more_art
         });
+        if more_art && let Some(Some(paint)) = paint.try_get_value() {
+            queue_frame(scene, paint);
+        }
     });
     paint.set_value(Some(paint_frame));
 
@@ -465,9 +454,13 @@ pub fn PassiveTreeCanvas(
                     status: node.status.get(),
                     upgrades: node.upgrade_progress.get(),
                 })
-                .collect()
+                .collect::<Vec<_>>()
         });
-        scene.with_value(|scene| scene.borrow_mut().nodes = nodes);
+        scene.with_value(|scene| {
+            let mut scene = scene.borrow_mut();
+            scene.tiles.index_nodes(&nodes);
+            scene.nodes = nodes;
+        });
         redraw.run(());
     });
 
@@ -479,7 +472,11 @@ pub fn PassiveTreeCanvas(
                 .collect::<Vec<_>>()
         });
         edges.sort_unstable_by_key(|edge| (edge.solid, edge.colors));
-        scene.with_value(|scene| scene.borrow_mut().edges = edges);
+        scene.with_value(|scene| {
+            let mut scene = scene.borrow_mut();
+            scene.tiles.index_edges(&edges);
+            scene.edges = edges;
+        });
         redraw.run(());
     });
 
@@ -571,11 +568,9 @@ pub fn PassiveTreeCanvas(
                 class="relative col-start-1 row-start-1 overflow-hidden pointer-events-none"
                 aria-hidden="true"
             >
-                <canvas
+                <div
                     node_ref=art
-                    width="1"
-                    height="1"
-                    class="absolute top-0 left-0 block max-w-none will-change-transform"
+                    class="absolute top-0 left-0 origin-top-left will-change-transform"
                 />
             </div>
             // Pulse search highlights as a composited layer. The editor selection stays static.
