@@ -337,10 +337,10 @@ pub fn StatDropdown(chosen_option: RwSignal<Option<(StatType, Modifier)>>) -> im
             StatType::SuccessChance {
                 skill_filter: Default::default(),
                 effect_type: Some(StatSkillEffectType::ApplyStatus {
-                    status_filter: StatStatusFilter {
-                        debuff: Some(true),
-                        ..Default::default()
-                    },
+                    status_id: None,
+                    debuff: Some(true),
+                    damage_type: None,
+                    is_permanent: None,
                 }),
             },
             Modifier::Increased,

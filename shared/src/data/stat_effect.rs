@@ -680,8 +680,16 @@ pub enum StatSkillEffectType {
         // damage_type: Option<DamageType>,
     },
     ApplyStatus {
-        #[serde(flatten)]
-        status_filter: StatStatusFilter,
+        // TODO: Reuse StatStatusFilter
+        // Keep the original status_id and debuff fields first for existing saves.
+        #[serde(default)]
+        status_id: Option<StatusId>,
+        #[serde(default)]
+        debuff: Option<bool>,
+        #[serde(default)]
+        damage_type: Option<StatusDamageType>,
+        #[serde(default)]
+        is_permanent: Option<bool>,
     },
     RefreshStatus,
     Restore {
@@ -704,11 +712,24 @@ impl Matchable for StatSkillEffectType {
                 },
             ) => compare_options(restore_type, restore_type_2),
             (
-                ApplyStatus { status_filter },
                 ApplyStatus {
-                    status_filter: status_filter_2,
+                    status_id,
+                    debuff,
+                    damage_type,
+                    is_permanent,
                 },
-            ) => status_filter.is_match(status_filter_2),
+                ApplyStatus {
+                    status_id: status_id_2,
+                    debuff: debuff_2,
+                    damage_type: damage_type_2,
+                    is_permanent: is_permanent_2,
+                },
+            ) => {
+                compare_options(status_id, status_id_2)
+                    && compare_options(debuff, debuff_2)
+                    && compare_options(damage_type, damage_type_2)
+                    && compare_options(is_permanent, is_permanent_2)
+            }
             _ => self == skill_effect_type,
         }
     }
