@@ -21,7 +21,7 @@ pub fn item_name_options(
         ItemRarity::Unique => ItemRarity::Unique,
     });
 
-    std::iter::once((None, "All Items".to_string()))
+    std::iter::once((None, "Any Item".to_string()))
         .chain(
             data_context
                 .item_bases
