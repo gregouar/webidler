@@ -49,6 +49,8 @@ pub enum SkillMasteryUpgradeEffectType {
         modifier: Modifier,
         #[serde(default)]
         scope: AffixEffectScope,
+        #[serde(default)]
+        bypass_ignore: bool,
     },
     // PlayerStatEffect {
     //     stat: StatType,
@@ -138,14 +140,14 @@ impl SkillMasteryUpgradeEffect {
     pub fn compute_stat_effect(&self, upgrade_level: u16) -> Option<StatEffect> {
         let upgrade_value = self.compute_value(upgrade_level)?;
         match &self.effect_type {
-            SkillMasteryUpgradeEffectType::StatEffect { stat, modifier, scope: _ } if upgrade_value != 0.0
-            // | SkillMasteryUpgradeEffectType::PlayerStatEffect { stat, modifier } 
+            SkillMasteryUpgradeEffectType::StatEffect { stat, modifier, scope: _, bypass_ignore } if upgrade_value != 0.0
+            // | SkillMasteryUpgradeEffectType::PlayerStatEffect { stat, modifier }
             => {
                 Some(StatEffect {
                     stat: stat.clone(),
                     modifier: *modifier,
                     value: upgrade_value,
-                    bypass_ignore: false,
+                    bypass_ignore: *bypass_ignore,
                 })
             }
             _ => None,
