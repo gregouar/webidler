@@ -9,12 +9,13 @@ use crate::{
         character::CharacterId,
         character_status::StatusId,
         conditional_modifier::{Condition, ConditionalModifier},
-        item::{ItemCategory, ItemSpecs},
+        indexed_key::IndexedKey,
+        item::{ItemCategory, ItemSlot, ItemSpecs},
         item_affix::AffixEffectScope,
         modifier::ModifiableValue,
         stat_effect::{
-            DamageTypeMap, Matchable, MinMax, StatConverterSource, StatEffect, StatSkillFilter,
-            StatStatusFilter, StatType,
+            DamageMap, DamageType, DamageTypeMap, Matchable, MinMax, StatConverterSource,
+            StatEffect, StatSkillFilter, StatStatusFilter, StatType,
         },
         trigger::{TriggerEffect, TriggerSpecs},
         values::{Cooldown, Damage, Finite, NonNegative, Percent},
@@ -22,8 +23,7 @@ use crate::{
     serde_utils::{default_1f64, default_modifiable_one},
 };
 
-pub use super::stat_effect::DamageType;
-use super::{item::ItemSlot, stat_effect::DamageMap};
+pub type SkillId = IndexedKey<String>;
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct BaseSkillSpecs {
@@ -81,7 +81,7 @@ pub struct SkillUpgradeEffect {
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct SkillSpecs {
-    pub skill_id: String,
+    pub skill_id: SkillId,
 
     pub name: String,
     pub icon: String,
@@ -313,7 +313,7 @@ pub enum SkillEffectType {
         evade_bypass: ModifiableValue<Percent>,
 
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        computed_status_triggers: Option<HashMap<String, TriggerEffect>>,
+        computed_status_triggers: Option<HashMap<SkillId, TriggerEffect>>,
     },
     RefreshStatus {
         #[serde(flatten)]
@@ -399,7 +399,7 @@ impl Matchable for RestoreType {
 #[derive(Debug, Clone)]
 pub struct RepeatedSkillEffect {
     // Could we avoid to clone each time?
-    pub skill_id: String,
+    pub skill_id: SkillId,
     pub skill_type: SkillType,
     pub targets_group: SkillTargetsGroup,
 

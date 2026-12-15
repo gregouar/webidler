@@ -11,17 +11,18 @@ use crate::{
         chance::ChanceRange,
         character_status::StatusId,
         conditional_modifier::Condition,
-        item::{ItemSlot, SkillRange, SkillShape},
+        item::ItemSlot,
         modifier::{ModifiableValue, Modifier, compute_more_factor},
         passive::PassiveNodeId,
-        skill::{RestoreModifier, RestoreType, SkillRepeatTarget},
+        skill::{
+            RestoreModifier, RestoreType, SkillId, SkillRange, SkillRepeatTarget, SkillShape,
+            SkillType,
+        },
         trigger::TriggerEffectModifierSource,
         values::Damage,
     },
     serde_utils::is_false,
 };
-
-use super::skill::SkillType;
 
 #[derive(
     Serialize,
@@ -73,7 +74,7 @@ pub struct StatSkillFilter {
     #[serde(default)]
     pub skill_type: Option<SkillType>,
     #[serde(default)]
-    pub skill_id: Option<String>,
+    pub skill_id: Option<SkillId>,
 }
 
 impl Matchable for StatSkillFilter {
@@ -84,7 +85,7 @@ impl Matchable for StatSkillFilter {
 }
 
 impl StatSkillFilter {
-    pub fn is_match_with_skill(&self, skill_type: SkillType, skill_id: &String) -> bool {
+    pub fn is_match_with_skill(&self, skill_type: SkillType, skill_id: &SkillId) -> bool {
         compare_options(&self.skill_type, &Some(skill_type))
             && compare_options(&self.skill_id.as_ref(), &Some(skill_id))
     }

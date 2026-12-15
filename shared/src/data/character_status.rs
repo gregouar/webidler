@@ -9,12 +9,11 @@ use crate::{
         indexed_key::IndexedKey,
         modifier::Modifier,
         skill::SkillType,
+        stat_effect::{DamageType, StatType},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
 };
-
-use super::{skill::DamageType, stat_effect::StatType};
 
 pub type StatusId = IndexedKey<String>;
 

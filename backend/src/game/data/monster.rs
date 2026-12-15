@@ -1,16 +1,15 @@
 use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
+use strum::IntoEnumIterator;
 
 use shared::data::{
-    character::CharacterSize,
+    character::{CharacterSize, CharacterSpecs},
     character_status::StatusId,
     modifier::Modifier,
     monster::{MonsterRarity, MonsterSpecs},
-    player::CharacterSpecs,
     skill::{BaseSkillSpecs, SkillType},
 };
-use strum::IntoEnumIterator;
 
 use crate::game::utils::json::LoadJsonFromFile;
 

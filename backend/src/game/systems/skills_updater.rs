@@ -11,15 +11,15 @@ use shared::data::{
     modifier::{BaseModifiableValue, ModifiableValue, Modifier},
     player::{EquippedSlot, PlayerInventory},
     skill::{
-        BaseSkillSpecs, DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource,
-        RepeatedSkillEffect, SkillEffect, SkillEffectType, SkillSpecs, SkillState,
-        SkillTargetsGroup, SkillType,
+        BaseSkillSpecs, ItemStatsSource, ModifierEffect, ModifierEffectSource, RepeatedSkillEffect,
+        SkillEffect, SkillEffectType, SkillId, SkillSpecs, SkillState, SkillTargetsGroup,
+        SkillType,
     },
     skill_mastery::{
         PlayerSkillMasteries, SkillMasterySpecs, SkillMasteryState, SkillMasteryUpgradeEffectType,
     },
     stat_effect::{
-        DamageMap, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
+        DamageMap, DamageType, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
         StatConverterSpecs, StatEffect, StatSkillEffectType, StatStatusFilter, StatType,
         StatusDamageType, compare_options,
     },
@@ -78,7 +78,7 @@ pub fn reset_skills(skills_states: &mut [SkillState]) {
 }
 
 pub fn init_skill_specs(
-    skill_id: String,
+    skill_id: SkillId,
     base_skill_specs: &BaseSkillSpecs,
     effects: &[StatEffect],
 ) -> SkillSpecs {
@@ -366,7 +366,7 @@ pub fn compute_skill_mastery_skill_specs(
     skills_store: &SkillsStore,
     skill_masteries_store: &SkillMasteriesStore,
     player_skill_masteries: &PlayerSkillMasteries,
-) -> HashMap<String, SkillSpecs> {
+) -> HashMap<SkillId, SkillSpecs> {
     player_skill_masteries
         .masteries
         .iter()
@@ -394,7 +394,7 @@ pub fn compute_skill_mastery_skill_specs_for_skill(
     statuses_store: &StatusesStore,
     skills_store: &SkillsStore,
     skill_masteries_store: &SkillMasteriesStore,
-    skill_id: &str,
+    skill_id: &SkillId,
     skill_mastery_state: &SkillMasteryState,
 ) -> Option<SkillSpecs> {
     let base_skill_specs = skills_store.get(skill_id)?;
@@ -404,7 +404,7 @@ pub fn compute_skill_mastery_skill_specs_for_skill(
 
     Some(update_skill_specs(
         statuses_store,
-        init_skill_specs(skill_id.to_string(), base_skill_specs, &global_stat_effects),
+        init_skill_specs(skill_id.clone(), base_skill_specs, &global_stat_effects),
         base_skill_specs,
         1,
         &global_stat_effects,
@@ -939,7 +939,7 @@ fn compute_skill_modifier_effects(
 
 pub fn compute_skill_specs_effects<'a>(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
@@ -956,7 +956,7 @@ pub fn compute_skill_specs_effects<'a>(
 
 pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
@@ -1300,7 +1300,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
         return;
     };
 
-    let mut result: HashMap<String, TriggerEffect> = Default::default();
+    let mut result: HashMap<_, TriggerEffect> = Default::default();
 
     for status_effect in status_specs.effects.iter() {
         if let StatusEffectType::Trigger {
@@ -1327,7 +1327,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
 
 pub fn apply_stat_effect_on_skill_effect(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effect: &StatEffect,

@@ -12,7 +12,7 @@ use shared::{
         loot::{LootState, QueuedLoot},
         modifier::invert_formatted_effect_value,
         player::EquippedSlot,
-        skill::DamageType,
+        stat_effect::DamageType,
     },
     messages::client::PickUpLootMessage,
 };

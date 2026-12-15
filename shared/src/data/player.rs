@@ -6,16 +6,14 @@ use strum::IntoEnumIterator;
 
 use crate::data::{
     area::AreaLevel,
-    character::{CharacterAttrs, CharacterStatic},
+    character::{CharacterAttrs, CharacterSpecs, CharacterState, CharacterStatic},
+    item::{ItemSlot, ItemSpecs},
     passive::PurchasedNodes,
-    skill::BaseSkillSpecs,
+    skill::SkillId,
     skill_mastery::PlayerSkillMasteries,
     stat_effect::StatEffect,
     values::{MovementCooldown, NonNegative},
 };
-
-pub use super::character::{CharacterSpecs, CharacterState};
-use super::item::{ItemSlot, ItemSpecs};
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct PlayerBaseSpecs {
@@ -24,7 +22,7 @@ pub struct PlayerBaseSpecs {
     pub effects: Vec<StatEffect>,
 
     pub max_skills: u8,
-    pub skills: IndexMap<String, PlayerBaseSkill>,
+    pub skills: IndexMap<SkillId, PlayerSkillUpgrade>,
     pub skill_masteries: PlayerSkillMasteries,
 
     pub level: u8,
@@ -52,10 +50,8 @@ pub struct PlayerSpecs {
     pub purchased_nodes: PurchasedNodes,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct PlayerBaseSkill {
-    pub base_skill_specs: BaseSkillSpecs,
-
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq)]
+pub struct PlayerSkillUpgrade {
     pub upgrade_level: u16,
     pub next_upgrade_cost: NonNegative,
 }
@@ -77,7 +73,7 @@ pub struct PlayerResources {
 
     pub gold_total: NonNegative,
 
-    pub skill_masteries_experience: HashMap<String, NonNegative>,
+    pub skill_masteries_experience: HashMap<SkillId, NonNegative>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

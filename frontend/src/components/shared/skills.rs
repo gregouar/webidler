@@ -3,8 +3,8 @@ use std::{collections::HashMap, sync::Arc, time::Duration};
 use leptos::{html::*, prelude::*};
 
 use shared::data::{
-    player::PlayerBaseSkill,
-    skill::{BaseSkillSpecs, SkillSpecs, SkillType},
+    player::PlayerSkillUpgrade,
+    skill::{BaseSkillSpecs, SkillId, SkillSpecs, SkillType},
     skill_mastery::SkillMasteryState,
     values::NonNegative,
 };
@@ -28,7 +28,7 @@ use crate::{
 
 pub const SKILL_PROGRESS_RING_COLOR: &str = "#a65f00";
 
-pub fn skill_specs_from_base(skill_id: String, base_skill_specs: &BaseSkillSpecs) -> SkillSpecs {
+pub fn skill_specs_from_base(skill_id: SkillId, base_skill_specs: &BaseSkillSpecs) -> SkillSpecs {
     SkillSpecs {
         skill_id,
         name: base_skill_specs.name.clone(),
@@ -48,9 +48,9 @@ pub fn skill_specs_from_base(skill_id: String, base_skill_specs: &BaseSkillSpecs
 }
 
 pub fn skill_specs_with_mastery(
-    skill_id: String,
+    skill_id: SkillId,
     base_skill_specs: &BaseSkillSpecs,
-    skill_mastery_skill_specs: &HashMap<String, SkillSpecs>,
+    skill_mastery_skill_specs: &HashMap<SkillId, SkillSpecs>,
 ) -> SkillSpecs {
     skill_mastery_skill_specs
         .get(&skill_id)
@@ -347,34 +347,29 @@ pub fn SkillBadge(
     let icon = icon.map(|icon| img_asset(&icon));
     let tooltip_id = RwSignal::new(0);
 
-    let player_base_skill = skill_specs.clone().and_then(|skill_specs| {
+    let player_skill_upgrade = skill_specs.clone().and_then(|skill_specs| {
         data_context
             .skill_specs
             .read_untracked()
             .get(&skill_specs.skill_id)
             .cloned()
-            .map(|base_skill_specs| {
-                Arc::new(PlayerBaseSkill {
-                    next_upgrade_cost: base_skill_specs.upgrade_cost,
-                    base_skill_specs,
-                    upgrade_level: 0,
-                })
+            .map(|base_skill_specs| PlayerSkillUpgrade {
+                next_upgrade_cost: base_skill_specs.upgrade_cost,
+                upgrade_level: 0,
             })
     });
     let show_tooltip = {
         let skill_specs = skill_specs.clone();
-        let player_base_skill = player_base_skill.clone();
         move || {
             if let (Some(tooltip_context), Some(skill_specs)) =
                 (tooltip_context, skill_specs.clone())
             {
-                let player_base_skill = player_base_skill.clone();
                 tooltip_id.set(tooltip_context.set_content(
                     move || {
                         view! {
                             <SkillTooltip
                                 skill_specs=skill_specs.clone()
-                                player_base_skill=player_base_skill.clone()
+                                player_skill_upgrade
                                 display_skill_upgrades
                             />
                         }

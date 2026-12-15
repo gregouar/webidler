@@ -5,10 +5,11 @@ use leptos::{html::*, prelude::*};
 
 use shared::data::{
     area::AreaLevel,
-    item::{ItemBase, ItemCategory, ItemRarity, ItemSlot, ItemSpecs, SkillRange},
+    item::{ItemBase, ItemCategory, ItemRarity, ItemSlot, ItemSpecs},
     item_affix::{AffixEffectScope, AffixTag, AffixType, ItemAffix, aggregate_effects},
     modifier::Modifier,
-    skill::DamageType,
+    skill::SkillRange,
+    stat_effect::DamageType,
 };
 
 use crate::components::{

@@ -11,6 +11,7 @@ use crate::{
         passive::{PassiveNodeId, PurchasedNodes},
         pets::PlayerPets,
         realms::Realm,
+        skill::SkillId,
         stash::StashType,
         temple::PlayerBenedictions,
         user::{UserCharacterId, UserId},
@@ -95,13 +96,13 @@ pub struct BuyBenedictionsRequest {
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct SaveFavoriteSkillsRequest {
     pub character_id: UserCharacterId,
-    pub favorite_skills: Vec<String>,
+    pub favorite_skills: Vec<SkillId>,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+#[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct SaveSkillMasteryUpgradesRequest {
     pub character_id: UserCharacterId,
-    pub skill_id: String,
+    pub skill_id: SkillId,
     pub upgrades_bought: HashMap<String, u16>,
 }
 

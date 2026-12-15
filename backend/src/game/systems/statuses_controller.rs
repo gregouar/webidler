@@ -1,9 +1,8 @@
 use std::time::Duration;
 
 use shared::data::{
-    character::{CharacterAttrs, CharacterId},
+    character::{CharacterAttrs, CharacterId, CharacterState},
     character_status::{StatusEffectType, StatusMap, StatusSpecs, StatusState},
-    player::CharacterState,
     skill::SkillType,
     stat_effect::{DamageTypeMap, StatEffect},
     values::{Damage, NonNegative},

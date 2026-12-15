@@ -4,9 +4,8 @@ use leptos::prelude::*;
 use shared::data::{
     chance::ChanceRange,
     conditional_modifier::Condition,
-    item::{SkillRange, SkillShape},
     modifier::{ModifiableValue, Modifier},
-    skill::{SkillType, TargetType},
+    skill::{SkillRange, SkillShape, SkillType, TargetType},
     stat_effect::{StatEffect, StatSkillFilter, StatType},
     trigger::{
         DamageTrigger, EventTrigger, HitTrigger, KillTrigger, RestoreTrigger, StatusTrigger,

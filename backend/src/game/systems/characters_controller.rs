@@ -2,14 +2,15 @@ use shared::{
     computations,
     constants::{ARMOR_FACTOR, PERMANENT_STATUS_DURATION},
     data::{
-        character::{CharacterAttrs, CharacterId, CharacterState},
+        character::{CharacterAttrs, CharacterId, CharacterSpecs, CharacterState},
         character_status::{StatusEffectType, StatusId, StatusState},
-        item::{ItemSlot, SkillRange},
+        item::ItemSlot,
         modifier::{BaseModifiableValue, ModifiableValue},
-        player::CharacterSpecs,
         rng::MarbleRollType,
-        skill::{DamageType, RestoreModifier, RestoreType, SkillType},
-        stat_effect::{DamageTypeMap, StatSkillFilter, StatStatusFilter, compare_options},
+        skill::{RestoreModifier, RestoreType, SkillRange, SkillType},
+        stat_effect::{
+            DamageType, DamageTypeMap, StatSkillFilter, StatStatusFilter, compare_options,
+        },
         values::{Cooldown, Damage, Finite, NonNegative, Percent},
     },
 };

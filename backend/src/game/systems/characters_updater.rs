@@ -5,14 +5,14 @@ use shared::{
     constants::{MAX_BLOCK, MAX_EVADE},
     data::{
         area::AreaThreat,
-        character::{CharacterAttrs, CharacterId, CharacterState},
+        character::{CharacterAttrs, CharacterId, CharacterSpecs, CharacterState},
         character_status::StatusEffectType,
         conditional_modifier::ConditionalModifier,
-        player::{CharacterSpecs, PlayerInventory},
-        skill::{DamageType, RestoreModifier, RestoreType, SkillType},
+        player::PlayerInventory,
+        skill::{RestoreModifier, RestoreType, SkillType},
         stat_effect::{
-            EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType, ToDamageTypes,
-            compare_options,
+            DamageType, EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType,
+            ToDamageTypes, compare_options,
         },
         values::Damage,
     },
@@ -735,7 +735,8 @@ mod tests {
         else {
             panic!("Blast Charge should have a trigger preview")
         };
-        let preview = &previews["blast_charge"];
+        let skill_id = "blast_charge".to_string().into();
+        let preview = &previews[&skill_id];
         assert!(preview.modifiers.is_empty());
         let SkillEffectType::FlatDamage { damage, .. } = &preview.effects[0].effect_type else {
             panic!("Blast Charge should preview a hit");

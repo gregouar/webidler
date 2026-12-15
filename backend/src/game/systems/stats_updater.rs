@@ -1,8 +1,9 @@
 use shared::data::{
     area::AreaThreat,
+    character::{CharacterSpecs, CharacterState},
     character_status::StatusEffectType,
     conditional_modifier::{Condition, ConditionalModifier},
-    player::{CharacterSpecs, CharacterState, PlayerInventory},
+    player::PlayerInventory,
     skill::SkillEffectType,
     stat_effect::{StatEffect, StatType},
 };

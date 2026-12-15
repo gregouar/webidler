@@ -16,7 +16,7 @@ use crate::data::{
     pets::{PetSpecs, PlayerPets},
     player::PlayerInventory,
     realms::Realm,
-    skill::{BaseSkillSpecs, SkillSpecs},
+    skill::{BaseSkillSpecs, SkillId, SkillSpecs},
     skill_mastery::{PlayerSkillMasteries, SkillMasterySpecs, SkillMasteryState},
     stash::{Stash, StashItem},
     temple::{BenedictionsCategory, PlayerBenedictions},
@@ -132,7 +132,7 @@ pub struct GetCharacterDetailsResponse {
     pub passives_build: PurchasedNodes,
     pub benedictions: PlayerBenedictions,
     pub skill_masteries: PlayerSkillMasteries,
-    pub skill_mastery_skill_specs: HashMap<String, SkillSpecs>,
+    pub skill_mastery_skill_specs: HashMap<SkillId, SkillSpecs>,
 
     pub user_unlocks: UserUnlocks, // Needed for claim rewards...
     pub achievements: HashMap<String, DateTime<Utc>>,
@@ -178,8 +178,8 @@ pub struct DeleteCharacterResponse {}
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct GetMasterDataResponse {
     pub areas: HashMap<String, AreaSpecs>,
-    pub skills: HashMap<String, BaseSkillSpecs>,
-    pub skill_masteries: IndexMap<String, SkillMasterySpecs>,
+    pub skills: HashMap<SkillId, BaseSkillSpecs>,
+    pub skill_masteries: IndexMap<SkillId, SkillMasterySpecs>,
     pub statuses: HashMap<StatusId, StatusSpecs>,
     pub cosmetics: IndexMap<String, CosmeticType>,
     pub pets: HashMap<String, PetSpecs>,
@@ -213,7 +213,7 @@ pub struct BuyBenedictionsResponse {
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct SaveFavoriteSkillsResponse {
-    pub favorite_skills: Vec<String>,
+    pub favorite_skills: Vec<SkillId>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

@@ -9,9 +9,8 @@ use shared::{
     },
     data::{
         area::{AreaLevel, ThreatLevel},
-        character::CharacterId,
+        character::{CharacterId, CharacterSpecs, CharacterState},
         monster::MonsterRarity,
-        player::{CharacterSpecs, CharacterState},
         skill::TargetType,
         stat_effect::compare_options,
         trigger::{EventTrigger, OwnedTrigger},

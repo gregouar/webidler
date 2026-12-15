@@ -9,9 +9,9 @@ use shared::data::{
     item_affix::AffixEffectScope,
     modifier::Modifier,
     passive::PassiveNodeId,
-    skill::{DamageType, SkillRepeat, SkillType},
+    skill::{SkillRange, SkillRepeat, SkillType},
     stat_effect::{
-        DamageStatType, LuckyRollType, MinMax, StatConverterSource, StatEffect,
+        DamageStatType, DamageType, LuckyRollType, MinMax, StatConverterSource, StatEffect,
         StatSkillEffectType, StatSkillFilter, StatStatusFilter, StatType, StatusDamageType,
         StatusOnHitValueType, ToDamageTypes,
     },
@@ -1318,9 +1318,9 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         } => {
             let range_str = match range {
                 Some(range) => match range {
-                    shared::data::item::SkillRange::Melee => "Melee range",
-                    shared::data::item::SkillRange::Distance => "Distance range",
-                    shared::data::item::SkillRange::Any => "Any range",
+                    SkillRange::Melee => "Melee range",
+                    SkillRange::Distance => "Distance range",
+                    SkillRange::Any => "Any range",
                 },
                 None => "",
             };

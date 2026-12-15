@@ -9,15 +9,16 @@ use shared::{
         chance::{Chance, ChanceRange},
         character_status::StatusEffectType,
         conditional_modifier::ConditionalModifier,
-        item::{SkillRange, SkillShape},
         modifier::{BaseModifiableValue, ModifiableValue, Modifier},
-        player::PlayerBaseSkill,
+        player::PlayerSkillUpgrade,
         skill::{
-            DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource, RestoreModifier,
-            RestoreType, SkillEffect, SkillEffectType, SkillRepeat, SkillRepeatTarget, SkillSpecs,
-            SkillTargetsGroup, SkillType, TargetType,
+            ItemStatsSource, ModifierEffect, ModifierEffectSource, RestoreModifier, RestoreType,
+            SkillEffect, SkillEffectType, SkillRange, SkillRepeat, SkillRepeatTarget, SkillShape,
+            SkillSpecs, SkillTargetsGroup, SkillType, TargetType,
         },
-        stat_effect::{Matchable, MinMax, StatEffect, StatSkillFilter, StatStatusFilter, StatType},
+        stat_effect::{
+            DamageType, Matchable, MinMax, StatEffect, StatSkillFilter, StatStatusFilter, StatType,
+        },
         trigger::{
             StatusTrigger, TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs,
         },
@@ -108,10 +109,12 @@ pub fn restore_type_str(restore_type: Option<RestoreType>) -> &'static str {
 #[component]
 pub fn SkillTooltip(
     skill_specs: Arc<SkillSpecs>,
-    #[prop(default = None)] player_base_skill: Option<Arc<PlayerBaseSkill>>,
+    #[prop(default = None)] player_skill_upgrade: Option<PlayerSkillUpgrade>,
     // #[prop(default= None)] effects_map: Option<EffectsMap>,
     #[prop(default = false)] display_skill_upgrades: bool,
 ) -> impl IntoView {
+    let data_context: DataContext = expect_context();
+
     let palette = TooltipFramePalette {
         border_class: "border-[#70508a]/92",
         inner_border_class: "border-fuchsia-200/10",
@@ -134,9 +137,14 @@ pub fn SkillTooltip(
         .map(|triggers| format_triggers(triggers, false, None, None))
         .collect::<Vec<_>>();
 
-    let weapon_cooldown_percent = player_base_skill.as_ref().and_then(|player_base_skill| {
-        player_base_skill
-            .base_skill_specs
+    let base_skill_specs = data_context
+        .skill_specs
+        .read_untracked()
+        .get(&skill_specs.skill_id)
+        .cloned();
+
+    let weapon_cooldown_percent = base_skill_specs.as_ref().and_then(|base_skill_specs| {
+        base_skill_specs
             .modifier_effects
             .iter()
             .find_map(|modifier_effect| {
@@ -161,11 +169,10 @@ pub fn SkillTooltip(
     //     })
     //     .unwrap_or_default();
 
-    let mut modifier_lines: Vec<_> = player_base_skill
+    let mut modifier_lines: Vec<_> = base_skill_specs
         .as_ref()
-        .map(|player_base_skill| {
-            player_base_skill
-                .base_skill_specs
+        .map(|base_skill_specs| {
+            base_skill_specs
                 .modifier_effects
                 .iter()
                 .filter(|skill_modifier| !skill_modifier.hidden)
@@ -184,24 +191,21 @@ pub fn SkillTooltip(
             .map(format_skill_modifier),
     );
 
-    let required_item = player_base_skill.as_ref().and_then(|player_base_skill| {
-        player_base_skill
-            .base_skill_specs
-            .required_item
-            .map(|required_item| {
-                let item_category_str = required_item
-                    .category
-                    .map(item_tooltip::item_category_str)
-                    .unwrap_or("Item");
-                let item_slot_str = required_item.slot.map(|item_slot| {
-                    format!(" in {} slot", item_tooltip::item_slot_str(item_slot))
-                });
-                view! {
-                    <EffectLi class="italic">
-                        "Require "{item_category_str}" equipped"{item_slot_str}
-                    </EffectLi>
-                }
-            })
+    let required_item = base_skill_specs.as_ref().and_then(|base_skill_specs| {
+        base_skill_specs.required_item.map(|required_item| {
+            let item_category_str = required_item
+                .category
+                .map(item_tooltip::item_category_str)
+                .unwrap_or("Item");
+            let item_slot_str = required_item
+                .slot
+                .map(|item_slot| format!(" in {} slot", item_tooltip::item_slot_str(item_slot)));
+            view! {
+                <EffectLi class="italic">
+                    "Require "{item_category_str}" equipped"{item_slot_str}
+                </EffectLi>
+            }
+        })
     });
 
     let ignore_stat_effects: Vec<_> = skill_specs
@@ -285,23 +289,22 @@ pub fn SkillTooltip(
                 {ignore_stat_effects} {required_item}
             </ul>
 
-            {player_base_skill
+            {player_skill_upgrade
                 .as_ref()
-                .filter(|player_base_skill| {
-                    player_base_skill.next_upgrade_cost.get() > 0.0 && display_skill_upgrades
+                .filter(|player_skill_upgrade| {
+                    player_skill_upgrade.next_upgrade_cost.get() > 0.0 && display_skill_upgrades
                 })
-                .map(|player_base_skill| {
-                    let upgrade_level = player_base_skill.upgrade_level;
-                    let next_upgrade_cost = player_base_skill.next_upgrade_cost;
-                    let description_effects: Vec<_> = player_base_skill
-                        .base_skill_specs
+                .zip(base_skill_specs)
+                .map(|(player_skill_upgrade, base_skill_specs)| {
+                    let upgrade_level = player_skill_upgrade.upgrade_level;
+                    let next_upgrade_cost = player_skill_upgrade.next_upgrade_cost;
+                    let description_effects: Vec<_> = base_skill_specs
                         .upgrade_effects
                         .iter()
                         .filter_map(|upgrade_effect| upgrade_effect.description.clone())
                         .map(effects_tooltip::effect_li)
                         .collect();
-                    let auto_effects: Vec<_> = player_base_skill
-                        .base_skill_specs
+                    let auto_effects: Vec<_> = base_skill_specs
                         .upgrade_effects
                         .iter()
                         .filter(|&upgrade_effect| {

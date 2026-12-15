@@ -3,18 +3,13 @@ use std::collections::BTreeSet;
 
 use crate::{
     data::{
+        area::AreaLevel,
         chance::ChanceRange,
-        item::BaseItemId,
+        item::{BaseItemId, ItemCategory},
         modifier::Modifier,
-        stat_effect::{DamageStatType, EffectsMap},
+        stat_effect::{DamageStatType, EffectsMap, StatEffect, StatType},
     },
     serde_utils::is_false,
-};
-
-use super::{
-    area::AreaLevel,
-    item::ItemCategory,
-    stat_effect::{StatEffect, StatType},
 };
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

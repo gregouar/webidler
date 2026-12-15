@@ -6,8 +6,8 @@ use shared::data::{
     chance::BoundedChance,
     character_status::StatusId,
     modifier::Modifier,
-    skill::{DamageType, RestoreType, SkillEffect, SkillEffectType, SkillType},
-    stat_effect::{EffectsMap, StatSkillFilter, StatType},
+    skill::{RestoreType, SkillEffect, SkillEffectType, SkillId, SkillType},
+    stat_effect::{DamageType, EffectsMap, StatSkillFilter, StatType},
     trigger::{TriggerEffectModifier, TriggerSpecs},
 };
 use strum::IntoEnumIterator;
@@ -125,7 +125,7 @@ pub fn StatisticsPanel(open: RwSignal<bool>) -> impl IntoView {
 
         {
             let mut add_damage_effect =
-                |source_id: &String,
+                |source_id: &SkillId,
                  skill_type: SkillType,
                  effect: &SkillEffect,
                  trigger_modifiers: &[TriggerEffectModifier]| {

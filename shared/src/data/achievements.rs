@@ -7,7 +7,7 @@ use crate::{
         character_status::StatusId,
         item::{BaseItemId, ItemCategory, ItemRarity, ItemSlot},
         monster::MonsterRarity,
-        skill::{SkillType, TargetType},
+        skill::{SkillId, SkillType, TargetType},
     },
     serde_utils::default_one,
 };
@@ -78,7 +78,7 @@ pub enum AchievementGoal {
     SkillLevel {
         value: u8,
         #[serde(default)]
-        skill_id: Option<String>,
+        skill_id: Option<SkillId>,
         #[serde(default)]
         skill_type: Option<SkillType>,
         #[serde(default = "default_one")]

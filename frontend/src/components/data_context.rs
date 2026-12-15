@@ -12,7 +12,7 @@ use shared::data::{
     item_affix::ItemAffixBlueprint,
     passive::PassivesTreeSpecs,
     pets::PetSpecs,
-    skill::BaseSkillSpecs,
+    skill::{BaseSkillSpecs, SkillId},
     skill_mastery::SkillMasterySpecs,
     temple::BenedictionsCategory,
 };
@@ -22,8 +22,8 @@ use crate::components::backend_client::{BackendClient, BackendError};
 #[derive(Clone, Copy)]
 pub struct DataContext {
     pub areas_specs: RwSignal<HashMap<String, AreaSpecs>>,
-    pub skill_specs: RwSignal<HashMap<String, BaseSkillSpecs>>,
-    pub skill_mastery_specs: RwSignal<IndexMap<String, SkillMasterySpecs>>,
+    pub skill_specs: RwSignal<HashMap<SkillId, BaseSkillSpecs>>,
+    pub skill_mastery_specs: RwSignal<IndexMap<SkillId, SkillMasterySpecs>>,
     pub statuses_specs: RwSignal<HashMap<StatusId, StatusSpecs>>,
     pub cosmetics_specs: RwSignal<IndexMap<String, CosmeticType>>,
     pub pets_specs: RwSignal<HashMap<String, PetSpecs>>,
@@ -110,7 +110,7 @@ impl DataContext {
         Ok(())
     }
 
-    pub fn skill_name(&self, skill_id: &str) -> String {
+    pub fn skill_name(&self, skill_id: &SkillId) -> String {
         self.skill_specs
             .read_untracked()
             .get(skill_id)

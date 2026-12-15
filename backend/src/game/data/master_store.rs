@@ -20,7 +20,7 @@ use shared::data::{
     monster::MonsterSpecs,
     passive::PassivesTreeSpecs,
     pets::PetSpecs,
-    skill::{BaseSkillSpecs, SkillEffectType},
+    skill::{BaseSkillSpecs, SkillEffectType, SkillId},
     skill_mastery::SkillMasterySpecs,
     stat_effect::StatType,
     temple::BenedictionsCategory,
@@ -43,8 +43,9 @@ use crate::game::{
 
 pub type PassivesStore = HashMap<String, PassivesTreeSpecs>;
 pub type BenedictionsStore = IndexMap<String, BenedictionsCategory>;
-pub type SkillsStore = HashMap<String, BaseSkillSpecs>;
-pub type SkillMasteriesStore = IndexMap<String, SkillMasterySpecs>;
+pub type SkillsStore = IndexedStore<String, BaseSkillSpecs>;
+// Not IndexedStore because do not share same indexing as SkillsStore:
+pub type SkillMasteriesStore = HashMap<SkillId, SkillMasterySpecs>;
 pub type StatusesStore = IndexedStore<String, StatusSpecs>;
 pub type MonstersSpecsStore = HashMap<String, BaseMonsterSpecs>;
 pub type LootTablesStore = HashMap<String, LootTable>;

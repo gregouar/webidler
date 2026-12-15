@@ -4,6 +4,7 @@ use crate::data::{
     area::StartAreaConfig,
     item::{InventorySortType, ItemSlot},
     passive::PassiveNodeId,
+    skill::SkillId,
     user::UserCharacterId,
 };
 
@@ -82,7 +83,7 @@ pub struct LevelUpSkillMessage {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct BuySkillMessage {
-    pub skill_id: String,
+    pub skill_id: SkillId,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]

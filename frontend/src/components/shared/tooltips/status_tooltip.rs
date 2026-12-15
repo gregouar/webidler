@@ -6,6 +6,7 @@ use shared::data::{
     chance::ChanceRange,
     character_status::{StatusEffect, StatusEffectType, StatusId, StatusModifier, StatusSpecs},
     modifier::{ModifiableValue, Modifier},
+    skill::SkillId,
     stat_effect::StatEffect,
     trigger::{
         StatusTrigger, TriggerEffect, TriggerEffectModifier, TriggerEffectModifierSource,
@@ -34,7 +35,7 @@ pub fn format_status_effects(
     stacks: usize,
     modifiers: Option<&[TriggerEffectModifier]>,
     // effects_map: Option<&EffectsMap>,
-    preview_triggers: Option<&HashMap<String, TriggerEffect>>,
+    preview_triggers: Option<&HashMap<SkillId, TriggerEffect>>,
     live_triggers: Option<&TriggersMap>,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
     triggering_status: Option<&StatusTrigger>,
@@ -150,7 +151,7 @@ fn group_status_triggers_by_id(status_effects: Vec<StatusEffect>) -> Vec<Vec<Sta
 
 #[derive(Clone, Copy)]
 struct StatusTriggerDisplay<'a> {
-    preview: Option<&'a HashMap<String, TriggerEffect>>,
+    preview: Option<&'a HashMap<SkillId, TriggerEffect>>,
     live: Option<&'a TriggersMap>,
 }
 

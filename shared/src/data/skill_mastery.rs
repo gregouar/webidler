@@ -10,7 +10,7 @@ use crate::{
         conditional_modifier::Condition,
         item_affix::AffixEffectScope,
         modifier::Modifier,
-        skill::{ModifierEffect, SkillEffect, SkillTargetsGroup},
+        skill::{ModifierEffect, SkillEffect, SkillId, SkillTargetsGroup},
         stat_effect::{StatEffect, StatType},
         trigger::TriggerSpecs,
         values::NonNegative,
@@ -84,9 +84,9 @@ pub enum SkillMasteryUpgradeEffectType {
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct PlayerSkillMasteries {
-    pub masteries: IndexMap<String, SkillMasteryState>,
+    pub masteries: IndexMap<SkillId, SkillMasteryState>,
     #[serde(default)]
-    pub favorite_skills: Vec<String>,
+    pub favorite_skills: Vec<SkillId>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]

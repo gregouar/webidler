@@ -7,23 +7,17 @@ use strum_macros::EnumIter;
 
 use crate::{
     data::{
+        area::AreaLevel,
         chance::Chance,
         indexed_key::IndexedKey,
-        item_affix::{AffixEffect, AffixType},
+        item_affix::{AffixEffect, AffixEffectBlueprint, AffixType, ItemAffix},
         modifier::ModifiableValue,
-        skill::DamageType,
-        stat_effect::Matchable,
+        skill::{SkillRange, SkillShape},
+        stat_effect::{DamageMap, DamageType, Matchable},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
     serde_utils::default_true,
-};
-
-pub use super::skill::{SkillRange, SkillShape};
-use super::{
-    area::AreaLevel,
-    item_affix::{AffixEffectBlueprint, ItemAffix},
-    stat_effect::DamageMap,
 };
 
 pub type BaseItemId = IndexedKey<String>;

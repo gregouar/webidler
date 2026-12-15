@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::{
     item::{ItemCategory, ItemSlot},
-    skill::SkillType,
+    skill::{SkillId, SkillType},
     stat_effect::{StatEffect, StatStatusFilter},
 };
 
@@ -19,7 +19,7 @@ pub struct ConditionalModifier {
 pub enum Condition {
     // HitCrit,
     TriggerWouldKill {
-        trigger_id: String,
+        trigger_id: SkillId,
     },
     HasStatus {
         #[serde(flatten)]

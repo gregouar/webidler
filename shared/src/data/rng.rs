@@ -1,4 +1,4 @@
-use crate::data::{skill::DamageType, stat_effect::StatSkillEffectType};
+use crate::data::stat_effect::{DamageType, StatSkillEffectType};
 
 pub const MARBLE_COUNT: u8 = 20;
 

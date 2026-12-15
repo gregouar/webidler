@@ -8,8 +8,8 @@ use rand::RngExt;
 use shared::data::{
     character::CharacterSize,
     monster::{MonsterRarity, MonsterSpecs},
-    skill::{DamageType, SkillSpecs, SkillType},
-    stat_effect::{StatSkillFilter, StatStatusFilter},
+    skill::{SkillSpecs, SkillType},
+    stat_effect::{DamageType, StatSkillFilter, StatStatusFilter},
 };
 use strum::IntoEnumIterator;
 

@@ -6,7 +6,7 @@ use shared::data::{
     character_status::{StatusId, StatusMap, StatusSpecs},
     modifier::ModifiableValue,
     monster::MonsterRarity,
-    skill::DamageType,
+    stat_effect::DamageType,
     trigger::TriggersMap,
     values::Damage,
 };

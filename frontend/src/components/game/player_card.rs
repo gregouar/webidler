@@ -675,6 +675,7 @@ fn EmptySkillSlotButton(index: usize, locked: bool) -> impl IntoView {
 #[component]
 fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
     let game_context: GameContext = expect_context();
+    let data_context: DataContext = expect_context();
 
     let rush_mode = Memo::new(move |_| game_context.area_state.read().rush_mode);
 
@@ -781,23 +782,29 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
         );
     };
 
-    let player_base_skill = Memo::new_with_compare(
-        move |_| {
-            game_context.player_base_specs.with(|player_base_specs| {
-                player_base_specs
-                    .skills
-                    .get_index(index)
-                    .map(|(_, player_base_skill)| Arc::new(player_base_skill.clone()))
-            })
-        },
-        |_, _| true,
-    );
+    let skill_id = Memo::new(move |_| {
+        game_context.player_base_specs.with(|player_base_specs| {
+            player_base_specs
+                .skills
+                .get_index(index)
+                .map(|(skill_id, _)| skill_id.clone())
+        })
+    });
+
+    let player_skill_upgrade = Memo::new(move |_| {
+        game_context.player_base_specs.with(|player_base_specs| {
+            player_base_specs
+                .skills
+                .get_index(index)
+                .map(|(_, player_skill_upgrade)| player_skill_upgrade.clone())
+        })
+    });
 
     let level_up_cost = Memo::new(move |_| {
-        player_base_skill.with(|player_base_skill| {
-            player_base_skill
+        player_skill_upgrade.with(|player_skill_upgrade| {
+            player_skill_upgrade
                 .as_ref()
-                .map(|player_base_skill| player_base_skill.next_upgrade_cost)
+                .map(|player_skill_upgrade| player_skill_upgrade.next_upgrade_cost)
                 .unwrap_or_default()
         })
     });
@@ -806,18 +813,17 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
         let mut total_level = 0u8;
         let mut total_cost = 0.0;
         let gold = game_context.player_resources.read().gold;
-        if let Some(player_base_skill) = player_base_skill.get() {
-            let mut player_base_skill = (*player_base_skill).clone();
+        if let Some(mut player_skill_upgrade) = player_skill_upgrade.get() {
             for _ in 0..10 {
-                if total_cost + player_base_skill.next_upgrade_cost.get() > gold.get()
-                    || player_base_skill.upgrade_level >= MAX_SKILL_LEVEL
+                if total_cost + player_skill_upgrade.next_upgrade_cost.get() > gold.get()
+                    || player_skill_upgrade.upgrade_level >= MAX_SKILL_LEVEL
                 {
                     break;
                 }
                 total_level += 1;
-                total_cost += player_base_skill.next_upgrade_cost.get();
-                player_base_skill.upgrade_level += 1;
-                player_base_skill.next_upgrade_cost = skill_cost_increase(&player_base_skill);
+                total_cost += player_skill_upgrade.next_upgrade_cost.get();
+                player_skill_upgrade.upgrade_level += 1;
+                player_skill_upgrade.next_upgrade_cost = skill_cost_increase(&player_skill_upgrade);
             }
         }
 
@@ -860,10 +866,10 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
 
     let disable_level_up = Memo::new(move |_| {
         level_up_cost.get().get() > game_context.player_resources.read().gold.get()
-            || player_base_skill
+            || player_skill_upgrade
                 .read()
                 .as_ref()
-                .map(|player_base_skill| player_base_skill.upgrade_level >= MAX_SKILL_LEVEL)
+                .map(|player_skill_upgrade| player_skill_upgrade.upgrade_level >= MAX_SKILL_LEVEL)
                 .unwrap_or(true)
     });
     let show_skill_upgrade_tutorial = Signal::derive(move || {
@@ -871,10 +877,10 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
             && game_context
                 .area_id
                 .with(|area_id| area_id == "inn_basement.json")
-            && player_base_skill
+            && player_skill_upgrade
                 .read()
                 .as_ref()
-                .is_some_and(|player_base_skill| player_base_skill.upgrade_level == 1)
+                .is_some_and(|player_skill_upgrade| player_skill_upgrade.upgrade_level == 1)
             && !disable_level_up.get()
     });
 
@@ -889,10 +895,10 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
     });
 
     let cost_tooltip = move || {
-        if player_base_skill
+        if player_skill_upgrade
             .read()
             .as_ref()
-            .map(|player_base_skill| player_base_skill.upgrade_level >= MAX_SKILL_LEVEL)
+            .map(|player_skill_upgrade| player_skill_upgrade.upgrade_level >= MAX_SKILL_LEVEL)
             .unwrap_or(true)
         {
             view! { <span class="text-zinc-300">"Max Level"</span> }.into_any()
@@ -914,12 +920,15 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
     };
 
     let skill_static = Memo::new(move |_| {
-        player_base_skill.with(|player_base_skill| {
-            player_base_skill.as_ref().map(|player_base_skill| {
-                (
-                    player_base_skill.base_skill_specs.skill_type,
-                    player_base_skill.base_skill_specs.icon.clone(),
-                )
+        skill_id.with(|skill_id| {
+            skill_id.as_ref().and_then(|skill_id| {
+                data_context
+                    .skill_specs
+                    .read()
+                    .get(skill_id)
+                    .map(|base_skill_specs| {
+                        (base_skill_specs.skill_type, base_skill_specs.icon.clone())
+                    })
             })
         })
     });
@@ -930,11 +939,11 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
                 {skill_specs
                     .get()
                     .map(|skill_specs| {
-                        let player_base_skill = player_base_skill.get();
+                        let player_skill_upgrade = player_skill_upgrade.get();
                         view! {
                             <SkillTooltip
                                 skill_specs=skill_specs
-                                player_base_skill=player_base_skill
+                                player_skill_upgrade
                                 // effects_map=Some(effects_map)
                                 display_skill_upgrades=true
                             />

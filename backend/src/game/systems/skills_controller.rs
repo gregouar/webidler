@@ -7,12 +7,11 @@ use shared::{
     constants::MAX_SKILL_LEVEL,
     data::{
         character::{CharacterId, MarbleBags},
-        item::{SkillRange, SkillShape},
-        player::{PlayerBaseSkill, PlayerResources},
+        player::{PlayerSkillUpgrade, PlayerResources},
         rng::MarbleRollType,
         skill::{
-            RepeatedSkillEffect, RestoreType, SkillEffect, SkillEffectType, SkillRepeatTarget,
-            SkillTargetsGroup, SkillType, TargetType,
+            RepeatedSkillEffect, RestoreType, SkillEffect, SkillEffectType, SkillId, SkillRange,
+            SkillRepeatTarget, SkillShape, SkillTargetsGroup, SkillType, TargetType,
         },
         stat_effect::DamageTypeMap,
         values::NonNegative,
@@ -87,7 +86,7 @@ pub fn use_skill<'a>(
 fn apply_skill_on_targets<'a>(
     statuses_store: &StatusesStore,
     events_queue: &mut EventsQueue,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     targets_group: &SkillTargetsGroup,
     me: &mut Target<'a>,
@@ -136,7 +135,7 @@ fn apply_skill_on_targets<'a>(
 fn apply_repeated_skill_on_targets<'a>(
     statuses_store: &StatusesStore,
     events_queue: &mut EventsQueue,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     targets_group: &SkillTargetsGroup,
     me: &mut Target<'a>,
@@ -354,7 +353,7 @@ pub fn apply_skill_effects(
     statuses_store: &StatusesStore,
     events_queue: &mut EventsQueue,
     attacker: CharacterId,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     range: SkillRange,
     skill_effects: &[SkillEffect],
@@ -427,7 +426,7 @@ fn apply_conditional_modifiers(
     statuses_store: &StatusesStore,
     target: &mut Target,
     skill_effect: &SkillEffect,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
 ) -> SkillEffect {
     let mut new_skill_effect = skill_effect.clone();
@@ -732,7 +731,7 @@ fn repeat_skill<'a>(
 }
 
 pub fn level_up_skill(
-    player_base_skill: &mut PlayerBaseSkill,
+    player_base_skill: &mut PlayerSkillUpgrade,
     player_resources: &mut PlayerResources,
 ) {
     if player_resources.gold.get() < player_base_skill.next_upgrade_cost.get()

@@ -22,10 +22,10 @@ use shared::data::{
     item::{AffixRoll, ArmorSpecs, ItemBase, ItemCategory, ItemModifiers, ItemSpecs, WeaponSpecs},
     item_affix::{AffixEffect, AffixEffectScope, AffixType, ItemAffix, aggregate_effects},
     modifier::Modifier,
-    skill::{DamageType, SkillType},
+    skill::SkillType,
     stat_effect::{
-        DamageStatType, LuckyRollType, Matchable, MinMax, StatEffect, StatSkillFilter, StatType,
-        ToDamageTypes, compare_options,
+        DamageStatType, DamageType, LuckyRollType, Matchable, MinMax, StatEffect, StatSkillFilter,
+        StatType, ToDamageTypes, compare_options,
     },
 };
 

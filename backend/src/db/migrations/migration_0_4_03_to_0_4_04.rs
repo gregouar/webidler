@@ -1,23 +1,27 @@
+use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
 use shared::data::{
     area::AreaLevel,
+    character::{CharacterAttrs, CharacterStatic},
     character_status::StatusId,
     conditional_modifier::Condition,
     game_stats::GameStats,
     grind::GrindRewards,
-    item::{ItemSlot, ItemSpecs, SkillRange, SkillShape},
+    item::{ItemSlot, ItemSpecs},
     loot::QueuedLoot,
     passive::{PassiveNodeId, PassivesTreeState},
-    player::{PlayerBaseSpecs, PlayerInventory, PlayerResources},
+    player::{PlayerInventory, PlayerResources},
     realms::RealmId,
-    skill::{DamageType, RestoreModifier, RestoreType, SkillType},
+    skill::{BaseSkillSpecs, RestoreModifier, RestoreType, SkillRange, SkillShape, SkillType},
+    skill_mastery::PlayerSkillMasteries,
     stat_effect::{
-        DamageStatType, MinMax, StatConverterSource, StatSkillFilter, StatSkillRepeat,
-        StatStatusFilter, StatusDamageType, StatusOnHitValueType,
+        DamageStatType, DamageType, MinMax, StatConverterSource, StatEffect, StatSkillFilter,
+        StatSkillRepeat, StatStatusFilter, StatusDamageType, StatusOnHitValueType,
     },
     trigger::TriggerEffectModifierSource,
+    values::{MovementCooldown, NonNegative},
 };
 
 use crate::game::systems::player_controller::PlayerController;
@@ -33,7 +37,7 @@ pub struct OldSavedGameData {
     pub passives_tree_id: String,
     pub passives_tree_state: PassivesTreeState,
     pub player_resources: PlayerResources,
-    pub player_base_specs: PlayerBaseSpecs,
+    pub player_base_specs: OldPlayerBaseSpecs,
     pub player_inventory: PlayerInventory,
     pub player_controller: PlayerController,
     pub queued_loot: Vec<QueuedLoot>,
@@ -312,4 +316,33 @@ pub struct OldStatConverterSpecs {
     pub skill_filter: StatSkillFilter,
     #[serde(default)]
     pub uncapped: bool,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, Default)]
+pub struct OldPlayerBaseSpecs {
+    pub character_static: CharacterStatic,
+    pub character_attrs: CharacterAttrs,
+    pub effects: Vec<StatEffect>,
+
+    pub max_skills: u8,
+    pub skills: IndexMap<String, OldPlayerBaseSkill>,
+    pub skill_masteries: PlayerSkillMasteries,
+
+    pub level: u8,
+    pub experience_needed: NonNegative,
+    pub max_level: u8,
+
+    pub movement_cooldown: MovementCooldown,
+    pub gold_find: NonNegative,
+    pub threat_gain: NonNegative,
+
+    pub power_level: AreaLevel,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct OldPlayerBaseSkill {
+    pub base_skill_specs: BaseSkillSpecs,
+
+    pub upgrade_level: u16,
+    pub next_upgrade_cost: NonNegative,
 }
