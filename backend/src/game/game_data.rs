@@ -85,6 +85,18 @@ pub struct GameInstanceData {
     pub tick_number: usize,
 }
 
+// #[derive(Debug, Clone, Serialize, Deserialize)]
+// pub struct SavedPlayerData {
+//     pub effects: Vec<StatEffect>,
+//     pub skills: IndexSet<String>,
+//     pub skill_masteries: PlayerSkillMasteries,
+
+//     pub level: u8,
+//     pub experience_needed: NonNegative,
+
+//     pub power_level: AreaLevel,
+// }
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedGameData {
     pub realm_id: RealmId,
