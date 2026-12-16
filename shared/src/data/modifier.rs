@@ -352,6 +352,29 @@ impl BaseModifiableValue for u16 {
     }
 }
 
+const ZERO_MORE_MODIFIER: f64 = -1e299;
+
+pub(super) fn combine_more_modifiers(first: f64, second: f64) -> f64 {
+    if first <= ZERO_MORE_MODIFIER || second <= ZERO_MORE_MODIFIER {
+        return ZERO_MORE_MODIFIER;
+    }
+    if first == 0.0 {
+        return second;
+    }
+    if second == 0.0 {
+        return first;
+    }
+
+    // Positive values multiply by 1 + value / 100. Negative values divide by
+    // 1 + abs(value) / 100. Combine those factors in the original representation
+    // so a small multiplier is not lost by subtracting it from 100%.
+    if first.is_sign_negative() == second.is_sign_negative() {
+        first + second + first * (second.abs() * 0.01)
+    } else {
+        (first + second) / (1.0 + first.abs().min(second.abs()) * 0.01)
+    }
+}
+
 pub fn compute_more_factor(value: f64) -> f64 {
     if value >= 0.0 {
         value
@@ -359,7 +382,7 @@ pub fn compute_more_factor(value: f64) -> f64 {
         // We want that negative effect are diminishingly interesting
         let div = (1.0 - value * 0.01).max(0.0);
 
-        if value <= -1e299 {
+        if value <= ZERO_MORE_MODIFIER {
             -100.0
         } else if div != 0.0 {
             value / div
@@ -376,7 +399,7 @@ pub fn invert_formatted_effect_value(value: f64, modifier: Modifier) -> f64 {
 
     let divisor = 1.0 + value * 0.01;
     if divisor <= 0.0 {
-        -1e299
+        ZERO_MORE_MODIFIER
     } else {
         (value / divisor).round()
     }

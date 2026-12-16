@@ -12,7 +12,7 @@ use crate::{
         character_status::StatusId,
         conditional_modifier::Condition,
         item::ItemSlot,
-        modifier::{ModifiableValue, Modifier, compute_more_factor},
+        modifier::{ModifiableValue, Modifier, combine_more_modifiers},
         passive::PassiveNodeId,
         skill::{
             RestoreModifier, RestoreType, SkillId, SkillRange, SkillRepeatTarget, SkillShape,
@@ -915,18 +915,7 @@ impl EffectsMap {
         self.0
             .entry((stat, modifier, bypass_ignore))
             .and_modify(|entry| match modifier {
-                Modifier::More => {
-                    if *entry == 0.0 {
-                        *entry = value;
-                        return;
-                    }
-
-                    let sign = if *entry < 0.0 { -1.0 } else { 1.0 };
-
-                    let factor = compute_more_factor(sign * value);
-                    *entry = sign
-                        * compute_more_factor(entry.abs() + factor + entry.abs() * factor * 0.01);
-                }
+                Modifier::More => *entry = combine_more_modifiers(*entry, value),
                 _ => *entry += value,
             })
             .or_insert(value);
