@@ -1,10 +1,13 @@
 use std::collections::HashMap;
 
+use itertools::Itertools;
 use leptos::{html::*, prelude::*};
 
 use shared::data::{
     chance::ChanceRange,
-    character_status::{StatusEffect, StatusEffectType, StatusId, StatusModifier, StatusSpecs},
+    character_status::{
+        StatusEffect, StatusEffectType, StatusId, StatusModifier, StatusSpecs, StatusTag,
+    },
     modifier::{ModifiableValue, Modifier},
     skill::SkillId,
     stat_effect::StatEffect,
@@ -99,6 +102,20 @@ pub fn format_status_effects(
         "grants"
     };
 
+    let details_str = format!(
+        "{} {}  ·  ",
+        status_specs
+            .tags
+            .iter()
+            .map(|tag| status_tag_str(tag))
+            .join(", "),
+        if status_specs.debuff {
+            "Debuff"
+        } else {
+            "Buff"
+        }
+    );
+
     if effect_lines.is_empty() {
         None
     } else if effect_lines.len() == 1 && status_specs.damage_type.is_some() {
@@ -108,7 +125,14 @@ pub fn format_status_effects(
         Some(
             view! {
                 <ul class="xl:space-y-1">
-                    <EffectLi>{status_specs.name} " "{grant_str}":"</EffectLi>
+                    <EffectLi>
+                        <span class="text-zinc-400">{details_str}</span>
+                        " "
+                        {status_specs.name}
+                        " "
+                        {grant_str}
+                        ":"
+                    </EffectLi>
                     {effect_lines
                         .into_iter()
                         .map(|line| view! { <EffectLi>{line}</EffectLi> })
@@ -411,5 +435,15 @@ fn computed_status_effect_value(
                 skill_value.max.get() * factor,
             )
         }
+    }
+}
+
+fn status_tag_str(affix_tag: StatusTag) -> &'static str {
+    use StatusTag::*;
+    match affix_tag {
+        Blessing => "Blessing",
+        Curse => "Curse",
+        Elemental => "Elemental",
+        Mind => "Mind",
     }
 }

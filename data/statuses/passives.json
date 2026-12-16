@@ -179,6 +179,7 @@
     "name"      : "Focus",
     "adjective" : "Focused",
     "icon"      : "passives/yin_yang.svg",
+    "tags"      : ["Mind"],
     "debuff"    : false,
     "duration"  : 100,
     "max_stacks": 5,

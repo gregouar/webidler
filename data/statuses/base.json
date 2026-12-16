@@ -2,6 +2,7 @@
     "zz_moving": {
         "name"      : "Moving",
         "icon"      : "statuses/sprint.svg",
+        "tags"      : [],
         "debuff"    : false,
         "duration"  : 0,
         "max_stacks": 1,

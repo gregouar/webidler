@@ -25,6 +25,8 @@ pub type StatusMap = HashMap<StatusId, Vec<StatusState>>;
 )]
 #[enumset(no_super_impls, repr = "u16", serialize_repr = "list")]
 pub enum StatusTag {
+    Blessing,
+    Curse,
     Elemental,
     Mind,
 }
@@ -38,7 +40,9 @@ pub struct StatusSpecs {
     pub adjective: Option<String>,
     pub icon: String,
 
-    // pub tags: StatusTagSet,
+    // TODO: remove default
+    #[serde(default)]
+    pub tags: StatusTagSet,
     pub debuff: bool,
     #[serde(default)]
     pub damage_type: Option<DamageType>,

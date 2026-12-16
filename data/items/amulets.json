@@ -190,7 +190,9 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "burn",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -712,9 +714,21 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [
+              {
+                "StatusPower": {
+                  "status_id": null,
+                  "damage_type": null,
+                  "debuff": null,
+                  "is_permanent": null,
+                  "skill_type": null,
+                  "skill_id": null,
+                  "min_max": null
+                }
+              },
               {
                 "StatusDuration": {
                   "status_id": null,
@@ -732,17 +746,6 @@
                   "damage_type": null,
                   "min_max": null,
                   "is_hit": null
-                }
-              },
-              {
-                "StatusPower": {
-                  "status_id": null,
-                  "damage_type": null,
-                  "debuff": null,
-                  "is_permanent": null,
-                  "skill_type": null,
-                  "skill_id": null,
-                  "min_max": null
                 }
               }
             ],
@@ -1888,7 +1891,8 @@
               "escalation": null,
               "max_stacks": 10,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],

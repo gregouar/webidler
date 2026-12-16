@@ -93,11 +93,11 @@ pub fn format_triggers(
 
     let details_infos = show_details.then(|| {
         if matches!(trigger.trigger_effect.skill_type, SkillType::Other) {
-            format!(" ({})", trigger_target_str(trigger.trigger_effect.target))
+            format!("  ·  {}", trigger_target_str(trigger.trigger_effect.target))
         } else {
             format!(
-                " ({}, {})",
-                skill_type_str(Some(trigger.trigger_effect.skill_type)),
+                "  ·  {}  ·  {}",
+                skill_type_str(Some(trigger.trigger_effect.skill_type)).trim(),
                 trigger_target_str(trigger.trigger_effect.target)
             )
         }
@@ -132,7 +132,8 @@ pub fn format_triggers(
             <ul class="list-none">
                 <EffectLi>
                     // {name_str}
-                    {trigger_events} {shape_infos} {repeat_infos} {details_infos}":"
+                    {trigger_events} {shape_infos} {repeat_infos}
+                    <span class="text-zinc-400">{details_infos}</span>":"
                 </EffectLi>
                 <EffectLi>
                     <ul class="list-none xl:space-y-0">
