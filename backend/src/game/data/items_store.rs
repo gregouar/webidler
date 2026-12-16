@@ -1,9 +1,9 @@
 use backend_shared::signature::HmacKey;
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeSet, HashMap, HashSet};
+use std::collections::{HashMap, HashSet};
 
 use shared::data::{
-    item::{BaseItemId, ItemBase, ItemCategory, ItemSpecs},
+    item::{BaseItemId, ItemBase, ItemCategory, ItemCategorySet, ItemSpecs},
     item_affix::{AffixTag, ItemAffixBlueprint},
 };
 
@@ -13,7 +13,7 @@ use crate::{
 };
 
 pub type ItemsStoreContent = IndexedStore<String, ItemBase>;
-pub type SoulBasesByCategories = HashMap<BTreeSet<ItemCategory>, BaseItemId>;
+pub type SoulBasesByCategories = HashMap<ItemCategorySet, BaseItemId>;
 
 #[derive(Debug, Clone)]
 pub struct ItemsStore {
@@ -38,12 +38,12 @@ impl ItemsStore {
         let soul_by_categories = items
             .iter()
             .filter(|(_, base)| {
-                base.categories.contains(&ItemCategory::Soul)
+                base.categories.contains(ItemCategory::Soul)
                     && base.rarity != shared::data::item::ItemRarity::Unique
             })
             .map(|(item_id, base)| {
                 let mut categories = base.categories.clone();
-                categories.remove(&ItemCategory::Soul);
+                categories.remove(ItemCategory::Soul);
                 (categories, item_id.clone())
             })
             .collect();

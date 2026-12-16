@@ -1,11 +1,11 @@
-use std::{collections::BTreeSet, sync::Arc};
+use std::sync::Arc;
 use strum::IntoEnumIterator;
 
 use leptos::{html::*, prelude::*};
 
 use shared::data::{
     area::AreaLevel,
-    item::{ItemBase, ItemCategory, ItemRarity, ItemSlot, ItemSpecs},
+    item::{ItemBase, ItemCategory, ItemCategorySet, ItemRarity, ItemSlot, ItemSpecs},
     item_affix::{AffixEffectScope, AffixTag, AffixType, ItemAffix, aggregate_effects},
     modifier::Modifier,
     skill::SkillRange,
@@ -657,11 +657,11 @@ pub fn ItemSlotTooltip(
                     ItemSlot::Shield => "Off-hand",
                     ItemSlot::Accessory => "Cloak",
                     ItemSlot::Weapon => {
-                        if item_specs.categories.contains(&ItemCategory::MeleeWeapon2H) {
+                        if item_specs.categories.contains(ItemCategory::MeleeWeapon2H) {
                             "Two-Handed Melee Weapon"
-                        } else if item_specs.categories.contains(&ItemCategory::RangedWeapon) {
+                        } else if item_specs.categories.contains(ItemCategory::RangedWeapon) {
                             "Ranged Weapon"
-                        } else if item_specs.categories.contains(&ItemCategory::MeleeWeapon1H) {
+                        } else if item_specs.categories.contains(ItemCategory::MeleeWeapon1H) {
                             "One-Handed Melee Weapon"
                         } else {
                             "Weapon"
@@ -705,8 +705,8 @@ pub fn QualityTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
 
 #[component]
 pub fn SoulTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
-    let is_eldritch_soul = item_specs.categories.contains(&ItemCategory::Eldritch);
-    let is_soul = item_specs.categories.contains(&ItemCategory::Soul) && !is_eldritch_soul;
+    let is_eldritch_soul = item_specs.categories.contains(ItemCategory::Eldritch);
+    let is_soul = item_specs.categories.contains(ItemCategory::Soul) && !is_eldritch_soul;
     view! {
         {is_eldritch_soul
             .then(|| {
@@ -736,7 +736,7 @@ pub fn SoulTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
             })}
         {item_specs
             .categories
-            .contains(&ItemCategory::Remnant)
+            .contains(ItemCategory::Remnant)
             .then(|| {
 
                 view! {
@@ -748,7 +748,7 @@ pub fn SoulTooltip(item_specs: Arc<ItemSpecs>) -> impl IntoView {
     }
 }
 
-fn soul_category_str(item_categories: &BTreeSet<ItemCategory>) -> &'static str {
+fn soul_category_str(item_categories: &ItemCategorySet) -> &'static str {
     item_categories
         .iter()
         .find(|item_category| {
@@ -772,7 +772,6 @@ fn soul_category_str(item_categories: &BTreeSet<ItemCategory>) -> &'static str {
                     | ItemCategory::SpellWeapon
             )
         })
-        .copied()
         .map(item_category_str)
         .unwrap_or("")
 }
@@ -811,12 +810,12 @@ pub fn formatted_affixes_list(
                         .map(|item_base_affix| item_base_affix.is_unique)
                         .unwrap_or_default()
                     {
-                        tags.push(&AffixTag::Unique);
+                        tags.push(AffixTag::Unique);
                     }
 
                     let tags: Vec<_> = tags
                         .into_iter()
-                        .map(|tag| affix_tag_str(*tag).to_string())
+                        .map(|tag| affix_tag_str(tag).to_string())
                         .collect();
 
                     view! {

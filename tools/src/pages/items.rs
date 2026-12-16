@@ -256,7 +256,7 @@ fn ItemPreview(
                     .affixes
                     .iter()
                     .map(|(effect_id, effect_bp)| AffixRoll {
-                        affix_type: if item_base.categories.contains(&ItemCategory::Soul) {
+                        affix_type: if item_base.categories.contains(ItemCategory::Soul) {
                             AffixType::Soul
                         } else if effect_bp.is_unique {
                             AffixType::Unique

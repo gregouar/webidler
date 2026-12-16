@@ -1,11 +1,11 @@
+use enumset::EnumSetType;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 
 use crate::{
     data::{
         area::AreaLevel,
         chance::ChanceRange,
-        item::{BaseItemId, ItemCategory},
+        item::{BaseItemId, ItemCategorySet},
         modifier::Modifier,
         stat_effect::{DamageStatType, EffectsMap, StatEffect, StatType},
     },
@@ -23,7 +23,10 @@ pub enum AffixType {
     Upgrade,
 }
 
-#[derive(Serialize, Deserialize, Debug, Clone, Copy, Eq, PartialEq, Hash, PartialOrd, Ord)]
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, Eq, PartialEq, Hash, PartialOrd, Ord, EnumSetType,
+)]
+#[enumset(no_super_impls, repr = "u32", serialize_repr = "list")]
 pub enum AffixTag {
     Unique,
 
@@ -51,6 +54,8 @@ pub enum AffixTag {
     // TODO: add others
 }
 
+pub type AffixTagSet = enumset::EnumSet<AffixTag>;
+
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum AffixEffectScope {
     #[default]
@@ -62,13 +67,13 @@ pub enum AffixEffectScope {
 pub struct ItemAffixBlueprint {
     pub name: String,
     pub family: String, // Cannot generate multiple affixes of same category on item
-    pub tags: BTreeSet<AffixTag>,
+    pub tags: AffixTagSet,
 
     pub affix_type: AffixType,
     pub tier: u8,
     pub weight: u64, // Bigger weight means more chance to have affix
 
-    pub restrictions: BTreeSet<ItemCategory>,
+    pub restrictions: ItemCategorySet,
     pub item_level: AreaLevel,
 
     pub effects: Vec<AffixEffectBlueprint>,

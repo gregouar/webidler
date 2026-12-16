@@ -50,7 +50,7 @@ pub fn create_item_specs(
     let mut extra_slots = item_base.extra_slots.clone();
     for effect in effects.iter() {
         if let StatType::RemoveSlotUse(item_slot) = &effect.stat {
-            extra_slots.remove(item_slot);
+            extra_slots.remove(*item_slot);
         }
     }
 

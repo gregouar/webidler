@@ -295,14 +295,14 @@ pub fn ForgePanel(open: RwSignal<bool>) -> impl IntoView {
                             }
                             ForgeTab::Imbue => {
                                 let on_item_select = Callback::new(move |item: SelectedMarketItem| {
-                                    if item.item_specs.categories.contains(&ItemCategory::Soul) {
+                                    if item.item_specs.categories.contains(ItemCategory::Soul) {
                                         selected_soul.set(SelectedItem::InMarket(item));
                                     } else {
                                         selected_item.set(SelectedItem::InMarket(item));
                                     }
                                 });
                                 let on_item_cancel = Callback::new(move |item: SelectedMarketItem| {
-                                    if item.item_specs.categories.contains(&ItemCategory::Soul) {
+                                    if item.item_specs.categories.contains(ItemCategory::Soul) {
                                         selected_soul.set(SelectedItem::None);
                                     } else {
                                         selected_item.set(SelectedItem::None);
@@ -1136,7 +1136,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
     let sacrifice_price = move || {
         selected_item.with(|selected| match selected {
             SelectedItem::InMarket(item)
-                if !item.item_specs.categories.contains(&ItemCategory::Soul) =>
+                if !item.item_specs.categories.contains(ItemCategory::Soul) =>
             {
                 Some(forge::sacrifice_price(&item.item_specs))
             }
@@ -1149,7 +1149,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
             matches!(
                 selected,
                 SelectedItem::InMarket(item)
-                    if item.item_specs.categories.contains(&ItemCategory::Soul)
+                    if item.item_specs.categories.contains(ItemCategory::Soul)
             )
         })
     };
@@ -1194,7 +1194,7 @@ pub fn SacrificeDetails(selected_item: RwSignal<SelectedItem>) -> impl IntoView 
         let character_id = town_context.character.read_untracked().character_id;
         move || {
             if let SelectedItem::InMarket(item) = selected_item.get()
-                && item.item_specs.categories.contains(&ItemCategory::Soul)
+                && item.item_specs.categories.contains(ItemCategory::Soul)
             {
                 town_context.spawn_inventory_request(async move {
                     match backend

@@ -28,7 +28,7 @@ pub fn item_name_options(
                 .read()
                 .values()
                 .filter(|item| {
-                    item_category.is_none_or(|category| item.categories.contains(&category))
+                    item_category.is_none_or(|category| item.categories.contains(category))
                         && base_rarity.is_none_or(|rarity| item.rarity == rarity)
                 })
                 .map(|item| item.name.clone())

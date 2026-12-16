@@ -287,7 +287,7 @@ fn goal_progress(
                     && item_id
                         .as_ref()
                         .is_none_or(|id| item.modifiers.base_item_id == *id)
-                    && item_category.is_none_or(|required| item.categories.contains(&required))
+                    && item_category.is_none_or(|required| item.categories.contains(required))
             };
 
             let progress = if *in_passives_tree {

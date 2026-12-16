@@ -1,3 +1,4 @@
+use enumset::EnumSetType;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -19,6 +20,17 @@ pub type StatusId = IndexedKey<String>;
 
 pub type StatusMap = HashMap<StatusId, Vec<StatusState>>;
 
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, EnumSetType,
+)]
+#[enumset(no_super_impls, repr = "u16", serialize_repr = "list")]
+pub enum StatusTag {
+    Elemental,
+    Mind,
+}
+
+pub type StatusTagSet = enumset::EnumSet<StatusTag>;
+
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct StatusSpecs {
     pub name: String,
@@ -26,6 +38,7 @@ pub struct StatusSpecs {
     pub adjective: Option<String>,
     pub icon: String,
 
+    // pub tags: StatusTagSet,
     pub debuff: bool,
     #[serde(default)]
     pub damage_type: Option<DamageType>,

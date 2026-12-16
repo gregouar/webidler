@@ -139,11 +139,11 @@ pub struct SkillRequiredItem {
 impl SkillRequiredItem {
     pub fn is_match(&self, item_slot: ItemSlot, item_specs: &ItemSpecs) -> bool {
         self.slot
-            .map(|slot| slot == item_slot || item_specs.extra_slots.contains(&slot))
+            .map(|slot| slot == item_slot || item_specs.extra_slots.contains(slot))
             .unwrap_or(true)
             && self
                 .category
-                .map(|category| item_specs.categories.contains(&category))
+                .map(|category| item_specs.categories.contains(category))
                 .unwrap_or(true)
     }
 }

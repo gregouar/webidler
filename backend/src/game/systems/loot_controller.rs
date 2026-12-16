@@ -144,8 +144,7 @@ fn item_score(item: &ItemSpecs) -> usize {
         ItemRarity::Unique => 2_000_000,
     };
 
-    if item.categories.contains(&ItemCategory::Rune) || item.categories.contains(&ItemCategory::Map)
-    {
+    if item.categories.contains(ItemCategory::Rune) || item.categories.contains(ItemCategory::Map) {
         score += 500_000
     }
 

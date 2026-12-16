@@ -103,11 +103,11 @@ pub fn reroll_item(
 }
 
 pub fn can_sacrifice(item: &ItemSpecs) -> bool {
-    if item.categories.contains(&ItemCategory::Soul) {
+    if item.categories.contains(ItemCategory::Soul) {
         return false;
     }
 
-    if item.categories.contains(&ItemCategory::Remnant) {
+    if item.categories.contains(ItemCategory::Remnant) {
         return true;
     }
 
@@ -156,7 +156,7 @@ pub fn sacrifice(items_store: &ItemsStore, item: &ItemSpecs) -> Result<ItemSpecs
         .flatten();
 
     let mut soul_categories = item.categories.clone();
-    soul_categories.remove(&ItemCategory::Remnant);
+    soul_categories.remove(ItemCategory::Remnant);
     let soul_item_id =
         items_store
             .soul_by_categories
@@ -214,7 +214,7 @@ pub fn imbue(
         ));
     }
 
-    let soul_affix_type = if soul_specs.categories.contains(&ItemCategory::Eldritch) {
+    let soul_affix_type = if soul_specs.categories.contains(ItemCategory::Eldritch) {
         AffixType::Eldritch
     } else {
         AffixType::Soul

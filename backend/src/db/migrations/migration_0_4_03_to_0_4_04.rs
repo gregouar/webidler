@@ -318,8 +318,8 @@ impl From<OldItemSpecs> for ItemSpecs {
     fn from(value: OldItemSpecs) -> Self {
         Self {
             slot: value.slot,
-            extra_slots: value.extra_slots,
-            categories: value.categories,
+            extra_slots: value.extra_slots.into_iter().collect(),
+            categories: value.categories.into_iter().collect(),
             modifiers: value.modifiers,
             affixes: value.affixes.into_iter().map(Into::into).collect(),
             weapon_specs: value.weapon_specs,

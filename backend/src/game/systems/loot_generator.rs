@@ -244,12 +244,12 @@ fn roll_base_item<'a>(
                 && (!l.boss_only || is_boss_level)
                 && (loot_template
                     .filter_category
-                    .map(|category| item_specs.categories.contains(&category))
+                    .map(|category| item_specs.categories.contains(category))
                     .unwrap_or(true))
                 && loot_template
                     .prevent_categories
                     .iter()
-                    .all(|category| !item_specs.categories.contains(category))
+                    .all(|category| !item_specs.categories.contains(*category))
                 && !prevent_roll.is_some_and(|prevent_roll| prevent_roll.contains(&l.item_id))
         })
         .collect();
@@ -291,7 +291,7 @@ fn roll_base_item<'a>(
                 items_store
                     .items
                     .get(&l.item_id)
-                    .filter(|base| !base.categories.contains(&ItemCategory::Remnant))
+                    .filter(|base| !base.categories.contains(ItemCategory::Remnant))
                     .map(|base| base.min_area_level)
                     .unwrap_or_default()
             })
@@ -328,9 +328,9 @@ pub fn roll_base_affixes(base_item_id: &BaseItemId, base_item: &ItemBase) -> Vec
         .affixes
         .iter()
         .map(|(effect_id, effect_blueprint)| AffixRoll {
-            affix_type: if base_item.categories.contains(&ItemCategory::Eldritch) {
+            affix_type: if base_item.categories.contains(ItemCategory::Eldritch) {
                 AffixType::Eldritch
-            } else if base_item.categories.contains(&ItemCategory::Soul) {
+            } else if base_item.categories.contains(ItemCategory::Soul) {
                 AffixType::Soul
             } else if effect_blueprint.is_unique {
                 AffixType::Unique
@@ -350,7 +350,7 @@ pub fn add_affix(
     modifiers: &mut ItemModifiers,
     affix_type: Option<AffixType>,
 ) -> bool {
-    if base.rarity == ItemRarity::Unique || base.categories.contains(&ItemCategory::Soul) {
+    if base.rarity == ItemRarity::Unique || base.categories.contains(ItemCategory::Soul) {
         return false;
     }
 
@@ -516,7 +516,7 @@ fn roll_affix(
     let available_affixes: Vec<_> = affixes_table
         .iter()
         .filter(|(_, a)| {
-            !a.restrictions.is_disjoint(&base_item.categories)
+            !a.restrictions.is_disjoint(base_item.categories)
                 && area_level >= a.item_level
                 && a.affix_type == affix_type
                 && !families_in_use.contains(&a.family)
@@ -607,7 +607,7 @@ fn generate_rare_name(items_store: &ItemsStore, base: &ItemBase, affixes: &[Affi
     let tags: HashSet<_> = affixes
         .iter()
         .filter_map(|a| items_store.affixes_table.get(&a.affix_id))
-        .flat_map(|a| a.tags.iter().copied())
+        .flat_map(|a| a.tags.iter())
         .collect();
 
     let available_adjectives: Vec<_> = items_store
@@ -628,7 +628,7 @@ fn generate_rare_name(items_store: &ItemsStore, base: &ItemBase, affixes: &[Affi
             weight: part
                 .restrictions
                 .iter()
-                .filter(|t| base.categories.contains(t))
+                .filter(|t| base.categories.contains(**t))
                 .count() as u64,
         })
         .collect();

@@ -76,7 +76,7 @@ pub fn equip_item(
     if item_specs
         .extra_slots
         .iter()
-        .any(|x| match player_inventory.equipped.get(x) {
+        .any(|x| match player_inventory.equipped.get(&x) {
             Some(EquippedSlot::MainSlot(_)) => true,
             Some(EquippedSlot::ExtraSlot(main_slot)) => *main_slot != slot,
             None => false,
@@ -92,7 +92,7 @@ pub fn equip_item(
     for item_slot in item_specs.extra_slots.iter() {
         player_inventory
             .equipped
-            .insert(*item_slot, EquippedSlot::ExtraSlot(slot));
+            .insert(item_slot, EquippedSlot::ExtraSlot(slot));
     }
 
     player_inventory
@@ -109,7 +109,7 @@ pub fn unequip_item(
     match player_inventory.equipped.remove(&item_slot) {
         Some(EquippedSlot::MainSlot(old_item)) => {
             for item_slot in old_item.extra_slots.iter() {
-                player_inventory.equipped.remove(item_slot);
+                player_inventory.equipped.remove(&item_slot);
             }
             Some(*old_item)
         }
