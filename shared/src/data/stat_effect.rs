@@ -9,7 +9,7 @@ use strum_macros::{EnumIter, VariantArray};
 use crate::{
     data::{
         chance::ChanceRange,
-        character_status::StatusId,
+        character_status::{StatusId, StatusTag, StatusTagSet},
         conditional_modifier::Condition,
         item::ItemSlot,
         modifier::{ModifiableValue, Modifier, combine_more_modifiers},
@@ -132,6 +132,8 @@ pub struct StatStatusFilter {
     #[serde(default)]
     pub debuff: Option<bool>,
     #[serde(default)]
+    pub status_tag: Option<StatusTag>,
+    #[serde(default)]
     pub is_permanent: Option<bool>,
 }
 
@@ -140,6 +142,7 @@ impl Matchable for StatStatusFilter {
         compare_options(&self.status_id, &second.status_id)
             && compare_options(&self.debuff, &second.debuff)
             && compare_options(&self.damage_type, &second.damage_type)
+            && compare_options(&self.status_tag, &second.status_tag)
             && compare_options(&self.is_permanent, &second.is_permanent)
     }
 }
@@ -150,6 +153,7 @@ impl StatStatusFilter {
         status_id: &StatusId,
         damage_type: Option<DamageType>,
         debuff: bool,
+        tags: StatusTagSet,
         is_permanent: bool,
     ) -> bool {
         self.status_id
@@ -170,6 +174,10 @@ impl StatStatusFilter {
             && self
                 .debuff
                 .map(|filter_debuff| filter_debuff == debuff)
+                .unwrap_or(true)
+            && self
+                .status_tag
+                .map(|status_tag| tags.contains(status_tag))
                 .unwrap_or(true)
             && self
                 .is_permanent
@@ -242,6 +250,7 @@ pub enum StatType {
     },
     CritChance(#[serde(default)] StatSkillFilter),
     CritDamage(#[serde(default)] StatSkillFilter),
+    // TODO: Should I remove the skill filter from status?
     StatusPower {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
@@ -1028,8 +1037,13 @@ mod tests {
                 expected[index]
             );
             assert_eq!(
-                actual_damage_types
-                    .map(|kind| filter.is_match_with_status(&status_id, kind, true, false)),
+                actual_damage_types.map(|kind| filter.is_match_with_status(
+                    &status_id,
+                    kind,
+                    true,
+                    Default::default(),
+                    false
+                )),
                 [expected[index][2], expected[index][3], expected[index][4]],
             );
         }

@@ -155,6 +155,7 @@ pub fn StatisticsPanel(open: RwSignal<bool>) -> impl IntoView {
                                         status_id,
                                         Some(damage_type),
                                         status_specs.debuff,
+                                        status_specs.tags,
                                     )
                                 });
                         }

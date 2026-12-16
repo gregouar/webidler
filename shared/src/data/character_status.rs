@@ -10,7 +10,7 @@ use crate::{
         indexed_key::IndexedKey,
         modifier::Modifier,
         skill::SkillType,
-        stat_effect::{DamageType, StatType},
+        stat_effect::{DamageType, Matchable, StatType},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
@@ -41,6 +41,12 @@ pub enum StatusTag {
 }
 
 pub type StatusTagSet = enumset::EnumSet<StatusTag>;
+
+impl Matchable for StatusTag {
+    fn is_match(&self, other: &Self) -> bool {
+        *self == *other
+    }
+}
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct StatusSpecs {

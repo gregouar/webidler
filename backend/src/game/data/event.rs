@@ -1,7 +1,7 @@
 use shared::data::{
     area::{AreaLevel, ThreatLevel},
     character::CharacterId,
-    character_status::StatusId,
+    character_status::{StatusId, StatusTagSet},
     item::ItemSlot,
     modifier::ModifiableValue,
     skill::{RestoreType, SkillId, SkillRange, SkillType},
@@ -56,6 +56,7 @@ pub struct StatusEvent {
     pub status_id: StatusId,
     pub damage_type: Option<DamageType>,
     pub debuff: bool,
+    pub tags: StatusTagSet,
     pub skill_type: SkillType,
 
     pub is_evaded: bool,

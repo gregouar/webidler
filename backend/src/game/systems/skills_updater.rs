@@ -1173,6 +1173,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
                             status_id,
                             status_specs.damage_type,
                             status_specs.debuff,
+                            status_specs.tags,
                             status_specs.is_permanent(),
                         )
                     {
@@ -1546,6 +1547,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1563,6 +1565,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1586,6 +1589,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1605,6 +1609,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1627,6 +1632,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1642,6 +1648,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1757,6 +1764,7 @@ pub(super) fn into_stat_skill_effect_type(
                     status_id: Some(status_id.clone()),
                     debuff: Some(status_specs.debuff),
                     damage_type: Some(damage_type),
+                    status_tag: None, // TODO: Could we do better? This could bring unintended consequences
                     is_permanent: Some(status_specs.is_permanent()),
                 },
             })

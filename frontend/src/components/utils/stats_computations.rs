@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
 use shared::data::{
-    character_status::StatusId,
+    character_status::{StatusId, StatusTagSet},
     conditional_modifier::Condition,
     modifier::{Modifier, compute_more_factor},
     skill::{RestoreType, SkillId, SkillType},
@@ -296,6 +296,7 @@ pub fn compute_stats_effects_status_value(
     status_id: &StatusId,
     status_damage_type: Option<DamageType>,
     status_debuff: bool,
+    status_tags: StatusTagSet,
 ) -> f64 {
     let mut factor = Factor::new();
 
@@ -313,6 +314,7 @@ pub fn compute_stats_effects_status_value(
                 status_id,
                 status_damage_type,
                 status_debuff,
+                status_tags,
                 false,
             )
             && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -346,6 +348,7 @@ pub fn compute_stats_effects_status_duration(
     status_id: &StatusId,
     status_damage_type: Option<DamageType>,
     status_debuff: bool,
+    status_tags: StatusTagSet,
 ) -> f64 {
     let mut factor = Factor::new();
 
@@ -362,6 +365,7 @@ pub fn compute_stats_effects_status_duration(
                 status_id,
                 status_damage_type,
                 status_debuff,
+                status_tags,
                 false,
             )
             && skill_filter.is_match_with_skill(skill_type, skill_id)

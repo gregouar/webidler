@@ -958,6 +958,7 @@ impl From<OldStatSkillEffectType> for StatSkillEffectType {
                     status_id,
                     damage_type,
                     debuff,
+                    status_tag: None,
                     is_permanent,
                 },
             },

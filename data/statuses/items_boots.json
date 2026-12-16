@@ -170,7 +170,7 @@
         "name"      : "Ghoststep",
         "icon"      : "statuses/footsteps.svg",
         "debuff"    : false,
-        "tags"      : ["Mind"],
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 20,
         "effects"   : [

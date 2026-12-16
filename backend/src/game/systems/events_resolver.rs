@@ -398,6 +398,7 @@ fn try_register_status_trigger<'a>(
             &status_event.status_id,
             status_event.damage_type,
             status_event.debuff,
+            status_event.tags,
             status_event.duration.get() >= PERMANENT_STATUS_DURATION,
         )
         || !compare_options(&status_trigger.is_evaded, &Some(status_event.is_evaded))

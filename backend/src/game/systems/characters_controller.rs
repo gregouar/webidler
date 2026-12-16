@@ -516,6 +516,7 @@ pub fn apply_status(
         status_id,
         damage_type: status_specs.damage_type,
         debuff: status_specs.debuff,
+        tags: status_specs.tags,
         value,
         duration,
         stacks: status_stacks.len(),
@@ -618,6 +619,7 @@ pub fn refresh_status_cooldown(
             status_id,
             status_specs.damage_type,
             status_specs.debuff,
+            status_specs.tags,
             status_specs.is_permanent(),
         ) {
             continue;
