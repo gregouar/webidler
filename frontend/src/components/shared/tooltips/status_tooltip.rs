@@ -102,13 +102,14 @@ pub fn format_status_effects(
         "grants"
     };
 
+    let mut sorted_tags: Vec<_> = status_specs.tags.iter().collect();
+    sorted_tags.sort();
     let details_str = format!(
         "{} {}  ·  ",
-        status_specs
-            .tags
-            .iter()
+        sorted_tags
+            .into_iter()
             .map(|tag| status_tag_str(tag))
-            .join(", "),
+            .join(" "),
         if status_specs.debuff {
             "Debuff"
         } else {
@@ -441,9 +442,14 @@ fn computed_status_effect_value(
 fn status_tag_str(affix_tag: StatusTag) -> &'static str {
     use StatusTag::*;
     match affix_tag {
-        Blessing => "Blessing",
-        Curse => "Curse",
+        Blessing => "Blessed",
+        Curse => "Cursed",
         Elemental => "Elemental",
+        Physical => "Physical",
+        Control => "Control",
+        Damaging => "Damaging",
+        Exposure => "Exposure",
         Mind => "Mind",
+        Body => "Body",
     }
 }

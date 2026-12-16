@@ -3,6 +3,7 @@
         "name"      : "Vile Incantation",
         "icon"      : "statuses/evil_book.svg",
         "debuff"    : false,
+        "tags"      : ["Curse", "Elemental"],
         "duration"  : 100,
         "max_stacks": 1,
         "effects"   : [
@@ -30,6 +31,7 @@
         "name"      : "Venom of the Serpent Queen",
         "icon"      : "statuses/cobra.svg",
         "debuff"    : false,
+        "tags"      : ["Damaging", "Elemental"],
         "duration"  : 40,
         "max_stacks": 20,
         "effects"   : [
@@ -62,6 +64,7 @@
         "name"      : "Curse of Hunger",
         "icon"      : "statuses/hunger.svg",
         "debuff"    : false,
+        "tags"      : ["Curse", "Body"],
         "duration"  : 10,
         "max_stacks": 50,
         "effects"   : [

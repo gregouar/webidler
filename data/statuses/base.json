@@ -16,6 +16,7 @@
     },
     "stun": {
         "name"      : "Stun",
+        "tags"      : ["Control"],
         "adjective" : "Stunned",
         "icon"      : "statuses/stunned.svg",
         "debuff"    : true,
@@ -32,6 +33,7 @@
     "stun_lockout": {
         "name"      : "Stun Lockout",
         "icon"      : "statuses/stun_immune.svg",
+        "tags"      : [],
         "debuff"    : false,
         "duration"  : 0,
         "max_stacks": 1,
@@ -48,6 +50,7 @@
     "chill": {
         "name"      : "Chill",
         "adjective" : "Chilled",
+        "tags"      : ["Elemental", "Control"],
         "icon"      : "statuses/chilled.svg",
         "debuff"    : true,
         "duration"  : 50,
@@ -63,6 +66,7 @@
     "vulnerability_damage": {
         "name"      : "Damage Vulnerability",
         "icon"      : "statuses/cross_mark.svg",
+        "tags"      : ["Exposure"],
         "debuff"    : true,
         "duration"  : 50,
         "max_stacks": 1,
@@ -77,6 +81,7 @@
     "vulnerability_physical": {
         "name"      : "Physical Vulnerability",
         "icon"      : "skills/curse_frailty.svg",
+        "tags"      : ["Physical", "Exposure"],
         "debuff"    : true,
         "duration"  : 50,
         "max_stacks": 1,
@@ -95,6 +100,7 @@
     "vulnerability_fire": {
         "name"      : "Fire Vulnerability",
         "icon"      : "skills/curse_flammability.svg",
+        "tags"      : ["Elemental", "Exposure"],
         "debuff"    : true,
         "duration"  : 50,
         "max_stacks": 1,
@@ -113,6 +119,7 @@
     "vulnerability_poison": {
         "name"      : "Toxic Vulnerability",
         "icon"      : "skills/curse_putridity.svg",
+        "tags"      : ["Elemental", "Exposure"],
         "debuff"    : true,
         "duration"  : 50,
         "max_stacks": 1,
@@ -131,6 +138,7 @@
     "vulnerability_storm": {
         "name"      : "Storm Vulnerability",
         "icon"      : "skills/curse_conductivity.svg",
+        "tags"      : ["Elemental", "Exposure"],
         "debuff"    : true,
         "duration"  : 50,
         "max_stacks": 1,

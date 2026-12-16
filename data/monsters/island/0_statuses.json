@@ -1,4 +1,18 @@
 {
+    "gold_negative"   : {
+        "name"      : "Pick Pocket",
+        "icon"      : "passives/gold_negative.svg",
+        "debuff"    : true,
+        "duration"  : 300,
+        "max_stacks": 1,
+        "effects"   : [
+            {
+                "StatModifier": {"stat": "GoldFind", "modifier": "More", "debuff": true},
+                "value"       : 100,
+                "modifier"    : "Percent"
+            }
+        ]
+    },
     "mermaid_song"    : {
         "name"      : "Appeasing Song",
         "icon"      : "skills/double_quaver.svg",

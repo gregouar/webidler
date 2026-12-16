@@ -3,6 +3,7 @@
     "name"      : "Bonfire",
     "icon"      : "passives/pyre.svg",
     "debuff"    : false,
+    "tags"      : ["Elemental"],
     "duration"  : 50,
     "max_stacks": 1,
     "effects"   : [
@@ -28,6 +29,7 @@
     "name"      : "Legionnaire Stance",
     "icon"      : "passives/legionnaire_stance2.svg",
     "debuff"    : false,
+    "tags"      : ["Body"],
     "duration"  : 50,
     "max_stacks": 20,
     "effects"   : [
@@ -55,6 +57,7 @@
     "name"      : "Open Wound",
     "icon"      : "passives/open_wound.svg",
     "debuff"    : true,
+    "tags"      : ["Physical"],
     "duration"  : 80,
     "max_stacks": 20,
     "effects"   : [
@@ -135,6 +138,7 @@
     "name"      : "Pyromaniac",
     "icon"      : "passives/pyromaniac.svg",
     "debuff"    : false,
+    "tags"      : ["Elemental", "Mind"],
     "duration"  : 30,
     "max_stacks": 20,
     "effects"   : [
@@ -157,6 +161,7 @@
     "duration"  : 0,
     "max_stacks": 1,
     "debuff"    : true,
+    "tags"      : ["Elemental", "Body"],
     "effects"   : [
       {
         "StatModifier": { "stat": {"Armor": "Poison"}, "modifier": "Increased", "debuff": true },

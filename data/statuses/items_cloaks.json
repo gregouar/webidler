@@ -3,6 +3,7 @@
         "name"      : "Stormfeast",
         "icon"      : "statuses/lightning_flame.svg",
         "debuff"    : false,
+        "tags"      : ["Elemental"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -18,9 +19,10 @@
         ]
     },
     "backstab_cloak": {
-        "name"      : "Blessing of Shadows",
+        "name"      : "Blessed by Shadows",
         "icon"      : "statuses/cowled.svg",
         "debuff"    : false,
+        "tags"      : ["Blessing", "Mind"],
         "duration"  : 60,
         "max_stacks": 1,
         "effects"   : [

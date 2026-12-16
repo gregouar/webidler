@@ -25,10 +25,19 @@ pub type StatusMap = HashMap<StatusId, Vec<StatusState>>;
 )]
 #[enumset(no_super_impls, repr = "u16", serialize_repr = "list")]
 pub enum StatusTag {
+    // Should only pick up to one of each
     Blessing,
     Curse,
+    //
+    Control,
+    Damaging,
+    Exposure,
+    //
     Elemental,
+    Physical,
+    //
     Mind,
+    Body,
 }
 
 pub type StatusTagSet = enumset::EnumSet<StatusTag>;
