@@ -50,9 +50,9 @@
         "category"   : "Global",
         "icon"       : "achievements/nodes.svg",
         "name"       : "Apotheosis",
-        "description": "Ascend 70 Passives to Level 5.",
+        "description": "Ascend 50 Passives to Level 5.",
         "goals"      : [
-            { "PassiveLevel": {"value": 5, "amount": 70} }
+            { "PassiveLevel": {"value": 5, "amount": 50} }
         ],
         "rewards": [ {"Cosmetic": "title_all_max_passives"} ]
     },
