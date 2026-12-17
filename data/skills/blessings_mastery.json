@@ -481,8 +481,7 @@
                         "SkillEffect"  : {
                             "success_chance"         : 30,
                             "ApplyStatus"            : {"status_id": "focus", "value": 100},
-                            "independent_application": true,
-                            "as_skill_type"          : "Other"
+                            "independent_application": true
                         }
                     }
                 ]

@@ -213,7 +213,7 @@ pub fn init_area_specs(
                         independent_application: false,
                         optional_application: false,
                         description: None,
-                        as_skill_type: None,
+                        // as_skill_type: None,
                     }],
                     trigger_propagate: false,
                 },

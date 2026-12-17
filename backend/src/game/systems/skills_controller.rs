@@ -7,7 +7,7 @@ use shared::{
     constants::MAX_SKILL_LEVEL,
     data::{
         character::{CharacterId, MarbleBags},
-        player::{PlayerSkillUpgrade, PlayerResources},
+        player::{PlayerResources, PlayerSkillUpgrade},
         rng::MarbleRollType,
         skill::{
             RepeatedSkillEffect, RestoreType, SkillEffect, SkillEffectType, SkillId, SkillRange,
@@ -535,7 +535,7 @@ fn apply_skill_effect_on_target(
         return false;
     }
 
-    let skill_type = skill_effect.as_skill_type.unwrap_or(skill_type);
+    // let skill_type = skill_effect.as_skill_type.unwrap_or(skill_type);
 
     match &skill_effect.effect_type {
         SkillEffectType::WeaponEffect { .. } => {
