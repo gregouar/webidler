@@ -106,7 +106,7 @@
         "adjective" : "Enlightened",
         "icon"      : "statuses/enlightenment.svg",
         "debuff"    : false,
-        "tags"      : ["Mind"],
+        "tags"      : ["Mind", "Blessing"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [

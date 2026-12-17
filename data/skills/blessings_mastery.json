@@ -510,7 +510,7 @@
                         "upgrade_value": 0,
                         "Trigger"      : {
                             "trigger_id": "meditate_damage_per_restore",
-                            "skill_type": "Blessing",
+                            "skill_type": "Other",
                             "OnRestored": {"skill_id": "meditate", "restore_type": "Mana"},
                             "target"    : "Me",
                             "effects"   : [
