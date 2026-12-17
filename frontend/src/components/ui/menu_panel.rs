@@ -1,8 +1,43 @@
-use leptos::{ev::KeyboardEvent, html::*, prelude::*};
+use leptos::{ev::keydown, prelude::*};
+use leptos_use_document::use_document;
+use leptos_use_event_listener::use_event_listener;
 
 use crate::components::{
-    events::keyboard_event_key, settings::SettingsContext, ui::tooltip::DynamicTooltipContext,
+    events::keyboard_event_key,
+    settings::SettingsContext,
+    ui::{confirm::ConfirmationState, tooltip::DynamicTooltipContext},
 };
+
+#[derive(Clone, Copy)]
+struct MenuPanelContext(StoredValue<Vec<RwSignal<bool>>>);
+
+pub fn provide_menu_panel_context(confirm_state: ConfirmationState) {
+    let open_panels = StoredValue::new(Vec::<RwSignal<bool>>::new());
+    provide_context(MenuPanelContext(open_panels));
+
+    let _ = use_event_listener(use_document(), keydown, move |event| {
+        if event.default_prevented()
+            || event.repeat()
+            || event.is_composing()
+            || keyboard_event_key(&event).as_deref() != Some("Escape")
+            || confirm_state.with_untracked(Option::is_some)
+        {
+            return;
+        }
+
+        let open = open_panels.with_value(|panels| {
+            panels
+                .iter()
+                .rev()
+                .copied()
+                .find(|open| open.try_get_untracked().unwrap_or_default())
+        });
+        if let Some(open) = open {
+            event.prevent_default();
+            open.try_set(false);
+        }
+    });
+}
 
 #[component]
 pub fn MenuPanel(
@@ -13,23 +48,22 @@ pub fn MenuPanel(
     #[prop(default = true)] center: bool,
     #[prop(default = false)] always_mounted: bool,
 ) -> impl IntoView {
-    let panel_ref = NodeRef::<Div>::new();
     let tooltip_context = use_context::<DynamicTooltipContext>();
     let settings = expect_context::<SettingsContext>();
+    let MenuPanelContext(open_panels) = expect_context();
 
     Effect::new(move |_| {
-        if open.try_get().unwrap_or_default()
-            && let Some(el) = panel_ref.get_untracked()
-        {
-            _ = el.focus();
-        }
+        let is_open = open.try_get().unwrap_or_default();
+        open_panels.update_value(|panels| {
+            panels.retain(|panel| *panel != open);
+            if is_open {
+                panels.push(open);
+            }
+        });
     });
-
-    let handle_key = move |e: KeyboardEvent| {
-        if keyboard_event_key(&e).as_deref() == Some("Escape") {
-            open.try_set(false);
-        }
-    };
+    on_cleanup(move || {
+        open_panels.try_update_value(|panels| panels.retain(|panel| *panel != open));
+    });
 
     let (is_visible, set_is_visible) = signal(false);
     let (is_animating, set_is_animating) = signal(false);
@@ -102,7 +136,6 @@ pub fn MenuPanel(
                 on:click=move |_| {
                     open.try_set(false);
                 }
-                on:keydown=handle_key
                 tabindex="0"
                 class:hidden=move || !is_visible.get()
             >
