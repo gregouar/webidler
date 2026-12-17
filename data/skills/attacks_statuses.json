@@ -219,7 +219,7 @@
         "name"      : "Blast Charge",
         "icon"      : "skills/blast_charge.svg",
         "debuff"    : true,
-        "tags"      : ["Elemental"],
+        "tags"      : ["Damaging", "Elemental"],
         "duration"  : 300,
         "max_stacks": 5,
         "effects"   : [
