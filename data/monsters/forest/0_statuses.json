@@ -3,6 +3,7 @@
         "name"      : "Call of the Pack",
         "icon"      : "skills/wolf_howl.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : [50, 100],
         "max_stacks": 3,
         "effects"   : [
@@ -19,6 +20,7 @@
         "name"      : "Burned Witch Revenge",
         "icon"      : "skills/curse_flammability.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -37,6 +39,7 @@
         "name"      : "Lost of a Friend",
         "icon"      : "skills/hunting_horn.svg",
         "debuff"    : false,
+        "tags"      : ["Mind"],
         "duration"  : 1e300,
         "max_stacks": 2,
         "effects"   : [
@@ -51,6 +54,7 @@
         "name"      : "Lamenting Embrace",
         "icon"      : "skills/curse_frailty.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -69,6 +73,7 @@
         "name"       : "Exotic Disease",
         "icon"       : "skills/virus.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Poison",
         "avoidable"  : true,
         "duration"   : 600,

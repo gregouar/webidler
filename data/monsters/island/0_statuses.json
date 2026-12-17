@@ -3,6 +3,7 @@
         "name"      : "Pick Pocket",
         "icon"      : "passives/gold_negative.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 300,
         "max_stacks": 1,
         "effects"   : [
@@ -17,6 +18,7 @@
         "name"      : "Appeasing Song",
         "icon"      : "skills/double_quaver.svg",
         "debuff"    : true,
+        "tags"      : ["Mind"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -32,6 +34,7 @@
         "name"      : "Lookout!",
         "icon"      : "skills/crow_nest.svg",
         "debuff"    : false,
+        "tags"      : ["Mind"],
         "duration"  : [50, 100],
         "max_stacks": 1,
         "effects"   : [
@@ -57,6 +60,7 @@
         "name"      : "Protective Hull",
         "icon"      : "skills/chest.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 100,
         "max_stacks": 1,
         "effects"   : [
@@ -71,6 +75,7 @@
         "name"      : "Pirates Curse",
         "icon"      : "skills/pirate_grave.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [

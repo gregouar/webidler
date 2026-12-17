@@ -54,8 +54,6 @@ pub struct StatusSpecs {
     pub adjective: Option<String>,
     pub icon: String,
 
-    // TODO: remove default
-    #[serde(default)]
     pub tags: StatusTagSet,
     pub debuff: bool,
     #[serde(default)]

@@ -3,6 +3,7 @@
         "name"      : "Protective Shell",
         "icon"      : "skills/shell.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -17,6 +18,7 @@
         "name"      : "Brainless",
         "icon"      : "skills/frontal_lobe.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -31,6 +33,7 @@
         "name"      : "Lost in Time and Space",
         "icon"      : "skills/time_trap.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -45,6 +48,7 @@
         "name"      : "Terror",
         "icon"      : "skills/terror.svg",
         "debuff"    : true,
+        "tags"      : ["Mind"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
