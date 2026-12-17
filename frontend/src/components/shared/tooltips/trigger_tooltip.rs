@@ -136,7 +136,7 @@ pub fn format_triggers(
                     <span class="text-zinc-400">{details_infos}</span>":"
                 </EffectLi>
                 <EffectLi>
-                    <ul class="list-none xl:space-y-0">
+                    <ul class="list-none xl:space-y-1">
                         {trigger
                             .description
                             .map(|description| {

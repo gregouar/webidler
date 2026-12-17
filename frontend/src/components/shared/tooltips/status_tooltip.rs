@@ -125,7 +125,7 @@ pub fn format_status_effects(
     } else {
         Some(
             view! {
-                <ul class="xl:space-y-1">
+                <ul class="xl:space-y-0">
                     <EffectLi>
                         <span class="text-zinc-400">{details_str}</span>
                         " "
