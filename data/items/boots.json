@@ -974,8 +974,7 @@
           {
             "stat": {
               "StatusResistance": {
-                "status_id": "chill",
-                "skill_type": null
+                "status_id": "chill"
               }
             },
             "modifier": "Flat",

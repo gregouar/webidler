@@ -439,16 +439,16 @@ fn computed_status_effect_value(
     }
 }
 
-fn status_tag_str(affix_tag: StatusTag) -> &'static str {
+pub fn status_tag_str(affix_tag: StatusTag) -> &'static str {
     use StatusTag::*;
     match affix_tag {
         Blessing => "Blessed",
         Curse => "Cursed",
+        Damaging => "Damaging",
         Elemental => "Elemental",
         Physical => "Physical",
-        Control => "Control",
-        Damaging => "Damaging",
-        Exposure => "Exposure",
+        // Control => "Control",
+        // Exposure => "Exposure",
         Mind => "Mind",
         Body => "Body",
     }

@@ -3,7 +3,7 @@
         "name"      : "Melted Cheese Curse",
         "icon"      : "statuses/cheese.svg",
         "debuff"    : true,
-        "tags"      : ["Curse", "Exposure"],
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 5,
         "effects"   : [
@@ -49,7 +49,7 @@
         "name"      : "Greed",
         "icon"      : "statuses/snatch.svg",
         "debuff"    : false,
-        "tags"      : ["Curse", "Exposure"],
+        "tags"      : ["Curse"],
         "duration"  : 600,
         "max_stacks": 20,
         "effects"   : [
@@ -133,7 +133,7 @@
         "name"      : "Drained",
         "icon"      : "passives/leeching_worm.svg",
         "debuff"    : true,
-        "tags"      : ["Body", "Exposure"],
+        "tags"      : ["Body"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [

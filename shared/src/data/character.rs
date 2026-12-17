@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::{
     chance::BoundedChance,
-    character_status::{StatusId, StatusMap},
+    character_status::{StatusId, StatusMap, StatusTag},
     conditional_modifier::{Condition, ConditionalModifier},
     modifier::ModifiableValue,
     rng::{MarbleBag, MarbleRollType},
@@ -113,7 +113,8 @@ pub struct CharacterAttrs {
 
     // TODO: Allow negative resistances later to increased time of status taken?
     #[serde(default)]
-    pub status_resistances: HashMap<(SkillType, Option<StatusId>), ModifiableValue<Percent>>,
+    pub status_resistances:
+        HashMap<(Option<StatusTag>, Option<StatusId>), ModifiableValue<Percent>>,
     #[serde(default)]
     pub stun_lockout: ModifiableValue<NonNegative>,
 

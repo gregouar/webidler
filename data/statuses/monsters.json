@@ -31,7 +31,7 @@
             },
             {
                 "StatModifier": {
-                    "stat"    : { "StatusResistance": {"status_id": "chill", "skill_type": null} },
+                    "stat"    : { "StatusResistance": {"status_id": "chill"} },
                     "modifier": "Flat",
                     "debuff"  : false
                 },

@@ -1417,8 +1417,7 @@
           {
             "stat": {
               "StatusResistance": {
-                "status_id": "stinky",
-                "skill_type": null
+                "status_id": "stinky"
               }
             },
             "modifier": "Flat",

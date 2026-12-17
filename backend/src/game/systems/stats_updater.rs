@@ -144,7 +144,6 @@ pub fn check_condition(
         }
         Condition::HasStatus {
             status_filter,
-            skill_type,
             not,
             counting,
             min_stacks,
@@ -162,14 +161,7 @@ pub fn check_condition(
                         status_specs.debuff,
                         status_specs.tags,
                         status_specs.is_permanent(),
-                    ) && skill_type
-                        .map(|skill_type| {
-                            status_states
-                                .iter()
-                                .any(|status_state| status_state.skill_type == skill_type)
-                        })
-                        .unwrap_or(true)
-                        && status_states.len() >= *min_stacks as usize
+                    ) && status_states.len() >= *min_stacks as usize
                 })
                 .count();
 
@@ -183,7 +175,6 @@ pub fn check_condition(
         }
         Condition::StatusStacks {
             status_filter,
-            skill_type,
             min_stacks,
         } => {
             let stacks = character_state
@@ -200,16 +191,7 @@ pub fn check_condition(
                         status_specs.tags,
                         status_specs.is_permanent(),
                     ) {
-                        skill_type
-                            .map(|skill_type| {
-                                status_states
-                                    .iter()
-                                    .map(|status_state| {
-                                        (status_state.skill_type == skill_type) as usize
-                                    })
-                                    .sum()
-                            })
-                            .unwrap_or(status_states.len())
+                        status_states.len()
                     } else {
                         0
                     }
@@ -223,7 +205,6 @@ pub fn check_condition(
         }
         Condition::StatusDuration {
             status_filter,
-            skill_type,
             use_max_duration,
         } => character_state
             .statuses
@@ -241,9 +222,6 @@ pub fn check_condition(
                     .then_some(status_states)
             })
             .flatten()
-            .filter(|status_state| {
-                skill_type.is_none_or(|skill_type| status_state.skill_type == skill_type)
-            })
             .map(|status_state| {
                 if *use_max_duration {
                     status_state.max_duration.get() * 0.1

@@ -29,7 +29,7 @@
     "name"      : "Legionnaire Stance",
     "icon"      : "passives/legionnaire_stance2.svg",
     "debuff"    : false,
-    "tags"      : ["Body"],
+    "tags"      : ["Mind"],
     "duration"  : 50,
     "max_stacks": 20,
     "effects"   : [

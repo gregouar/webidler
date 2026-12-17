@@ -1160,7 +1160,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "status_tag": "Blessing",
                 "min_stacks": 0,
                 "not": false,
                 "counting": false
@@ -1191,7 +1191,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "status_tag": "Blessing",
                 "different": true
               }
             },

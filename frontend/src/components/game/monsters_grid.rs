@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::sync::Arc;
 
 use leptos::{html::*, prelude::*};
@@ -9,7 +8,7 @@ use shared::data::{
     character::CharacterSize,
     monster::{MonsterRarity, MonsterSpecs},
     skill::{SkillSpecs, SkillType},
-    stat_effect::{DamageType, StatSkillFilter, StatStatusFilter},
+    stat_effect::{DamageType, StatStatusFilter},
 };
 use strum::IntoEnumIterator;
 
@@ -729,58 +728,25 @@ fn MonsterTags(monster_index: usize, size: CharacterSize) -> impl IntoView {
 
     let resilient_values = Signal::derive(move || {
         attrs.with(|attrs| {
-            let mut grouped: HashMap<StatStatusFilter, Vec<(SkillType, f64)>> = HashMap::new();
-            for ((skill_type, status_id), value) in attrs.status_resistances.iter() {
-                if value.get() > 0.0 {
-                    grouped
-                        .entry(StatStatusFilter {
-                            status_id: status_id.clone(),
-                            ..Default::default()
-                        })
-                        .or_default()
-                        .push((*skill_type, value.get() as f64));
-                }
-            }
-
-            let skill_type_count = SkillType::iter().count();
-            let mut values = Vec::new();
-            for (status_filter, mut entries) in grouped {
-                entries.sort_by_key(|(skill_type, _)| *skill_type);
-                if entries.len() == skill_type_count
-                    && entries
-                        .iter()
-                        .map(|(_, v)| *v)
-                        .collect::<Vec<_>>()
-                        .windows(2)
-                        .all(|w| w[0] == w[1])
-                {
-                    values.push((
-                        entries[0].1,
+            attrs
+                .status_resistances
+                .iter()
+                .filter(|(_, value)| value.get() > 0.0)
+                .map(|((status_tag, status_id), value)| {
+                    let status_filter = StatStatusFilter {
+                        status_id: status_id.clone(),
+                        status_tag: *status_tag,
+                        ..Default::default()
+                    };
+                    (
+                        value.get() as f64,
                         format!(
                             "{} Resilience",
                             effects_tooltip::status_filter_str(&status_filter),
                         ),
-                    ));
-                } else {
-                    values.extend(entries.into_iter().map(|(skill_type, value)| {
-                        (
-                            value,
-                            format!(
-                                "{} Resilience",
-                                effects_tooltip::skill_status_filter_str(
-                                    &StatSkillFilter {
-                                        skill_type: Some(skill_type),
-                                        ..Default::default()
-                                    },
-                                    &status_filter,
-                                    true,
-                                ),
-                            ),
-                        )
-                    }));
-                }
-            }
-            values
+                    )
+                })
+                .collect::<Vec<_>>()
         })
     });
     let resilient_tooltip = move || {

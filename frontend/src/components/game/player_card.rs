@@ -9,7 +9,6 @@ use shared::{
         character::CharacterId,
         character_status::{StatusId, StatusState},
         pets::PetButton,
-        skill::SkillType,
         values::Damage,
     },
     messages::client::{
@@ -178,7 +177,6 @@ pub fn PlayerCard() -> impl IntoView {
                     owner: CharacterId::Player,
                     value,
                     duration: Default::default(),
-                    skill_type: SkillType::Other,
                     base_value: value,
                     elapsed_escalation: Default::default(),
                     max_duration: Default::default(),

@@ -2,7 +2,7 @@
   "name"              : "Mortuary Priest",
   "portrait"          : "monsters/desert/priest.webp",
   "max_life"          : 10,
-  "status_resistances": [ {"skill_type": "Curse", "value": 50} ],
+  "status_resistances": [ {"status_tag": "Curse", "value": 50} ],
   "skills"            : [
     {
       "name"      : "Moonstruck",

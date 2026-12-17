@@ -83,7 +83,7 @@ fn update_status(
                     );
                     damage
                 },
-                status_state.skill_type,
+                SkillType::Other,
                 *armor_penetration,
                 None,
             );
@@ -195,7 +195,6 @@ pub fn generate_effects_from_statuses(
 
 pub fn initialize_status_state(
     owner: CharacterId,
-    skill_type: SkillType,
     value: Damage,
     duration: NonNegative,
     escalation: NonNegative,
@@ -204,7 +203,6 @@ pub fn initialize_status_state(
         owner,
         value,
         duration,
-        skill_type,
         base_value: value,
         elapsed_escalation: Default::default(),
         max_duration: duration,

@@ -948,7 +948,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "skill_id": null
               }
             },
@@ -984,7 +984,7 @@
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": "Curse",
+                      "status_tag": "Curse",
                       "min_stacks": 0,
                       "not": false,
                       "counting": true
@@ -1020,7 +1020,7 @@
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": "Curse",
+                      "status_tag": "Curse",
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -1138,7 +1138,7 @@
                     "status_id": null,
                     "damage_type": null,
                     "debuff": null,
-                    "skill_type": "Curse",
+                    "status_tag": "Curse",
                     "min_stacks": 0
                   }
                 }

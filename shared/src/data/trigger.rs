@@ -223,20 +223,14 @@ pub enum TriggerEffectModifierSource {
     TargetStatusValue {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
     },
     TargetStatusDuration {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
     },
     TargetStatusStacks {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
         #[serde(default)]
         different: bool,
     },

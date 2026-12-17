@@ -348,21 +348,14 @@ fn compute_character_specs(
                 }
             }
             StatType::StatusResistance {
-                skill_type,
                 status_id,
+                status_tag,
             } => {
-                let skill_types = match skill_type {
-                    Some(skill_type) => vec![*skill_type],
-                    None => SkillType::iter().collect(),
-                };
-
-                for &skill in &skill_types {
-                    character_attrs
-                        .status_resistances
-                        .entry((skill, status_id.clone()))
-                        .or_default()
-                        .apply_effect(effect);
-                }
+                character_attrs
+                    .status_resistances
+                    .entry((*status_tag, status_id.clone()))
+                    .or_default()
+                    .apply_effect(effect);
             }
             StatType::Lucky {
                 skill_filter,
@@ -755,7 +748,6 @@ mod tests {
             owner: attacker,
             value: value.into(),
             duration: 50.0.into(),
-            skill_type: SkillType::Spell,
             base_value: value.into(),
             elapsed_escalation: Default::default(),
             max_duration: 50.0.into(),

@@ -748,7 +748,7 @@
     "triggers": [
       {
         "OnApplyStatus": {
-          "skill_type": "Curse",
+          "status_tag": "Curse",
           "status_id": null,
           "damage_type": null,
           "debuff": null,
@@ -1160,8 +1160,7 @@
           {
             "stat": {
               "StatusResistance": {
-                "status_id": "terror",
-                "skill_type": null
+                "status_id": "terror"
               }
             },
             "modifier": "Flat",

@@ -4,7 +4,7 @@
   "rarity"            : "Boss",
   "max_life"          : 200,
   "stun_lockout"      : 5,
-  "status_resistances": [ {"status_id": "stun", "value": 30}, {"skill_type": "Curse", "value": 100} ],
+  "status_resistances": [ {"status_id": "stun", "value": 30}, {"status_tag": "Curse", "value": 100} ],
   "skills"            : [
     {
       "name"      : "Life Drain",

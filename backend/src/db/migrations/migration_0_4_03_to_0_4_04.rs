@@ -9,7 +9,7 @@ use std::{
 use shared::data::{
     area::AreaLevel,
     character::{CharacterAttrs, CharacterStatic},
-    character_status::StatusId,
+    character_status::{StatusId, StatusTag},
     conditional_modifier::Condition,
     game_stats::GameStats,
     grind::GrindRewards,
@@ -733,7 +733,11 @@ impl From<OldStatType> for StatType {
                 skill_type,
             } => Self::StatusResistance {
                 status_id,
-                skill_type,
+                status_tag: match skill_type {
+                    Some(SkillType::Blessing) => Some(StatusTag::Blessing),
+                    Some(SkillType::Curse) => Some(StatusTag::Curse),
+                    _ => None,
+                },
             },
             OldStatType::Damage {
                 skill_filter,

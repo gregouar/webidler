@@ -134,7 +134,7 @@
           "SkillConditionalModifier": {
             "stat": {"Damage": {}},
             "conditions": [
-              { "HasStatus": {"skill_type": "Curse"} }
+              { "HasStatus": {"status_tag": "Curse"} }
             ]
           }
         },
@@ -159,7 +159,7 @@
           "StatConditionalModifier": {
             "stat": {"Damage": {}},
             "conditions": [
-              { "HasStatus": {"skill_type": "Blessing"} }
+              { "HasStatus": {"status_tag": "Blessing"} }
             ]
           }
         },
@@ -244,7 +244,7 @@
     "item_level"  : 600,
     "effects"     : [
       {
-        "stat"    : { "StatusPower": {"skill_type": "Blessing"} },
+        "stat"    : { "StatusPower": {"status_tag": "Blessing"} },
         "modifier": "Increased",
         "scope"   : "Global",
         "value"   : [50.0, 100.0]

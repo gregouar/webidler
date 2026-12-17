@@ -1895,7 +1895,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "skill_id": null,
                 "min_max": null
               }

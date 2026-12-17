@@ -11,7 +11,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 50
       },
@@ -37,7 +37,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 55
       },
@@ -63,7 +63,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 60
       },
@@ -89,7 +89,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 70
       },
@@ -115,7 +115,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 75
       },
@@ -141,7 +141,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 80
       },
@@ -167,7 +167,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 85
       },
@@ -193,7 +193,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 90
       },
@@ -219,7 +219,7 @@
     "effects"     : [
       {
         "scope"   : "Local",
-        "stat"    : { "StatusResistance": {"skill_type": "Curse"} },
+        "stat"    : { "StatusResistance": {"status_tag": "Curse"} },
         "modifier": "Flat",
         "value"   : 100
       },

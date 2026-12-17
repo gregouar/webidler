@@ -19,7 +19,7 @@ use crate::components::{
     shared::tooltips::{
         conditions_tooltip,
         effects_tooltip::{
-            damage_type_str, format_stat, skill_status_filter_str, status_type_value_str,
+            self, damage_type_str, format_stat, skill_status_filter_str, status_type_value_str,
         },
         item_tooltip,
         skill_tooltip::{self, EffectLi, shape_str, skill_type_str},
@@ -275,60 +275,28 @@ pub fn trigger_modifier_source_str(
         TriggerEffectModifierSource::HitCrit => "Critical".to_string(),
         TriggerEffectModifierSource::HitCritDamage => "Critical Hit Damage Modifier".to_string(),
         TriggerEffectModifierSource::AreaLevel => "Area Power Level".to_string(),
-        TriggerEffectModifierSource::TargetStatusValue {
-            status_filter,
-            skill_type,
-        } => {
-            format!(
-                "{}{}",
-                skill_type_str(*skill_type),
-                status_type_value_str(status_filter)
-            )
+        TriggerEffectModifierSource::TargetStatusValue { status_filter } => {
+            status_type_value_str(status_filter)
         }
-        TriggerEffectModifierSource::TargetStatusDuration {
-            status_filter,
-            skill_type,
-        } => {
+        TriggerEffectModifierSource::TargetStatusDuration { status_filter } => {
             format!(
                 "{} Duration",
-                skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
-                )
+                effects_tooltip::status_filter_name(status_filter, false),
             )
         }
         TriggerEffectModifierSource::TargetStatusStacks {
             status_filter,
-            skill_type,
             different,
         } => {
             if *different {
                 format!(
                     "Different {}",
-                    skill_status_filter_str(
-                        &StatSkillFilter {
-                            skill_type: *skill_type,
-                            ..Default::default()
-                        },
-                        status_filter,
-                        false
-                    )
+                    effects_tooltip::status_filter_name(status_filter, false),
                 )
             } else {
                 format!(
                     "{} Stack",
-                    skill_status_filter_str(
-                        &StatSkillFilter {
-                            skill_type: *skill_type,
-                            ..Default::default()
-                        },
-                        status_filter,
-                        false
-                    )
+                    effects_tooltip::status_filter_name(status_filter, false),
                 )
             }
         }

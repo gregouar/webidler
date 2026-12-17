@@ -1200,7 +1200,7 @@
                 "SkillConditionalModifier": {
                   "stat": {"Damage": {}},
                   "conditions": [
-                    { "StatusStacks": {"skill_type": "Curse"} }
+                    { "StatusStacks": {"status_tag": "Curse"} }
                   ]
                 }
               },
@@ -1215,7 +1215,7 @@
                 "SkillConditionalModifier": {
                   "stat": { "Damage": {"damage_type": "Physical"} },
                   "conditions": [
-                    { "StatusStacks": {"skill_type": "Curse"} }
+                    { "StatusStacks": {"status_tag": "Curse"} }
                   ],
                   "skill_id": "curse_putridity_hit"
                 }

@@ -9,7 +9,6 @@ use crate::{
         character::CharacterId,
         indexed_key::IndexedKey,
         modifier::Modifier,
-        skill::SkillType,
         stat_effect::{DamageType, Matchable, StatType},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
@@ -29,9 +28,9 @@ pub enum StatusTag {
     Blessing,
     Curse,
     //
-    Control,
+    // Control,
     Damaging,
-    Exposure,
+    // Exposure,
     //
     Elemental,
     Physical,
@@ -187,7 +186,6 @@ pub struct StatusState {
 
     pub value: Damage,
     pub duration: NonNegative, // Remaining duration
-    pub skill_type: SkillType, // TODO: Should move to status specs???
 
     pub base_value: Damage,
     pub elapsed_escalation: NonNegative,

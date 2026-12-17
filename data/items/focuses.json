@@ -119,7 +119,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "skill_id": null,
                 "min_max": null
               }
@@ -175,7 +175,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "min_stacks": 0,
                 "not": false,
                 "counting": false
@@ -280,7 +280,7 @@
               "damage_type": null,
               "debuff": null,
               "is_permanent": null,
-              "skill_type": "Curse",
+              "status_tag": "Curse",
               "skill_id": null,
               "min_max": null
             }
@@ -1794,7 +1794,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "skill_id": null,
                 "min_max": null
               }

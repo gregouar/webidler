@@ -1,14 +1,11 @@
-use std::collections::HashMap;
-
 use serde::{Deserialize, Serialize};
-use strum::IntoEnumIterator;
 
 use shared::data::{
     character::{CharacterSize, CharacterSpecs},
-    character_status::StatusId,
-    modifier::Modifier,
+    character_status::{StatusId, StatusTag},
     monster::{MonsterRarity, MonsterSpecs},
-    skill::{BaseSkillSpecs, SkillType},
+    skill::BaseSkillSpecs,
+    values::Percent,
 };
 
 use crate::game::utils::json::LoadJsonFromFile;
@@ -17,9 +14,9 @@ use super::DataInit;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct StatusResistanceBlueprint {
-    skill_type: Option<SkillType>,
+    status_tag: Option<StatusTag>,
     status_id: Option<StatusId>,
-    value: f64,
+    value: Percent,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
@@ -55,26 +52,21 @@ impl DataInit<&BaseMonsterSpecs> for MonsterSpecs {
         monster_specs
             .character_specs
             .character_attrs
-            .status_resistances =
-            specs
-                .status_resistances
-                .iter()
-                .fold(HashMap::new(), |mut acc, status_resistance| {
-                    let mut apply = |skill_type| {
-                        acc.entry((skill_type, status_resistance.status_id.clone()))
-                            .or_default()
-                            .apply_modifier(status_resistance.value, Modifier::Flat);
-                    };
+            .status_resistances = specs
+            .status_resistances
+            .iter()
+            .map(|bp| ((bp.status_tag, bp.status_id.clone()), bp.value.into()))
+            .collect();
 
-                    if let Some(skill_type) = status_resistance.skill_type {
-                        apply(skill_type);
-                    } else {
-                        for skill_type in SkillType::iter() {
-                            apply(skill_type);
-                        }
-                    }
-                    acc
-                });
+        // let attrs = &mut monster_specs.character_specs.character_attrs;
+        // attrs.status_resistances.clear();
+        // for resistance in &specs.status_resistances {
+        //     attrs
+        //         .status_resistances
+        //         .entry((resistance.status_id.clone(), resistance.status_tag))
+        //         .or_default()
+        //         .apply_modifier(resistance.value, Modifier::Flat);
+        // }
 
         monster_specs
     }

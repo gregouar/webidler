@@ -236,7 +236,7 @@ pub enum StatType {
         #[serde(default)]
         status_id: Option<StatusId>,
         #[serde(default)]
-        skill_type: Option<SkillType>,
+        status_tag: Option<StatusTag>,
     },
     Damage {
         #[serde(flatten)]
@@ -250,7 +250,6 @@ pub enum StatType {
     },
     CritChance(#[serde(default)] StatSkillFilter),
     CritDamage(#[serde(default)] StatSkillFilter),
-    // TODO: Should I remove the skill filter from status?
     StatusPower {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
@@ -565,14 +564,14 @@ impl Matchable for StatType {
             (
                 StatusResistance {
                     status_id,
-                    skill_type,
+                    status_tag,
                 },
                 StatusResistance {
                     status_id: status_id_2,
-                    skill_type: skill_type_2,
+                    status_tag: status_tag_2,
                 },
             ) => {
-                compare_options(status_id, status_id_2) && compare_options(skill_type, skill_type_2)
+                compare_options(status_id, status_id_2) && compare_options(status_tag, status_tag_2)
             }
             (SkillLevel(first), SkillLevel(second)) => first.is_match(second),
             (
