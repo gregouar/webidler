@@ -281,7 +281,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -421,6 +422,8 @@
           "status_id": "poison",
           "damage_type": null,
           "debuff": null,
+          "status_tag": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -451,6 +454,8 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -485,7 +490,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -493,6 +499,8 @@
                   "status_id": null,
                   "damage_type": "Poison",
                   "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -511,15 +519,8 @@
                   "status_id": null,
                   "damage_type": "Poison",
                   "debuff": null,
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              },
-              {
-                "StatusDuration": {
-                  "status_id": null,
-                  "damage_type": "Poison",
-                  "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -529,9 +530,22 @@
                   "status_id": null,
                   "damage_type": "Poison",
                   "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null,
                   "min_max": null
+                }
+              },
+              {
+                "StatusDuration": {
+                  "status_id": null,
+                  "damage_type": "Poison",
+                  "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
+                  "skill_type": null,
+                  "skill_id": null
                 }
               }
             ],
@@ -740,7 +754,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -948,6 +963,8 @@
                 "status_id": "bleed",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -971,7 +988,8 @@
                       "status_id": "curse_vampirism",
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": null,
+                      "status_tag": null,
+                      "is_permanent": null,
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -998,6 +1016,8 @@
                     "status_id": "bleed",
                     "damage_type": null,
                     "debuff": null,
+                    "status_tag": null,
+                    "is_permanent": null,
                     "skill_type": null,
                     "skill_id": null
                   }
@@ -1008,7 +1028,8 @@
                       "status_id": "curse_vampirism",
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": null,
+                      "status_tag": null,
+                      "is_permanent": null,
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -1095,6 +1116,8 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1163,7 +1186,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1258,7 +1282,7 @@
             },
             "modifier": "More",
             "scope": "Global",
-            "value": 50.0
+            "value": 10.0
           }
         ],
         "is_unique": true
@@ -1386,7 +1410,8 @@
                       "status_id": "burn",
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": null,
+                      "status_tag": null,
+                      "is_permanent": null,
                       "min_stacks": 0
                     }
                   }
@@ -1490,6 +1515,8 @@
                 "status_id": null,
                 "damage_type": "Any",
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1545,7 +1572,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1656,6 +1684,8 @@
                     "status_id": null,
                     "damage_type": "Any",
                     "debuff": null,
+                    "status_tag": null,
+                    "is_permanent": null,
                     "min_max": null
                   }
                 },
@@ -1664,6 +1694,8 @@
                     "status_id": null,
                     "damage_type": "Any",
                     "debuff": null,
+                    "status_tag": null,
+                    "is_permanent": null,
                     "skill_type": null,
                     "skill_id": null
                   }

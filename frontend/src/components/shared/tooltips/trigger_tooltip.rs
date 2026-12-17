@@ -92,15 +92,22 @@ pub fn format_triggers(
         .collect::<Vec<_>>();
 
     let details_infos = show_details.then(|| {
-        if matches!(trigger.trigger_effect.skill_type, SkillType::Other) {
-            format!("  ·  {}", trigger_target_str(trigger.trigger_effect.target))
-        } else {
-            format!(
-                "  ·  {}  ·  {}",
-                skill_type_str(Some(trigger.trigger_effect.skill_type)).trim(),
-                trigger_target_str(trigger.trigger_effect.target)
-            )
-        }
+        format!(
+            "{}{}",
+            if trigger.trigger_effect.skill_type != SkillType::Other {
+                format!(
+                    "  ·  {}",
+                    skill_type_str(Some(trigger.trigger_effect.skill_type)).trim()
+                )
+            } else {
+                "".to_string()
+            },
+            if trigger.trigger_effect.target != TriggerTarget::Enemy {
+                format!("  ·  {}", trigger_target_str(trigger.trigger_effect.target),)
+            } else {
+                "".to_string()
+            }
+        )
     });
 
     let shape_infos = (trigger.trigger_effect.skill_shape != SkillShape::Single
