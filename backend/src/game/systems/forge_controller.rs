@@ -155,7 +155,7 @@ pub fn sacrifice(items_store: &ItemsStore, item: &ItemSpecs) -> Result<ItemSpecs
         .then(|| items_store.affixes_table.get(&affix_roll.affix_id))
         .flatten();
 
-    let mut soul_categories = item.categories.clone();
+    let mut soul_categories = item.categories;
     soul_categories.remove(ItemCategory::Remnant);
     let soul_item_id =
         items_store

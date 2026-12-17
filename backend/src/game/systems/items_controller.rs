@@ -47,7 +47,7 @@ pub fn create_item_specs(
     let effects: Vec<StatEffect> =
         (&aggregate_effects(&affixes, AffixEffectScope::Local, false)).into();
 
-    let mut extra_slots = item_base.extra_slots.clone();
+    let mut extra_slots = item_base.extra_slots;
     for effect in effects.iter() {
         if let StatType::RemoveSlotUse(item_slot) = &effect.stat {
             extra_slots.remove(*item_slot);
@@ -57,7 +57,7 @@ pub fn create_item_specs(
     ItemSpecs {
         slot: item_base.slot,
         extra_slots,
-        categories: item_base.categories.clone(),
+        categories: item_base.categories,
         weapon_specs: item_base
             .weapon_specs
             .clone()

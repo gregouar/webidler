@@ -42,7 +42,7 @@ impl ItemsStore {
                     && base.rarity != shared::data::item::ItemRarity::Unique
             })
             .map(|(item_id, base)| {
-                let mut categories = base.categories.clone();
+                let mut categories = base.categories;
                 categories.remove(ItemCategory::Soul);
                 (categories, item_id.clone())
             })

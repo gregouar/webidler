@@ -350,8 +350,8 @@ pub fn create_item_specs(base: ItemBase, modifiers: ItemModifiers) -> ItemSpecs 
 
     ItemSpecs {
         slot: base.slot,
-        extra_slots: base.extra_slots.clone(),
-        categories: base.categories.clone(),
+        extra_slots: base.extra_slots,
+        categories: base.categories,
         required_level,
         weapon_specs: base.weapon_specs.as_ref().map(|weapon_specs| {
             compute_weapon_specs(weapon_specs.clone(), modifiers.quality, &effects)

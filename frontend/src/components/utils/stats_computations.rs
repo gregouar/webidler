@@ -288,6 +288,7 @@ fn filter_effects(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_stats_effects_status_value(
     effects_map: &EffectsMap,
     ignore_stat_effects: &HashSet<StatType>,
@@ -340,6 +341,7 @@ pub fn compute_stats_effects_status_value(
     factor.evaluate()
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_stats_effects_status_duration(
     effects_map: &EffectsMap,
     ignore_stat_effects: &HashSet<StatType>,

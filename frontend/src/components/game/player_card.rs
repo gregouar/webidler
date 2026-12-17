@@ -794,7 +794,7 @@ fn PlayerSkill(index: usize, is_dead: Memo<bool>) -> impl IntoView {
             player_base_specs
                 .skills
                 .get_index(index)
-                .map(|(_, player_skill_upgrade)| player_skill_upgrade.clone())
+                .map(|(_, player_skill_upgrade)| *player_skill_upgrade)
         })
     });
 
