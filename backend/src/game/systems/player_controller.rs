@@ -11,10 +11,10 @@ use shared::{
         modifier::BaseModifiableValue,
         monster::{MonsterRarity, MonsterSpecs},
         player::{
-            PlayerBaseSkill, PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs,
+            PlayerSkillUpgrade, PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs,
             PlayerState,
         },
-        skill::{BaseSkillSpecs, SkillType},
+        skill::{BaseSkillSpecs, SkillId, SkillType},
         values::NonNegative,
     },
 };
@@ -343,29 +343,25 @@ pub fn sell_item(
     (item_specs.gold_price, gems_reward)
 }
 
-pub fn equip_base_skill(
+fn equip_base_skill(
     player_base_specs: &mut PlayerBaseSpecs,
     player_state: &mut PlayerState,
     player_controller: &mut PlayerController,
-    skill_id: String,
-    base_skill_specs: BaseSkillSpecs,
+    skill_id: SkillId,
+    base_skill_specs: &BaseSkillSpecs,
     auto_use: bool,
 ) -> bool {
     if player_base_specs.skills.len() >= player_base_specs.max_skills as usize {
         return false;
     }
 
-    player_base_specs
-        .skills
-        .entry(skill_id.clone())
-        .and_modify(|player_base_skill| {
-            player_base_skill.base_skill_specs = base_skill_specs.clone()
-        })
-        .or_insert(PlayerBaseSkill {
+    player_base_specs.skills.insert(
+        skill_id,
+        PlayerSkillUpgrade {
             upgrade_level: 1,
             next_upgrade_cost: base_skill_specs.upgrade_cost,
-            base_skill_specs,
-        });
+        },
+    );
 
     player_state
         .character_state
@@ -377,28 +373,6 @@ pub fn equip_base_skill(
     true
 }
 
-// pub fn unequip_base_skill(
-//     player_base_specs: &mut PlayerBaseSpecs,
-//     player_state: &mut PlayerState,
-//     player_controller: &mut PlayerController,
-//     skill_index: usize,
-// ) {
-//     if skill_index < player_base_specs.skills_in_use.len() {
-//         player_base_specs.skills_in_use.remove(skill_index);
-//     }
-
-//     if skill_index < player_state.character_state.skills_states.len() {
-//         player_state
-//             .character_state
-//             .skills_states
-//             .remove(skill_index);
-//     }
-
-//     if skill_index < player_controller.auto_skills.read().len() {
-//         player_controller.auto_skills.mutate().remove(skill_index);
-//     }
-// }
-
 pub fn add_skill(
     skills_store: &SkillsStore,
     player_base_specs: &mut PlayerBaseSpecs,
@@ -406,19 +380,21 @@ pub fn add_skill(
     player_controller: &mut PlayerController,
     skill_id: &str,
 ) -> bool {
-    if player_base_specs.skills.contains_key(skill_id) {
+    let skill_id = skills_store.id_with_key(skill_id.into());
+
+    if player_base_specs.skills.contains_key(&skill_id) {
         return false;
     }
 
-    if let Some(base_skill_specs) = skills_store.get(skill_id)
+    if let Some(base_skill_specs) = skills_store.get(&skill_id)
         && !base_skill_specs.hidden
     {
         equip_base_skill(
             player_base_specs,
             player_state,
             player_controller,
-            skill_id.to_string(),
-            base_skill_specs.clone(),
+            skill_id,
+            base_skill_specs,
             true,
         )
     } else {

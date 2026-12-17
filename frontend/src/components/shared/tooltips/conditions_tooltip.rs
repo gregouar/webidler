@@ -2,12 +2,12 @@ use shared::data::{
     conditional_modifier::Condition,
     item::{ItemCategory, ItemSlot},
     skill::SkillType,
-    stat_effect::{StatSkillFilter, StatStatusFilter},
+    stat_effect::StatStatusFilter,
 };
 
 use crate::components::{
     data_context::DataContext,
-    shared::tooltips::{effects_tooltip, item_tooltip},
+    shared::tooltips::{effects_tooltip, item_tooltip, status_tooltip::status_tag_str},
 };
 
 pub fn format_skill_modifier_conditions_pre(
@@ -20,11 +20,10 @@ pub fn format_skill_modifier_conditions_pre(
         .map(|condition| match condition {
             Condition::HasStatus {
                 status_filter,
-                skill_type,
                 not,
                 counting: false,
                 min_stacks,
-            } => format_adjective_status_condition(status_filter, *skill_type)
+            } => format_adjective_status_condition(status_filter, None)
                 .map(|status_str| {
                     format!(
                         " {}{}{}{} ",
@@ -79,7 +78,6 @@ pub fn format_skill_modifier_conditions_post(
         .filter_map(|condition| match condition {
             Condition::HasStatus {
                 status_filter,
-                skill_type: _,
                 not,
                 counting: false,
                 min_stacks,
@@ -129,20 +127,12 @@ pub fn format_skill_modifier_conditions_post(
             } => None,
             Condition::HasStatus {
                 status_filter,
-                skill_type,
                 not: _,
                 counting: true,
                 min_stacks,
             } => Some(format!(
                 " per Different {}{}{}",
-                effects_tooltip::skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
-                ),
+                effects_tooltip::status_filter_name(status_filter, false),
                 if *min_stacks > 0 {
                     format!(" if it has {min_stacks} or more")
                 } else {
@@ -152,18 +142,10 @@ pub fn format_skill_modifier_conditions_post(
             )),
             Condition::StatusStacks {
                 status_filter,
-                skill_type,
                 min_stacks,
             } => Some(format!(
                 " per Stack of {}{}{}", // on them for SkillConditionalModifier ?
-                effects_tooltip::skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
-                ),
+                effects_tooltip::status_filter_name(status_filter, false),
                 if *min_stacks > 0 {
                     format!(" if it has {min_stacks} or more")
                 } else {
@@ -173,19 +155,11 @@ pub fn format_skill_modifier_conditions_post(
             )),
             Condition::StatusDuration {
                 status_filter,
-                skill_type,
                 use_max_duration,
             } => Some(format!(
                 " per second of {}Duration of {}", // on them for SkillConditionalModifier ?
                 if *use_max_duration { "Maximum " } else { "" },
-                effects_tooltip::skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
-                ),
+                effects_tooltip::status_filter_name(status_filter, false),
             )),
             Condition::TriggerWouldKill { .. }
             | Condition::Slowed
@@ -237,17 +211,9 @@ pub fn format_adjective_status_condition(
         let data_context: DataContext = leptos::prelude::expect_context();
         data_context.status_adjective(status_id)
     } else {
-        None
-        // status_filter.damage_type.map(|damage_type| {
-        //     match damage_type {
-        //         StatusDamageType::Any => "affected by Damage over Time ",
-        //         StatusDamageType::Physical => "affected by Physical Damage over Time",
-        //         StatusDamageType::Fire => "affected by Fire Damage over Time",
-        //         StatusDamageType::Poison => "affected by Poison Damage over Time",
-        //         StatusDamageType::Storm => "affected by Storm Damage over Time",
-        //     }
-        //     .to_string()
-        // })
+        status_filter
+            .status_tag
+            .map(|tag| status_tag_str(tag).into())
     };
 
     if status_type_str.is_some() || skill_type.is_some() {

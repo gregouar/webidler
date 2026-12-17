@@ -5,8 +5,8 @@ use rand::{self, seq::IteratorRandom};
 use shared::data::{
     character::CharacterId,
     modifier::{ModifiableValue, Modifier, invert_formatted_effect_value},
-    skill::{RepeatedSkillEffect, SkillTargetsGroup, SkillType},
-    stat_effect::{StatEffect, StatStatusFilter, compare_options},
+    skill::{RepeatedSkillEffect, SkillTargetsGroup},
+    stat_effect::{StatEffect, StatStatusFilter},
     trigger::{OwnedTrigger, TriggerEffectModifierSource, TriggerTarget},
 };
 
@@ -200,38 +200,32 @@ pub fn apply_trigger_effects(
                             })
                             .unwrap_or_default()
                     }
-                    TriggerEffectModifierSource::TargetStatusValue {
-                        status_filter,
-                        skill_type,
-                    } => aggregate_target_statuses(
-                        statuses_store,
-                        game_data,
-                        trigger_context.target,
-                        status_filter,
-                        skill_type,
-                        StatusAggregate::Value,
-                    ),
-                    TriggerEffectModifierSource::TargetStatusDuration {
-                        status_filter,
-                        skill_type,
-                    } => aggregate_target_statuses(
-                        statuses_store,
-                        game_data,
-                        trigger_context.target,
-                        status_filter,
-                        skill_type,
-                        StatusAggregate::Duration,
-                    ),
+                    TriggerEffectModifierSource::TargetStatusValue { status_filter } => {
+                        aggregate_target_statuses(
+                            statuses_store,
+                            game_data,
+                            trigger_context.target,
+                            status_filter,
+                            StatusAggregate::Value,
+                        )
+                    }
+                    TriggerEffectModifierSource::TargetStatusDuration { status_filter } => {
+                        aggregate_target_statuses(
+                            statuses_store,
+                            game_data,
+                            trigger_context.target,
+                            status_filter,
+                            StatusAggregate::Duration,
+                        )
+                    }
                     TriggerEffectModifierSource::TargetStatusStacks {
                         status_filter,
-                        skill_type,
                         different,
                     } => aggregate_target_statuses(
                         statuses_store,
                         game_data,
                         trigger_context.target,
                         status_filter,
-                        skill_type,
                         if *different {
                             StatusAggregate::Different
                         } else {
@@ -422,62 +416,77 @@ fn aggregate_target_statuses(
     game_data: &GameInstanceData,
     target: CharacterId,
     status_filter: &StatStatusFilter,
-    skill_type: &Option<SkillType>,
     aggregate: StatusAggregate,
 ) -> f64 {
-    if let StatusAggregate::Different = aggregate {
-        return game_data
-            .character_state(target)
-            .into_iter()
-            .flat_map(|character_state| &character_state.statuses)
-            .map(|(status_id, status_stacks)| {
-                let (damage_type, debuff, is_permanent) = statuses_store
-                    .get(status_id)
-                    .map(|status_specs| {
-                        (
-                            status_specs.damage_type,
-                            status_specs.debuff,
-                            status_specs.is_permanent(),
-                        )
-                    })
-                    .unwrap_or_default();
+    // if let StatusAggregate::Different = aggregate {
+    //     return game_data
+    //         .character_state(target)
+    //         .into_iter()
+    //         .flat_map(|character_state| &character_state.statuses)
+    //         .map(|(status_id, status_stacks)| {
+    //             let (damage_type, debuff, tags, is_permanent) = statuses_store
+    //                 .get(status_id)
+    //                 .map(|status_specs| {
+    //                     (
+    //                         status_specs.damage_type,
+    //                         status_specs.debuff,
+    //                         status_specs.tags,
+    //                         status_specs.is_permanent(),
+    //                     )
+    //                 })
+    //                 .unwrap_or_default();
 
-                status_stacks.iter().any(move |status_state| {
-                    status_filter.is_match_with_status(status_id, damage_type, debuff, is_permanent)
-                        && compare_options(&skill_type.as_ref(), &Some(&status_state.skill_type))
-                }) as usize as f64
-            })
-            .sum();
-    }
+    //             status_filter.is_match_with_status(
+    //                 status_id,
+    //                 damage_type,
+    //                 debuff,
+    //                 tags,
+    //                 is_permanent,
+    //             ) as usize as f64
+    //         })
+    //         .sum();
+    // }
 
     game_data
         .character_state(target)
         .into_iter()
         .flat_map(|character_state| &character_state.statuses)
-        .flat_map(|(status_id, status_stacks)| {
-            let (damage_type, debuff, is_permanent) = statuses_store
+        .map(|(status_id, status_stacks)| {
+            let (damage_type, debuff, tags, is_permanent) = statuses_store
                 .get(status_id)
                 .map(|status_specs| {
                     (
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.tags,
                         status_specs.is_permanent(),
                     )
                 })
                 .unwrap_or_default();
 
-            status_stacks
-                .iter()
-                .filter(move |status_state| {
-                    status_filter.is_match_with_status(status_id, damage_type, debuff, is_permanent)
-                        && compare_options(&skill_type.as_ref(), &Some(&status_state.skill_type))
-                })
-                .map(move |status_state| match aggregate {
-                    StatusAggregate::Value => status_state.value.get(),
-                    StatusAggregate::Duration => status_state.duration.get(),
-                    StatusAggregate::Stacks => 1.0,
-                    StatusAggregate::Different => 0.0,
-                })
+            if status_filter.is_match_with_status(
+                status_id,
+                damage_type,
+                debuff,
+                tags,
+                is_permanent,
+            ) {
+                if let StatusAggregate::Different = aggregate {
+                    1.0
+                } else {
+                    status_stacks
+                        .iter()
+                        .map(move |status_state| match aggregate {
+                            StatusAggregate::Value => status_state.value.get(),
+                            StatusAggregate::Duration => status_state.duration.get(),
+                            StatusAggregate::Stacks => 1.0,
+                            StatusAggregate::Different => 0.0,
+                        })
+                        .sum()
+                }
+            } else {
+                0.0
+            }
         })
         .sum()
 }

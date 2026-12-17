@@ -3,6 +3,7 @@
         "name"       : "Self-Mutilation",
         "icon"       : "statuses/stitched_wound.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Physical"],
         "damage_type": "Physical",
         "avoidable"  : true,
         "duration"   : 20,

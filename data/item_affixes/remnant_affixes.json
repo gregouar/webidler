@@ -134,7 +134,7 @@
           "SkillConditionalModifier": {
             "stat": {"Damage": {}},
             "conditions": [
-              { "HasStatus": {"skill_type": "Curse"} }
+              { "HasStatus": {"status_tag": "Curse"} }
             ]
           }
         },
@@ -159,7 +159,7 @@
           "StatConditionalModifier": {
             "stat": {"Damage": {}},
             "conditions": [
-              { "HasStatus": {"skill_type": "Blessing"} }
+              { "HasStatus": {"status_tag": "Blessing"} }
             ]
           }
         },
@@ -190,6 +190,26 @@
         "modifier": "More",
         "scope"   : "Global",
         "value"   : -400
+      }
+    ]
+  },
+  "remnant_mana_regen_damage"     : {
+    "name"        : "Insatiable",
+    "family"      : "remnant_affix",
+    "tags"        : ["Mana", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Jewelry", "Helmet"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : {
+          "StatConverter": { "source": "ManaRegen", "stat": {"Damage": {}}, "is_extra": true }
+        },
+        "modifier": "More",
+        "scope"   : "Global",
+        "value"   : 100
       }
     ]
   },
@@ -224,7 +244,7 @@
     "item_level"  : 600,
     "effects"     : [
       {
-        "stat"    : { "StatusPower": {"skill_type": "Blessing"} },
+        "stat"    : { "StatusPower": {"status_tag": "Blessing"} },
         "modifier": "Increased",
         "scope"   : "Global",
         "value"   : [50.0, 100.0]

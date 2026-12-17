@@ -3,8 +3,8 @@ use std::sync::Arc;
 use codee::string::JsonSerdeCodec;
 use leptos::prelude::*;
 use leptos_router::hooks::use_navigate;
-
 use leptos_use_storage::use_session_storage;
+
 use shared::{
     data::{
         area::StartAreaConfig,
@@ -687,7 +687,7 @@ pub fn StartGrindPanel(
                     .and_then(|item_specs: ItemSpecs| {
                         item_specs
                             .categories
-                            .contains(&ItemCategory::Map)
+                            .contains(ItemCategory::Map)
                             .then(|| Arc::new(item_specs))
                     })
             })

@@ -34,8 +34,8 @@ pub fn affix_operation_price(
     affixes_amount: usize,
     item_specs: &ItemSpecs,
 ) -> Option<NonNegative> {
-    if item_specs.categories.contains(&ItemCategory::Soul)
-        || item_specs.categories.contains(&ItemCategory::Remnant)
+    if item_specs.categories.contains(ItemCategory::Soul)
+        || item_specs.categories.contains(ItemCategory::Remnant)
     {
         return None;
     }
@@ -117,8 +117,8 @@ pub fn sacrifice_price(item_specs: &ItemSpecs) -> NonNegative {
 
 pub fn can_reroll(item: &ItemSpecs) -> bool {
     item.modifiers.rarity != ItemRarity::Normal
-        && !item.categories.contains(&ItemCategory::Soul)
-        && !item.categories.contains(&ItemCategory::Remnant)
+        && !item.categories.contains(ItemCategory::Soul)
+        && !item.categories.contains(ItemCategory::Remnant)
 }
 
 pub fn reroll_price(affixes: &[ItemAffix], item_rarity: ItemRarity) -> NonNegative {
@@ -169,8 +169,8 @@ pub fn can_imbue(item: &ItemSpecs) -> bool {
     matches!(
         item.modifiers.rarity,
         ItemRarity::Rare | ItemRarity::Masterwork | ItemRarity::Unique
-    ) && !item.categories.contains(&ItemCategory::Soul)
-        && !item.categories.contains(&ItemCategory::Remnant)
+    ) && !item.categories.contains(ItemCategory::Soul)
+        && !item.categories.contains(ItemCategory::Remnant)
 }
 
 pub fn is_compatible_soul(
@@ -179,8 +179,8 @@ pub fn is_compatible_soul(
     soul: &ItemSpecs,
 ) -> bool {
     can_imbue(item)
-        && soul.categories.contains(&ItemCategory::Soul)
-        && soul.categories.is_superset(&item.categories)
+        && soul.categories.contains(ItemCategory::Soul)
+        && soul.categories.is_superset(item.categories)
         && soul.affixes.len() == 1
         && soul.affixes.first().is_some_and(|soul_affix| {
             soul_affix.base_item_id.is_some()
@@ -193,6 +193,6 @@ pub fn is_compatible_soul(
                 })
         })
         && (item.modifiers.rarity != ItemRarity::Unique
-            || soul.categories.contains(&ItemCategory::Eldritch))
+            || soul.categories.contains(ItemCategory::Eldritch))
     // .is_some_and(|affix| item.can_replace_soul_affix(affix))
 }

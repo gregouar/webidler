@@ -3,6 +3,7 @@
         "name"      : "Sparking",
         "icon"      : "skills/spark.svg",
         "debuff"    : false,
+        "tags"      : ["Elemental"],
         "duration"  : 30,
         "max_stacks": 5,
         "effects"   : [
@@ -41,6 +42,7 @@
         "name"      : "Critical Accumulation",
         "icon"      : "skills/spark.svg",
         "debuff"    : true,
+        "tags"      : ["Elemental"],
         "duration"  : 10,
         "max_stacks": 10,
         "effects"   : [
@@ -55,6 +57,7 @@
         "name"       : "Righteous Fire",
         "icon"       : "skills/righteous_fire.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Fire",
         "avoidable"  : true,
         "duration"   : 20,
@@ -67,6 +70,7 @@
         "name"       : "Self-Righteous Fire",
         "icon"       : "skills/righteous_fire.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Fire",
         "duration"   : 20,
         "max_stacks" : 1,
@@ -78,6 +82,7 @@
         "name"       : "Unrighteous Pestilence",
         "icon"       : "skills/righteous_fire.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Poison",
         "avoidable"  : true,
         "duration"   : 20,
@@ -90,6 +95,7 @@
         "name"       : "Self-Loathing Pestilence",
         "icon"       : "skills/righteous_fire.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Poison",
         "duration"   : 20,
         "max_stacks" : 1,
@@ -101,6 +107,7 @@
         "name"      : "Chilblains",
         "icon"      : "statuses/hand_bandage.svg",
         "debuff"    : true,
+        "tags"      : ["Elemental"],
         "duration"  : 100,
         "max_stacks": 5,
         "effects"   : [
@@ -115,6 +122,7 @@
         "name"      : "Scorched",
         "icon"      : "passives/flaming_claw.svg",
         "debuff"    : true,
+        "tags"      : ["Elemental"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -129,6 +137,7 @@
         "name"      : "Flesh Rot",
         "icon"      : "statuses/carrion.svg",
         "debuff"    : true,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -147,6 +156,7 @@
         "name"      : "Refreshed",
         "icon"      : "statuses/heal_refresh.svg",
         "debuff"    : false,
+        "tags"      : ["Mind"],
         "duration"  : 40,
         "max_stacks": 1,
         "effects"   : [
@@ -161,6 +171,7 @@
         "name"      : "Cleansed",
         "icon"      : "statuses/heal_cleanse.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 40,
         "max_stacks": 1,
         "effects"   : [
@@ -175,6 +186,7 @@
         "name"      : "Bees",
         "icon"      : "skills/bee.svg",
         "debuff"    : true,
+        "tags"      : ["Damaging", "Physical"],
         "duration"  : 50,
         "max_stacks": 5,
         "effects"   : [
@@ -215,6 +227,7 @@
         "name"      : "Stinging Bees",
         "icon"      : "skills/bee.svg",
         "debuff"    : true,
+        "tags"      : ["Damaging", "Elemental"],
         "duration"  : 50,
         "max_stacks": 5,
         "effects"   : [
@@ -253,6 +266,7 @@
         "name"       : "Stung",
         "icon"       : "statuses/poison.svg",
         "debuff"     : true,
+        "tags"       : ["Elemental", "Damaging"],
         "damage_type": "Poison",
         "avoidable"  : true,
         "duration"   : 10,

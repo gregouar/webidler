@@ -1200,7 +1200,7 @@
                 "SkillConditionalModifier": {
                   "stat": {"Damage": {}},
                   "conditions": [
-                    { "StatusStacks": {"skill_type": "Curse"} }
+                    { "StatusStacks": {"status_tag": "Curse"} }
                   ]
                 }
               },
@@ -1215,7 +1215,7 @@
                 "SkillConditionalModifier": {
                   "stat": { "Damage": {"damage_type": "Physical"} },
                   "conditions": [
-                    { "StatusStacks": {"skill_type": "Curse"} }
+                    { "StatusStacks": {"status_tag": "Curse"} }
                   ],
                   "skill_id": "curse_putridity_hit"
                 }
@@ -1576,7 +1576,7 @@
               ],
               "inherit_source_effects": false,
               "trigger_propagate"     : false,
-              "skill_type"            : "Other",
+              "skill_type"            : "Spell",
               "skill_range"           : "Any",
               "skill_shape"           : "Single",
               "effects"               : [
@@ -1636,7 +1636,7 @@
               ],
               "inherit_source_effects": false,
               "trigger_propagate"     : false,
-              "skill_type"            : "Other",
+              "skill_type"            : "Spell",
               "skill_range"           : "Any",
               "skill_shape"           : "Single",
               "effects"               : [
@@ -1651,7 +1651,8 @@
                   ],
                   "conditional_modifiers"  : [],
                   "independent_application": false,
-                  "optional_application"   : false
+                  "optional_application"   : false,
+                  "description"            : "Inflict Stinging Bees for the remaining Duration"
                 }
               ]
             }

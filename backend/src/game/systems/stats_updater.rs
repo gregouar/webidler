@@ -1,8 +1,9 @@
 use shared::data::{
     area::AreaThreat,
+    character::{CharacterSpecs, CharacterState},
     character_status::StatusEffectType,
     conditional_modifier::{Condition, ConditionalModifier},
-    player::{CharacterSpecs, CharacterState, PlayerInventory},
+    player::PlayerInventory,
     skill::SkillEffectType,
     stat_effect::{StatEffect, StatType},
 };
@@ -143,7 +144,6 @@ pub fn check_condition(
         }
         Condition::HasStatus {
             status_filter,
-            skill_type,
             not,
             counting,
             min_stacks,
@@ -159,15 +159,9 @@ pub fn check_condition(
                         status_id,
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.tags,
                         status_specs.is_permanent(),
-                    ) && skill_type
-                        .map(|skill_type| {
-                            status_states
-                                .iter()
-                                .any(|status_state| status_state.skill_type == skill_type)
-                        })
-                        .unwrap_or(true)
-                        && status_states.len() >= *min_stacks as usize
+                    ) && status_states.len() >= *min_stacks as usize
                 })
                 .count();
 
@@ -181,7 +175,6 @@ pub fn check_condition(
         }
         Condition::StatusStacks {
             status_filter,
-            skill_type,
             min_stacks,
         } => {
             let stacks = character_state
@@ -195,18 +188,10 @@ pub fn check_condition(
                         status_id,
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.tags,
                         status_specs.is_permanent(),
                     ) {
-                        skill_type
-                            .map(|skill_type| {
-                                status_states
-                                    .iter()
-                                    .map(|status_state| {
-                                        (status_state.skill_type == skill_type) as usize
-                                    })
-                                    .sum()
-                            })
-                            .unwrap_or(status_states.len())
+                        status_states.len()
                     } else {
                         0
                     }
@@ -220,7 +205,6 @@ pub fn check_condition(
         }
         Condition::StatusDuration {
             status_filter,
-            skill_type,
             use_max_duration,
         } => character_state
             .statuses
@@ -232,14 +216,12 @@ pub fn check_condition(
                         status_id,
                         status_specs.damage_type,
                         status_specs.debuff,
+                        status_specs.tags,
                         status_specs.is_permanent(),
                     )
                     .then_some(status_states)
             })
             .flatten()
-            .filter(|status_state| {
-                skill_type.is_none_or(|skill_type| status_state.skill_type == skill_type)
-            })
             .map(|status_state| {
                 if *use_max_duration {
                     status_state.max_duration.get() * 0.1
@@ -305,12 +287,12 @@ pub fn check_condition(
                             item_slot
                                 .map(|item_slot| {
                                     equipped_slot == item_slot
-                                        || item_specs.extra_slots.contains(&item_slot)
+                                        || item_specs.extra_slots.contains(item_slot)
                                 })
                                 .unwrap_or(true)
                                 && item_category
                                     .map(|item_category| {
-                                        item_specs.categories.contains(&item_category)
+                                        item_specs.categories.contains(item_category)
                                     })
                                     .unwrap_or(true)
                         })

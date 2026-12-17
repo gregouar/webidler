@@ -152,8 +152,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -318,6 +317,7 @@
           "status_id": "bleed",
           "damage_type": null,
           "debuff": null,
+          "status_tag": null,
           "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
@@ -352,14 +352,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -514,7 +514,9 @@
               },
               "crit_damage": 0.0,
               "unblockable": true,
-              "armor_penetration": 100.0
+              "armor_penetration": 100.0,
+              "item_slot": null,
+              "block_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -530,8 +532,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           },
           {
             "success_chance": {
@@ -542,6 +543,7 @@
               "status_id": "storm_claquettes",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
               "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
@@ -550,8 +552,7 @@
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           },
           {
             "success_chance": {
@@ -567,14 +568,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -699,14 +700,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           },
           {
             "success_chance": {
@@ -722,14 +723,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           },
           {
             "success_chance": {
@@ -745,35 +746,15 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
-          }
-        ]
-      },
-      {
-        "OnKill": {
-          "conditions": []
-        },
-        "description": null,
-        "trigger_id": "treasure_compass_curse",
-        "target": "Me",
-        "modifiers": [],
-        "trigger_propagate": false,
-        "skill_type": "Curse",
-        "skill_range": "Melee",
-        "skill_shape": "Single",
-        "skill_repeat": {
-          "value": 1,
-          "target": "Same",
-          "repeat_cooldown": 0.3
-        },
-        "effects": [
+            "description": null
+          },
           {
             "success_chance": {
               "value": 5.0,
@@ -788,14 +769,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           },
           {
             "success_chance": {
@@ -811,14 +792,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": true,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -957,6 +938,7 @@
                 "status_id": "blizzard_vulnerability",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -975,7 +957,7 @@
             "stat": {
               "StatusResistance": {
                 "status_id": "chill",
-                "skill_type": null
+                "status_tag": null
               }
             },
             "modifier": "Flat",
@@ -1017,14 +999,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1146,6 +1128,7 @@
                 "status_id": null,
                 "damage_type": "Poison",
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1169,6 +1152,7 @@
           "status_id": null,
           "damage_type": "Poison",
           "debuff": null,
+          "status_tag": null,
           "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
@@ -1180,7 +1164,7 @@
         "target": "Me",
         "modifiers": [],
         "trigger_propagate": false,
-        "skill_type": "Blessing",
+        "skill_type": "Other",
         "skill_range": "Melee",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -1203,14 +1187,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1388,14 +1372,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1542,6 +1526,7 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1625,14 +1610,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       },
@@ -1661,6 +1646,7 @@
               "status_id": "madness",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
               "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
@@ -1669,8 +1655,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }

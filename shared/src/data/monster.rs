@@ -1,9 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::data::{
-    character::CharacterAttrs,
+    character::{CharacterAttrs, CharacterSpecs, CharacterState},
     modifier::ModifiableValue,
-    player::{CharacterSpecs, CharacterState},
     skill::SkillTargetsGroup,
     trigger::TriggersMap,
     values::NonNegative,

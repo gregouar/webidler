@@ -3,6 +3,7 @@
         "name"      : "Drunk",
         "icon"      : "skills/beer_stein.svg",
         "debuff"    : true,
+        "tags"      : ["Body"],
         "duration"  : 30,
         "max_stacks": 5,
         "effects"   : [
@@ -39,6 +40,7 @@
         "name"      : "Wanted",
         "icon"      : "statuses/wanted.svg",
         "debuff"    : true,
+        "tags"      : ["Mind"],
         "duration"  : 1e300,
         "max_stacks": 100,
         "effects"   : [
@@ -58,6 +60,7 @@
         "name"      : "Enwebbed",
         "icon"      : "statuses/spider_web.svg",
         "debuff"    : true,
+        "tags"      : ["Curse", "Body"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [

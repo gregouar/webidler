@@ -255,8 +255,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -493,8 +492,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1082,8 +1080,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1344,7 +1341,7 @@
             "stat": {
               "StatusResistance": {
                 "status_id": null,
-                "skill_type": "Curse"
+                "status_tag": "Curse"
               }
             },
             "modifier": "Flat",
@@ -1363,7 +1360,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "status_tag": "Blessing",
                 "skill_id": null,
                 "min_max": null
               }
@@ -1387,7 +1384,7 @@
                 "damage_type": null,
                 "debuff": null,
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
                 "skill_id": null
               }
             },
@@ -1419,7 +1416,7 @@
                       "damage_type": null,
                       "debuff": null,
                       "is_permanent": null,
-                      "skill_type": "Blessing",
+                      "status_tag": "Blessing",
                       "min_stacks": 0,
                       "not": false,
                       "counting": true
@@ -1483,7 +1480,7 @@
                     "damage_type": null,
                     "debuff": null,
                     "is_permanent": null,
-                    "skill_type": "Blessing",
+                    "status_tag": "Blessing",
                     "min_stacks": 0,
                     "not": false,
                     "counting": false

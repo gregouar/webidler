@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::data::{
     item::{ItemCategory, ItemSlot},
-    skill::SkillType,
+    skill::SkillId,
     stat_effect::{StatEffect, StatStatusFilter},
 };
 
@@ -19,13 +19,13 @@ pub struct ConditionalModifier {
 pub enum Condition {
     // HitCrit,
     TriggerWouldKill {
-        trigger_id: String,
+        trigger_id: SkillId,
     },
     HasStatus {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
+        // #[serde(default)]
+        // skill_type: Option<SkillType>,
         #[serde(default)]
         min_stacks: u8,
         #[serde(default)]
@@ -36,16 +36,16 @@ pub enum Condition {
     StatusStacks {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
+        // #[serde(default)]
+        // skill_type: Option<SkillType>,
         #[serde(default)]
         min_stacks: u8,
     },
     StatusDuration {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
+        // #[serde(default)]
+        // skill_type: Option<SkillType>,
         #[serde(default)]
         use_max_duration: bool,
     },

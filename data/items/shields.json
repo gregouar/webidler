@@ -150,14 +150,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -388,6 +388,8 @@
                 "status_id": "taunt",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -752,6 +754,8 @@
           "status_id": null,
           "damage_type": null,
           "debuff": null,
+          "status_tag": null,
+          "is_permanent": null,
           "is_triggered": false,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -767,6 +771,8 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -778,7 +784,7 @@
           }
         ],
         "trigger_propagate": false,
-        "skill_type": "Curse",
+        "skill_type": "Other",
         "skill_range": "Any",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -801,7 +807,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -809,6 +816,8 @@
                   "status_id": null,
                   "damage_type": null,
                   "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null,
                   "min_max": null
@@ -819,6 +828,8 @@
                   "status_id": null,
                   "damage_type": null,
                   "debuff": null,
+                  "status_tag": null,
+                  "is_permanent": null,
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -827,8 +838,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1161,7 +1171,7 @@
             "stat": {
               "StatusResistance": {
                 "status_id": "terror",
-                "skill_type": null
+                "status_tag": null
               }
             },
             "modifier": "Flat",
@@ -1201,6 +1211,8 @@
                 "status_id": "focus",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1220,6 +1232,8 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1270,6 +1284,8 @@
           "status_id": "madness",
           "damage_type": null,
           "debuff": null,
+          "status_tag": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": null,
           "is_max_stacks": null,
@@ -1303,14 +1319,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }

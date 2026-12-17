@@ -40,7 +40,7 @@
             },
             "modifier": "Increased",
             "scope": "Global",
-            "value": 50.0
+            "value": 100.0
           }
         ],
         "is_unique": true
@@ -93,6 +93,8 @@
                 "status_id": "burn",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -152,6 +154,8 @@
                 "status_id": "pure_storm",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -212,6 +216,8 @@
                 "status_id": null,
                 "damage_type": "Poison",
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }

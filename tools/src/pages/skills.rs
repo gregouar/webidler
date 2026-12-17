@@ -5,8 +5,8 @@ use std::sync::Arc;
 use leptos::{html::*, prelude::*};
 
 use shared::data::{
-    player::PlayerBaseSkill,
-    skill::{BaseSkillSpecs, SkillType},
+    player::PlayerSkillUpgrade,
+    skill::{BaseSkillSpecs, SkillId, SkillType},
     values::NonNegative,
 };
 
@@ -24,7 +24,7 @@ use frontend::components::{
 
 use crate::{header::HeaderMenu, utils::json_editor::JsonEditor};
 
-type SkillsStore = IndexMap<String, BaseSkillSpecs>;
+type SkillsStore = IndexMap<SkillId, BaseSkillSpecs>;
 
 #[component]
 pub fn SkillsPage() -> impl IntoView {
@@ -40,7 +40,7 @@ pub fn SkillsPage() -> impl IntoView {
     });
 
     let skills_store = RwSignal::new(Default::default());
-    let selected_skill = RwSignal::new(None::<String>);
+    let selected_skill = RwSignal::new(None::<SkillId>);
 
     let (loaded_file, filename, on_file) = use_json_loader::<SkillsStore>();
 
@@ -81,10 +81,10 @@ pub fn SkillsPage() -> impl IntoView {
     });
 
     let add_skill = move || {
-        let mut id = "new_skill".to_string();
+        let mut id: SkillId = "new_skill".to_string().into();
         let mut counter = 2;
         while skills_store.read_untracked().contains_key(&id) {
-            id = format!("new_skill_{counter}");
+            id = format!("new_skill_{counter}").into();
             counter += 1;
         }
 
@@ -96,10 +96,10 @@ pub fn SkillsPage() -> impl IntoView {
         if let Some(selected_skill_id) = selected_skill.get_untracked()
             && let Some(skill_specs) = skills_store.read_untracked().get(&selected_skill_id)
         {
-            let mut id = format!("{selected_skill_id}_copy");
+            let mut id: SkillId = format!("{selected_skill_id}_copy").into();
             let mut counter = 2;
             while skills_store.read_untracked().contains_key(&id) {
-                id = format!("{selected_skill_id}_copy_{counter}");
+                id = format!("{selected_skill_id}_copy_{counter}").into();
                 counter += 1;
             }
 
@@ -171,7 +171,7 @@ pub fn SkillsPage() -> impl IntoView {
 #[component]
 fn SkillsList(
     skills_store: RwSignal<SkillsStore>,
-    selected_skill: RwSignal<Option<String>>,
+    selected_skill: RwSignal<Option<SkillId>>,
 ) -> impl IntoView {
     view! {
         <div class="flex flex-col gap-2">
@@ -204,7 +204,7 @@ fn SkillsList(
                     }
                     on:click=move |_| selected_skill.set(Some(skill_id.clone()))
                 >
-                    <span class="text-left truncate">{skill_id.clone()}</span>
+                    <span class="text-left truncate">{skill_id.as_str().to_string()}</span>
                     <span class=format!(
                         "font-semibold text-right {}",
                         skill_type_color(skill_specs.skill_type),
@@ -218,7 +218,7 @@ fn SkillsList(
 #[component]
 fn SkillEditor(
     skills_store: RwSignal<SkillsStore>,
-    selected_skill: RwSignal<Option<String>>,
+    selected_skill: RwSignal<Option<SkillId>>,
 ) -> impl IntoView {
     let skill_specs = RwSignal::new(new_skill_specs());
 
@@ -257,7 +257,9 @@ fn SkillEditor(
     view! {
         <div class="flex flex-col gap-2">
             <div class="flex justify-between">
-                <span>{move || selected_skill.get()}</span>
+                <span>
+                    {move || selected_skill.get().map(|skill_id| skill_id.as_str().to_string())}
+                </span>
 
                 <MenuButton
                     class:ml-2
@@ -275,7 +277,7 @@ fn SkillEditor(
 #[component]
 fn SkillPreview(
     skills_store: RwSignal<SkillsStore>,
-    selected_skill: RwSignal<Option<String>>,
+    selected_skill: RwSignal<Option<SkillId>>,
 ) -> impl IntoView {
     view! {
         <div class="flex h-full items-start justify-center overflow-auto p-2">
@@ -291,19 +293,13 @@ fn SkillPreview(
                                 let skill_specs = Arc::new(
                                     skill_specs_from_base(skill_id, &base_skill_specs),
                                 );
-                                let player_base_skill = Some(
-                                    Arc::new(PlayerBaseSkill {
-                                        next_upgrade_cost: base_skill_specs.upgrade_cost,
-                                        base_skill_specs,
-                                        upgrade_level: 0,
-                                    }),
-                                );
+                                let player_skill_upgrade = Some(PlayerSkillUpgrade {
+                                    next_upgrade_cost: base_skill_specs.upgrade_cost,
+                                    upgrade_level: 0,
+                                });
 
                                 view! {
-                                    <SkillTooltip
-                                        skill_specs=skill_specs
-                                        player_base_skill=player_base_skill
-                                    />
+                                    <SkillTooltip skill_specs=skill_specs player_skill_upgrade />
                                 }
                             })
                     })

@@ -187,7 +187,7 @@
         "target": "SameTarget",
         "modifiers": [],
         "trigger_propagate": false,
-        "skill_type": "Curse",
+        "skill_type": "Other",
         "skill_range": "Any",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -210,14 +210,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1208,6 +1208,8 @@
                 "status_id": "poison",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1227,6 +1229,8 @@
                 "status_id": "poison_cloud_vulnerability",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1438,6 +1442,8 @@
                 "status_id": "meditate_damage",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null

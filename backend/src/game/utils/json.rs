@@ -58,7 +58,14 @@ where
     }
 }
 
-impl<T: LoadJsonFromFile> LoadJsonFromFile for HashMap<String, T> {}
+// impl<T: LoadJsonFromFile> LoadJsonFromFile for HashMap<String, T> {}
+// impl<T: LoadJsonFromFile> LoadJsonFromFile for HashMap<IndexedKey<String>, T> {}
+impl<K, T> LoadJsonFromFile for HashMap<K, T>
+where
+    K: DeserializeOwned + Eq + Hash + Send + Sync + 'static,
+    T: LoadJsonFromFile,
+{
+}
 impl<K, T> LoadJsonFromFile for IndexMap<K, T>
 where
     K: DeserializeOwned + Eq + Hash + Send + Sync + 'static,

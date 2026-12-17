@@ -364,8 +364,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1417,8 +1416,7 @@
           {
             "stat": {
               "StatusResistance": {
-                "status_id": "stinky",
-                "skill_type": null
+                "status_id": "stinky"
               }
             },
             "modifier": "Flat",

@@ -2,6 +2,7 @@
     "bleed" : {
         "name"       : "Bleed",
         "adjective"  : "Bleeding",
+        "tags"       : ["Damaging", "Physical"],
         "icon"       : "statuses/bleed.svg",
         "debuff"     : true,
         "damage_type": "Physical",
@@ -15,6 +16,7 @@
     "burn"  : {
         "name"       : "Burn",
         "adjective"  : "Burning",
+        "tags"       : ["Damaging", "Elemental"],
         "icon"       : "statuses/burning.svg",
         "debuff"     : true,
         "damage_type": "Fire",
@@ -28,6 +30,7 @@
     "poison": {
         "name"       : "Poison",
         "adjective"  : "Poisoned",
+        "tags"       : ["Damaging", "Elemental"],
         "icon"       : "statuses/poison.svg",
         "debuff"     : true,
         "damage_type": "Poison",

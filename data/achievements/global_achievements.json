@@ -1,5 +1,5 @@
 {
-    "max_player_level"       : {
+    "max_player_level" : {
         "category"   : "Global",
         "icon"       : "achievements/big_gear.svg",
         "name"       : "Let the Grind begin",
@@ -9,7 +9,7 @@
         ],
         "rewards": [ {"Pet": "pet_rat"} ]
     },
-    "all_base_areas"         : {
+    "all_base_areas"   : {
         "category"   : "Global",
         "icon"       : "achievements/big_gear.svg",
         "name"       : "Main Story",
@@ -28,7 +28,7 @@
         ],
         "rewards": [ {"Pet": "pet_octopus"} ]
     },
-    "player_level_70"        : {
+    "player_level_70"  : {
         "category"   : "Global",
         "icon"       : "achievements/level.svg",
         "name"       : "Leveled and ready to Grind",
@@ -36,7 +36,7 @@
         "goals"      : [ {"PlayerLevel": 70} ],
         "rewards"    : [ {"Cosmetic": "title_experienced"} ]
     },
-    "all_passives"           : {
+    "all_passives"     : {
         "category"   : "Global",
         "icon"       : "achievements/nodes.svg",
         "name"       : "Ascension",
@@ -46,17 +46,17 @@
         ],
         "rewards": [ {"Pet": "pet_chicken"} ]
     },
-    "all_max_passives"       : {
+    "all_max_passives" : {
         "category"   : "Global",
         "icon"       : "achievements/nodes.svg",
         "name"       : "Apotheosis",
-        "description": "Ascend 70 Passives to Level 5.",
+        "description": "Ascend 50 Passives to Level 5.",
         "goals"      : [
-            { "PassiveLevel": {"value": 5, "amount": 70} }
+            { "PassiveLevel": {"value": 5, "amount": 50} }
         ],
         "rewards": [ {"Cosmetic": "title_all_max_passives"} ]
     },
-    "more_passives"          : {
+    "more_passives"    : {
         "category"    : "Global",
         "icon"        : "achievements/nodes.svg",
         "name"        : "Passive Aggressive",
@@ -67,7 +67,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_more_passives"} ]
     },
-    "power_level_600"        : {
+    "power_level_600"  : {
         "category"   : "Global",
         "icon"       : "achievements/trophy.svg",
         "name"       : "Endgame",
@@ -75,7 +75,7 @@
         "goals"      : [ {"PowerLevel": 600} ],
         "rewards"    : [ {"Pet": "pet_cat_dog"} ]
     },
-    "power_level_900"        : {
+    "power_level_900"  : {
         "category"   : "Global",
         "icon"       : "achievements/trophy.svg",
         "name"       : "True Player",
@@ -83,30 +83,27 @@
         "goals"      : [ {"PowerLevel": 1000} ],
         "rewards"    : [ {"Cosmetic": "title_true_player"} ]
     },
-    "max_skill_level"        : {
+    "half_skill_level" : {
         "category"   : "Global",
         "icon"       : "achievements/star_medal.svg",
-        "name"       : "Skill Master",
-        "description": "Reach Skill Mastery 100 with any Skill.",
+        "name"       : "Skill Initiate",
+        "description": "Reach Skill Mastery 50 with a Skill.",
         "goals"      : [
-            { "SkillLevel": {"value": 100} }
+            { "SkillLevel": {"value": 50} }
         ],
         "rewards": [ {"Pet": "pet_lizard"} ]
     },
-    "max_various_skill_level": {
+    "max_skill_level"  : {
         "category"   : "Global",
         "icon"       : "achievements/star_medal.svg",
-        "name"       : "Jack of All Trades",
-        "description": "Reach Skill Mastery 100 with an Attack, a Spell, a Blessing and a Curse.",
+        "name"       : "Skill Master",
+        "description": "Reach Skill Mastery 100 with a Skill.",
         "goals"      : [
-            { "SkillLevel": {"value": 100, "skill_type": "Attack"  } },
-            { "SkillLevel": {"value": 100, "skill_type": "Spell"   } },
-            { "SkillLevel": {"value": 100, "skill_type": "Blessing"} },
-            { "SkillLevel": {"value": 100, "skill_type": "Curse"   } }
+            { "SkillLevel": {"value": 100} }
         ],
-        "rewards": [ {"Cosmetic": "title_max_various_skill_level"} ]
+        "rewards": [ {"Cosmetic": "title_skill_master"} ]
     },
-    "all_runes"              : {
+    "all_runes"        : {
         "category"   : "Global",
         "icon"       : "achievements/rune_stone.svg",
         "name"       : "Rune you Fool",
@@ -116,7 +113,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_all_runes"} ]
     },
-    "all_unique_runes"       : {
+    "all_unique_runes" : {
         "category"   : "Global",
         "icon"       : "achievements/rune_stone.svg",
         "name"       : "Runes Connoisseur",
@@ -133,7 +130,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_all_unique_runes"} ]
     },
-    "more_runes"             : {
+    "more_runes"       : {
         "category"    : "Global",
         "icon"        : "achievements/rune_stone.svg",
         "name"        : "Runesmaxxing",
@@ -144,7 +141,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_more_runes"} ]
     },
-    "uniques_collector"      : {
+    "uniques_collector": {
         "category"   : "Global",
         "icon"       : "achievements/battle_gear.svg",
         "name"       : "Bizarre Equipment",
@@ -162,7 +159,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_uniques_collector"} ]
     },
-    "max_equipment"          : {
+    "max_equipment"    : {
         "category"   : "Global",
         "icon"       : "achievements/battle_gear.svg",
         "name"       : "Legendary Equipment",
@@ -180,7 +177,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_max_equipment"} ]
     },
-    "max_quality"            : {
+    "max_quality"      : {
         "category"   : "Global",
         "icon"       : "achievements/battle_gear.svg",
         "name"       : "Quality Gears",
@@ -198,7 +195,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_max_quality"} ]
     },
-    "unique_edicts"          : {
+    "unique_edicts"    : {
         "category"    : "Global",
         "icon"        : "achievements/arrowhead.svg",
         "name"        : "Bizarre Adventure",
@@ -219,7 +216,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_unique_edicts"} ]
     },
-    "edict_menu"             : {
+    "edict_menu"       : {
         "category"   : "Global",
         "icon"       : "achievements/tavern_sign.svg",
         "name"       : "Vanquisher of Tavernus",
@@ -229,7 +226,7 @@
         ],
         "rewards": [ {"Pet": "pet_otter"}, {"Cosmetic": "title_regular_patron"} ]
     },
-    "edict_mosquito"         : {
+    "edict_mosquito"   : {
         "category"   : "Global",
         "icon"       : "achievements/amber_mosquito.svg",
         "name"       : "Pest Eradication",
@@ -239,7 +236,7 @@
         ],
         "rewards": [ {"Pet": "pet_mosquito"}, {"Cosmetic": "title_mosquito"} ]
     },
-    "edict_music"            : {
+    "edict_music"      : {
         "category"   : "Global",
         "icon"       : "achievements/musical_score.svg",
         "name"       : "Saturday Night",
@@ -249,7 +246,7 @@
         ],
         "rewards": [ {"Pet": "pet_stool"}, {"Cosmetic": "title_tempo"} ]
     },
-    "edict_treasure"         : {
+    "edict_treasure"   : {
         "category"    : "Global",
         "icon"        : "achievements/treasure_map.svg",
         "name"        : "Treasure Hunting",
@@ -265,7 +262,7 @@
         ],
         "rewards": [ {"Pet": "pet_crab"}, {"Cosmetic": "title_treasure_hunter"} ]
     },
-    "edict_ghosts"           : {
+    "edict_ghosts"     : {
         "category"   : "Global",
         "icon"       : "achievements/lantern.svg",
         "name"       : "Lights Out",
@@ -275,7 +272,7 @@
         ],
         "rewards": [ {"Pet": "pet_kitsune"}, {"Cosmetic": "title_ghosts"} ]
     },
-    "edict_mummy"            : {
+    "edict_mummy"      : {
         "category"   : "Global",
         "icon"       : "achievements/mummy_head.svg",
         "name"       : "Mummies I'd Like to Fight",
@@ -285,7 +282,7 @@
         ],
         "rewards": [ {"Pet": "pet_scarab"}, {"Cosmetic": "title_mummy_lover"} ]
     },
-    "edict_wanted"           : {
+    "edict_wanted"     : {
         "category"    : "Global",
         "icon"        : "achievements/wanted.svg",
         "name"        : "Dead or Alive",
@@ -296,7 +293,7 @@
         ],
         "rewards": [ {"Pet": "pet_crow"}, {"Cosmetic": "title_wanted"} ]
     },
-    "edict_gold"             : {
+    "edict_gold"       : {
         "category"   : "Global",
         "icon"       : "achievements/bank.svg",
         "name"       : "Bankruptcy",
@@ -306,7 +303,7 @@
         ],
         "rewards": [ {"Cosmetic": "title_austerity"} ]
     },
-    "edict_witch"            : {
+    "edict_witch"      : {
         "category"   : "Global",
         "icon"       : "achievements/spider.svg",
         "name"       : "Broodkiller",
@@ -316,7 +313,7 @@
         ],
         "rewards": [ {"Pet": "pet_witch"}, {"Cosmetic": "badge_witch"} ]
     },
-    "edict_dragon"           : {
+    "edict_dragon"     : {
         "category"   : "Global",
         "icon"       : "achievements/egg.svg",
         "name"       : "Child Care",
@@ -326,7 +323,7 @@
         ],
         "rewards": [ {"Pet": "pet_dragon_duck"}, {"Cosmetic": "badge_dragon"} ]
     },
-    "edict_stars"            : {
+    "edict_stars"      : {
         "category"   : "Global",
         "icon"       : "achievements/telescope.svg",
         "name"       : "The Stars are Aligned",

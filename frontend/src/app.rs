@@ -16,6 +16,7 @@ use crate::components::{
     settings::provide_settings_context,
     ui::{
         confirm::{ConfirmationModal, provide_confirm_context},
+        menu_panel::provide_menu_panel_context,
         toast::{Toaster, ToasterPosition, provide_toasts},
         tooltip::DynamicTooltip,
     },
@@ -48,6 +49,7 @@ pub fn App() -> impl IntoView {
     provide_toasts();
 
     let confirm_state = provide_confirm_context();
+    provide_menu_panel_context(confirm_state);
 
     view! {
         <Toaster position=ToasterPosition::BottomRight></Toaster>

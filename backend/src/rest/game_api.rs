@@ -75,8 +75,13 @@ pub async fn get_master_data(
             .iter()
             .map(|(k, v)| (k.clone(), v.specs.clone()))
             .collect(),
-        skills: (*master_store.skills_store).clone(),
-        skill_masteries: master_store.skill_masteries_store.as_ref().clone(),
+        skills: (*master_store.skills_store).clone().into_iter().collect(),
+        skill_masteries: master_store
+            .skill_masteries_store
+            .as_ref()
+            .clone()
+            .into_iter()
+            .collect(),
         statuses: (*master_store.statuses_store).clone().into_iter().collect(),
         cosmetics: (*master_store.cosmetics_store).clone(),
         pets: (*master_store.pets_store).clone(),

@@ -9,19 +9,20 @@ use strum_macros::{EnumIter, VariantArray};
 use crate::{
     data::{
         chance::ChanceRange,
-        character_status::StatusId,
+        character_status::{StatusId, StatusTag, StatusTagSet},
         conditional_modifier::Condition,
-        item::{ItemSlot, SkillRange, SkillShape},
-        modifier::{ModifiableValue, Modifier, compute_more_factor},
+        item::ItemSlot,
+        modifier::{ModifiableValue, Modifier, combine_more_modifiers},
         passive::PassiveNodeId,
-        skill::{RestoreModifier, RestoreType, SkillRepeatTarget},
+        skill::{
+            RestoreModifier, RestoreType, SkillId, SkillRange, SkillRepeatTarget, SkillShape,
+            SkillType,
+        },
         trigger::TriggerEffectModifierSource,
         values::Damage,
     },
     serde_utils::is_false,
 };
-
-use super::skill::SkillType;
 
 #[derive(
     Serialize,
@@ -73,7 +74,7 @@ pub struct StatSkillFilter {
     #[serde(default)]
     pub skill_type: Option<SkillType>,
     #[serde(default)]
-    pub skill_id: Option<String>,
+    pub skill_id: Option<SkillId>,
 }
 
 impl Matchable for StatSkillFilter {
@@ -84,7 +85,7 @@ impl Matchable for StatSkillFilter {
 }
 
 impl StatSkillFilter {
-    pub fn is_match_with_skill(&self, skill_type: SkillType, skill_id: &String) -> bool {
+    pub fn is_match_with_skill(&self, skill_type: SkillType, skill_id: &SkillId) -> bool {
         compare_options(&self.skill_type, &Some(skill_type))
             && compare_options(&self.skill_id.as_ref(), &Some(skill_id))
     }
@@ -131,6 +132,8 @@ pub struct StatStatusFilter {
     #[serde(default)]
     pub debuff: Option<bool>,
     #[serde(default)]
+    pub status_tag: Option<StatusTag>,
+    #[serde(default)]
     pub is_permanent: Option<bool>,
 }
 
@@ -139,6 +142,7 @@ impl Matchable for StatStatusFilter {
         compare_options(&self.status_id, &second.status_id)
             && compare_options(&self.debuff, &second.debuff)
             && compare_options(&self.damage_type, &second.damage_type)
+            && compare_options(&self.status_tag, &second.status_tag)
             && compare_options(&self.is_permanent, &second.is_permanent)
     }
 }
@@ -149,6 +153,7 @@ impl StatStatusFilter {
         status_id: &StatusId,
         damage_type: Option<DamageType>,
         debuff: bool,
+        tags: StatusTagSet,
         is_permanent: bool,
     ) -> bool {
         self.status_id
@@ -169,6 +174,10 @@ impl StatStatusFilter {
             && self
                 .debuff
                 .map(|filter_debuff| filter_debuff == debuff)
+                .unwrap_or(true)
+            && self
+                .status_tag
+                .map(|status_tag| tags.contains(status_tag))
                 .unwrap_or(true)
             && self
                 .is_permanent
@@ -227,7 +236,7 @@ pub enum StatType {
         #[serde(default)]
         status_id: Option<StatusId>,
         #[serde(default)]
-        skill_type: Option<SkillType>,
+        status_tag: Option<StatusTag>,
     },
     Damage {
         #[serde(flatten)]
@@ -555,14 +564,14 @@ impl Matchable for StatType {
             (
                 StatusResistance {
                     status_id,
-                    skill_type,
+                    status_tag,
                 },
                 StatusResistance {
                     status_id: status_id_2,
-                    skill_type: skill_type_2,
+                    status_tag: status_tag_2,
                 },
             ) => {
-                compare_options(status_id, status_id_2) && compare_options(skill_type, skill_type_2)
+                compare_options(status_id, status_id_2) && compare_options(status_tag, status_tag_2)
             }
             (SkillLevel(first), SkillLevel(second)) => first.is_match(second),
             (
@@ -680,16 +689,8 @@ pub enum StatSkillEffectType {
         // damage_type: Option<DamageType>,
     },
     ApplyStatus {
-        // TODO: Reuse StatStatusFilter
-        // Keep the original status_id and debuff fields first for existing saves.
-        #[serde(default)]
-        status_id: Option<StatusId>,
-        #[serde(default)]
-        debuff: Option<bool>,
-        #[serde(default)]
-        damage_type: Option<StatusDamageType>,
-        #[serde(default)]
-        is_permanent: Option<bool>,
+        #[serde(flatten)]
+        status_filter: StatStatusFilter,
     },
     RefreshStatus,
     Restore {
@@ -712,24 +713,11 @@ impl Matchable for StatSkillEffectType {
                 },
             ) => compare_options(restore_type, restore_type_2),
             (
+                ApplyStatus { status_filter },
                 ApplyStatus {
-                    status_id,
-                    debuff,
-                    damage_type,
-                    is_permanent,
+                    status_filter: status_filter_2,
                 },
-                ApplyStatus {
-                    status_id: status_id_2,
-                    debuff: debuff_2,
-                    damage_type: damage_type_2,
-                    is_permanent: is_permanent_2,
-                },
-            ) => {
-                compare_options(status_id, status_id_2)
-                    && compare_options(debuff, debuff_2)
-                    && compare_options(damage_type, damage_type_2)
-                    && compare_options(is_permanent, is_permanent_2)
-            }
+            ) => status_filter.is_match(status_filter_2),
             _ => self == skill_effect_type,
         }
     }
@@ -935,18 +923,7 @@ impl EffectsMap {
         self.0
             .entry((stat, modifier, bypass_ignore))
             .and_modify(|entry| match modifier {
-                Modifier::More => {
-                    if *entry == 0.0 {
-                        *entry = value;
-                        return;
-                    }
-
-                    let sign = if *entry < 0.0 { -1.0 } else { 1.0 };
-
-                    let factor = compute_more_factor(sign * value);
-                    *entry = sign
-                        * compute_more_factor(entry.abs() + factor + entry.abs() * factor * 0.01);
-                }
+                Modifier::More => *entry = combine_more_modifiers(*entry, value),
                 _ => *entry += value,
             })
             .or_insert(value);
@@ -1059,8 +1036,13 @@ mod tests {
                 expected[index]
             );
             assert_eq!(
-                actual_damage_types
-                    .map(|kind| filter.is_match_with_status(&status_id, kind, true, false)),
+                actual_damage_types.map(|kind| filter.is_match_with_status(
+                    &status_id,
+                    kind,
+                    true,
+                    Default::default(),
+                    false
+                )),
                 [expected[index][2], expected[index][3], expected[index][4]],
             );
         }

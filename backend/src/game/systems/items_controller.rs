@@ -2,22 +2,19 @@ use shared::{
     constants::{MAX_POWER_SHARD_LEVEL_BASE, POWER_SHARD_LEVELS_NEEDED},
     data::{
         area::AreaLevel,
-        item::{
-            ArmorSpecs, ItemBase, ItemModifiers, ItemRarity, ItemSlot, ItemSpecs, MapSpecs,
-            WeaponSpecs,
-        },
+        item::{ArmorSpecs, ItemBase, ItemModifiers, ItemRarity, ItemSpecs, MapSpecs, WeaponSpecs},
         item_affix::{AffixEffect, AffixEffectScope, AffixType, ItemAffix, aggregate_effects},
         modifier::Modifier,
-        skill::{BaseSkillSpecs, DamageType, SkillType},
+        skill::SkillType,
         stat_effect::{
-            DamageStatType, LuckyRollType, Matchable, MinMax, StatEffect, StatSkillFilter,
-            StatType, ToDamageTypes, compare_options,
+            DamageStatType, DamageType, LuckyRollType, Matchable, MinMax, StatEffect,
+            StatSkillFilter, StatType, ToDamageTypes, compare_options,
         },
         values::NonNegative,
     },
 };
 
-use crate::game::data::{items_store::ItemsStore, master_store::SkillsStore};
+use crate::game::data::items_store::ItemsStore;
 
 pub fn init_item_specs_from_store(
     items_store: &ItemsStore,
@@ -50,17 +47,17 @@ pub fn create_item_specs(
     let effects: Vec<StatEffect> =
         (&aggregate_effects(&affixes, AffixEffectScope::Local, false)).into();
 
-    let mut extra_slots = item_base.extra_slots.clone();
+    let mut extra_slots = item_base.extra_slots;
     for effect in effects.iter() {
         if let StatType::RemoveSlotUse(item_slot) = &effect.stat {
-            extra_slots.remove(item_slot);
+            extra_slots.remove(*item_slot);
         }
     }
 
     ItemSpecs {
         slot: item_base.slot,
         extra_slots,
-        categories: item_base.categories.clone(),
+        categories: item_base.categories,
         weapon_specs: item_base
             .weapon_specs
             .clone()
@@ -331,28 +328,4 @@ fn compute_upgrade_affix(base: &ItemBase, item_modifiers: &ItemModifiers) -> Opt
             .copied()
             .unwrap_or_default(),
     })
-}
-
-pub fn make_weapon_skill(
-    skills_store: &SkillsStore,
-    item_slot: ItemSlot,
-) -> Option<(String, BaseSkillSpecs)> {
-    let skill_id = item_slot_to_skill_id(item_slot);
-    let base_skill_specs = skills_store.get(skill_id).cloned()?;
-
-    Some((skill_id.to_string(), base_skill_specs))
-}
-
-fn item_slot_to_skill_id(item_slot: ItemSlot) -> &'static str {
-    match item_slot {
-        ItemSlot::Accessory => "accessory_skill",
-        ItemSlot::Helmet => "helmet_skill",
-        ItemSlot::Amulet => "amulet_skill",
-        ItemSlot::Weapon => "weapon_skill",
-        ItemSlot::Body => "body_skill",
-        ItemSlot::Shield => "shield_skill",
-        ItemSlot::Gloves => "gloves_skill",
-        ItemSlot::Boots => "boots_skill",
-        ItemSlot::Ring => "ring_skill",
-    }
 }

@@ -15,7 +15,7 @@ use crate::data::{
     pets::PlayerPets,
     player::{PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs, PlayerState},
     realms::Realm,
-    skill::SkillSpecs,
+    skill::{SkillId, SkillSpecs},
     user::{UserCharacterId, UserUnlocks},
 };
 
@@ -77,7 +77,7 @@ pub struct InitGameMessage {
     pub passives_tree_state: PassivesTreeState,
     pub passives_tree_build: PurchasedNodes,
     pub player_base_specs: PlayerBaseSpecs,
-    pub skill_mastery_skill_specs: HashMap<String, SkillSpecs>,
+    pub skill_mastery_skill_specs: HashMap<SkillId, SkillSpecs>,
     pub player_specs: PlayerSpecs,
     pub player_state: PlayerState,
     pub player_pets: PlayerPets,

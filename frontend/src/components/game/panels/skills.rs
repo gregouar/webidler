@@ -6,7 +6,7 @@ use std::{
 use leptos::{html::*, prelude::*};
 
 use shared::{
-    data::skill::{SkillSpecs, SkillType},
+    data::skill::{SkillId, SkillSpecs, SkillType},
     messages::client::BuySkillMessage,
 };
 use strum::IntoEnumIterator;
@@ -41,7 +41,7 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
     let game_context: GameContext = expect_context();
     let data_context: DataContext = expect_context();
 
-    let selected_skill = RwSignal::new(None::<String>);
+    let selected_skill = RwSignal::new(None::<SkillId>);
     let disable_confirm = Signal::derive(move || selected_skill.get().is_none());
     let selected_skill_name = Signal::derive(move || {
         selected_skill.get().and_then(|skill_id| {
@@ -299,9 +299,9 @@ pub fn SkillShop(open: RwSignal<bool>) -> impl IntoView {
 
 #[component]
 fn SkillCard(
-    skill_id: String,
+    skill_id: SkillId,
     skill_specs: SkillSpecs,
-    selected: RwSignal<Option<String>>,
+    selected: RwSignal<Option<SkillId>>,
 ) -> impl IntoView {
     let game_context = expect_context::<GameContext>();
     let data_context = expect_context::<DataContext>();

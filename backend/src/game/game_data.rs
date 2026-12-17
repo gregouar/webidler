@@ -6,19 +6,16 @@ use std::{collections::HashMap, time::Duration};
 use shared::data::{
     achievements::AchievementCounter,
     area::{AreaLevel, AreaSpecs, AreaState, AreaThreat},
-    character::CharacterId,
+    character::{CharacterId, CharacterSpecs, CharacterState},
     game_stats::GameStats,
     grind::GrindRewards,
     item::ItemSpecs,
     loot::QueuedLoot,
     monster::{MonsterSpecs, MonsterState},
     passive::{PassivesTreeSpecs, PassivesTreeState},
-    player::{
-        CharacterSpecs, CharacterState, PlayerBaseSpecs, PlayerInventory, PlayerResources,
-        PlayerSpecs, PlayerState,
-    },
+    player::{PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs, PlayerState},
     realms::{Realm, RealmId},
-    skill::SkillSpecs,
+    skill::{SkillId, SkillSpecs},
 };
 
 use crate::{
@@ -50,7 +47,7 @@ pub struct GameInstanceData {
     pub passives_tree_state: LazySyncer<PassivesTreeState>,
 
     pub player_base_specs: LazySyncer<PlayerBaseSpecs>,
-    pub skill_mastery_skill_specs: HashMap<String, SkillSpecs>,
+    pub skill_mastery_skill_specs: HashMap<SkillId, SkillSpecs>,
     pub player_specs: LazySyncer<PlayerSpecs>,
     pub player_inventory: LazySyncer<PlayerInventory>,
     pub player_state: PlayerState,
@@ -84,6 +81,18 @@ pub struct GameInstanceData {
 
     pub tick_number: usize,
 }
+
+// #[derive(Debug, Clone, Serialize, Deserialize)]
+// pub struct SavedPlayerData {
+//     pub effects: Vec<StatEffect>,
+//     pub skills: IndexSet<String>,
+//     pub skill_masteries: PlayerSkillMasteries,
+
+//     pub level: u8,
+//     pub experience_needed: NonNegative,
+
+//     pub power_level: AreaLevel,
+// }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedGameData {
@@ -205,9 +214,7 @@ impl GameInstanceData {
         let player_state = PlayerState::init(&player_specs);
         // Two step init to have max life etc
         let player_specs = player_updater::update_player_specs(
-            &master_store.items_store,
-            &master_store.skill_masteries_store,
-            &master_store.statuses_store,
+            master_store,
             &player_base_specs,
             &player_state,
             &player_inventory,
@@ -315,7 +322,7 @@ impl GameInstanceData {
             passives_tree_id,
             passives_tree_state,
             player_resources,
-            player_base_specs,
+            mut player_base_specs,
             player_inventory,
             player_stamina,
             player_controller,
@@ -329,6 +336,12 @@ impl GameInstanceData {
             grind_rewards: quest_rewards,
             quest_completed,
         } = rmp_serde::from_slice::<SavedGameData>(bytes)?;
+
+        player_base_specs.skills = player_base_specs
+            .skills
+            .into_iter()
+            .map(|(k, v)| (master_store.skills_store.id_with_key(k), v))
+            .collect();
 
         let mut s = Self::init_from_store(
             master_store,

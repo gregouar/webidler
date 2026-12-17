@@ -3,6 +3,7 @@
         "name"      : "Cursed King's Oath",
         "icon"      : "statuses/crowned_skull.svg",
         "debuff"    : false,
+        "tags"      : ["Curse"],
         "max_stacks": 20,
         "duration"  : 0,
         "effects"   : [

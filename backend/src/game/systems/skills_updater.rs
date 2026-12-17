@@ -11,17 +11,17 @@ use shared::data::{
     modifier::{BaseModifiableValue, ModifiableValue, Modifier},
     player::{EquippedSlot, PlayerInventory},
     skill::{
-        BaseSkillSpecs, DamageType, ItemStatsSource, ModifierEffect, ModifierEffectSource,
-        RepeatedSkillEffect, SkillEffect, SkillEffectType, SkillSpecs, SkillState,
-        SkillTargetsGroup, SkillType,
+        BaseSkillSpecs, ItemStatsSource, ModifierEffect, ModifierEffectSource, RepeatedSkillEffect,
+        SkillEffect, SkillEffectType, SkillId, SkillSpecs, SkillState, SkillTargetsGroup,
+        SkillType,
     },
     skill_mastery::{
         PlayerSkillMasteries, SkillMasterySpecs, SkillMasteryState, SkillMasteryUpgradeEffectType,
     },
     stat_effect::{
-        DamageMap, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
-        StatConverterSpecs, StatEffect, StatSkillEffectType, StatType, StatusDamageType,
-        compare_options,
+        DamageMap, DamageType, EffectsMap, LuckyRollType, Matchable, MinMax, StatConverterSource,
+        StatConverterSpecs, StatEffect, StatSkillEffectType, StatStatusFilter, StatType,
+        StatusDamageType, compare_options,
     },
     trigger::TriggerEffect,
     values::{Damage, NonNegative},
@@ -78,7 +78,7 @@ pub fn reset_skills(skills_states: &mut [SkillState]) {
 }
 
 pub fn init_skill_specs(
-    skill_id: String,
+    skill_id: SkillId,
     base_skill_specs: &BaseSkillSpecs,
     effects: &[StatEffect],
 ) -> SkillSpecs {
@@ -320,7 +320,7 @@ fn weapon_skill_effect(
             independent_application: false,
             optional_application: false,
             description: None,
-            as_skill_type: None,
+            // as_skill_type: None,
         },
         SkillEffect {
             effect_type: SkillEffectType::ApplyStatus {
@@ -355,7 +355,7 @@ fn weapon_skill_effect(
             independent_application: false,
             optional_application: true,
             description: None,
-            as_skill_type: None,
+            // as_skill_type: None,
         },
     ]
 }
@@ -366,7 +366,7 @@ pub fn compute_skill_mastery_skill_specs(
     skills_store: &SkillsStore,
     skill_masteries_store: &SkillMasteriesStore,
     player_skill_masteries: &PlayerSkillMasteries,
-) -> HashMap<String, SkillSpecs> {
+) -> HashMap<SkillId, SkillSpecs> {
     player_skill_masteries
         .masteries
         .iter()
@@ -394,7 +394,7 @@ pub fn compute_skill_mastery_skill_specs_for_skill(
     statuses_store: &StatusesStore,
     skills_store: &SkillsStore,
     skill_masteries_store: &SkillMasteriesStore,
-    skill_id: &str,
+    skill_id: &SkillId,
     skill_mastery_state: &SkillMasteryState,
 ) -> Option<SkillSpecs> {
     let base_skill_specs = skills_store.get(skill_id)?;
@@ -404,7 +404,7 @@ pub fn compute_skill_mastery_skill_specs_for_skill(
 
     Some(update_skill_specs(
         statuses_store,
-        init_skill_specs(skill_id.to_string(), base_skill_specs, &global_stat_effects),
+        init_skill_specs(skill_id.clone(), base_skill_specs, &global_stat_effects),
         base_skill_specs,
         1,
         &global_stat_effects,
@@ -939,7 +939,7 @@ fn compute_skill_modifier_effects(
 
 pub fn compute_skill_specs_effects<'a>(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
@@ -956,13 +956,13 @@ pub fn compute_skill_specs_effects<'a>(
 
 pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effects: impl Iterator<Item = &'a StatEffect> + Clone,
     extra_effects: impl Iterator<Item = &'b StatEffect> + Clone,
 ) -> Vec<StatEffect> {
-    let skill_type = skill_effect.as_skill_type.unwrap_or(skill_type);
+    // let skill_type = skill_effect.as_skill_type.unwrap_or(skill_type);
 
     if let SkillEffectType::FlatDamage {
         damage,
@@ -1173,6 +1173,7 @@ pub fn compute_skill_specs_effect_with_extra<'a, 'b>(
                             status_id,
                             status_specs.damage_type,
                             status_specs.debuff,
+                            status_specs.tags,
                             status_specs.is_permanent(),
                         )
                     {
@@ -1300,7 +1301,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
         return;
     };
 
-    let mut result: HashMap<String, TriggerEffect> = Default::default();
+    let mut result: HashMap<_, TriggerEffect> = Default::default();
 
     for status_effect in status_specs.effects.iter() {
         if let StatusEffectType::Trigger {
@@ -1327,7 +1328,7 @@ fn compute_status_triggers_for_skill_effect<'a, 'b>(
 
 pub fn apply_stat_effect_on_skill_effect(
     statuses_store: &StatusesStore,
-    skill_id: &String,
+    skill_id: &SkillId,
     skill_type: SkillType,
     skill_effect: &mut SkillEffect,
     effect: &StatEffect,
@@ -1546,6 +1547,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1563,6 +1565,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1586,6 +1589,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1605,6 +1609,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1627,6 +1632,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1642,6 +1648,7 @@ pub fn apply_stat_effect_on_skill_effect(
                     skill_status_id,
                     status_specs.damage_type,
                     status_specs.debuff,
+                    status_specs.tags,
                     status_specs.is_permanent(),
                 )
                 && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -1753,10 +1760,13 @@ pub(super) fn into_stat_skill_effect_type(
                 None => StatusDamageType::None,
             };
             Some(StatSkillEffectType::ApplyStatus {
-                status_id: Some(status_id.clone()),
-                debuff: Some(status_specs.debuff),
-                damage_type: Some(damage_type),
-                is_permanent: Some(status_specs.is_permanent()),
+                status_filter: StatStatusFilter {
+                    status_id: Some(status_id.clone()),
+                    debuff: Some(status_specs.debuff),
+                    damage_type: Some(damage_type),
+                    status_tag: None, // TODO: Could we do better? This could bring unintended consequences
+                    is_permanent: Some(status_specs.is_permanent()),
+                },
             })
         }
         SkillEffectType::RefreshStatus { .. } => Some(StatSkillEffectType::RefreshStatus),

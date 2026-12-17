@@ -3,7 +3,7 @@
   "portrait"          : "monsters/yokai/hososhi.webp",
   "max_life"          : 8,
   "armor"             : {"Fire": 50},
-  "status_resistances": [ {"skill_type": "Curse", "value": 50} ],
+  "status_resistances": [ {"status_tag": "Curse", "value": 50} ],
   "skills"            : [
     {
       "name"      : "Spear",

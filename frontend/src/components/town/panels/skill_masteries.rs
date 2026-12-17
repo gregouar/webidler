@@ -5,7 +5,7 @@ use leptos::{html::*, prelude::*, task::spawn_local};
 use shared::{
     data::{
         modifier::ModifiableValue,
-        skill::SkillType,
+        skill::{SkillId, SkillType},
         skill_mastery::{
             PlayerSkillMasteries, SkillMasteryState, SkillMasteryUpgrade,
             SkillMasteryUpgradeEffect, SkillMasteryUpgradeEffectType,
@@ -438,7 +438,7 @@ fn MasterySkillShop(
 
 #[component]
 fn FavoriteSkillButton(
-    skill_id: String,
+    skill_id: SkillId,
     skill_masteries: RwSignal<PlayerSkillMasteries>,
     view_only: bool,
 ) -> impl IntoView {
@@ -528,7 +528,7 @@ fn FavoriteSkillButton(
 #[component]
 fn MasteryUpgradePanel(
     skill_masteries: RwSignal<PlayerSkillMasteries>,
-    selected_skill: RwSignal<Option<String>>,
+    selected_skill: RwSignal<Option<SkillId>>,
     view_only: bool,
 ) -> impl IntoView {
     let data_context = expect_context::<DataContext>();
@@ -671,7 +671,7 @@ fn MasteryUpgradePanel(
 
 #[component]
 fn MasteryUpgradeRow(
-    skill_id: String,
+    skill_id: SkillId,
     upgrade_id: String,
     upgrade_specs: SkillMasteryUpgrade,
     skill_masteries: RwSignal<PlayerSkillMasteries>,
@@ -988,7 +988,7 @@ fn format_mastery_upgrade_effect(
     let data_context: DataContext = expect_context();
     match &upgrade_effect.effect_type {
         SkillMasteryUpgradeEffectType::StatEffect { .. }
-        // | SkillMasteryUpgradeEffectType::PlayerStatEffect { .. } 
+        // | SkillMasteryUpgradeEffectType::PlayerStatEffect { .. }
         => None,
         SkillMasteryUpgradeEffectType::SkillEffect {
             skill_effect,

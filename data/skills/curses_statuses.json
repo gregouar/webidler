@@ -3,6 +3,7 @@
         "name"      : "Curse of Conductivity",
         "icon"      : "skills/curse_conductivity.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -21,6 +22,7 @@
         "name"      : "Curse of Flammability",
         "icon"      : "skills/curse_flammability.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -39,6 +41,7 @@
         "name"      : "Curse of Frailty",
         "icon"      : "skills/curse_frailty.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -57,6 +60,7 @@
         "name"      : "Broken Armor",
         "icon"      : "statuses/debuff_armor.svg",
         "debuff"    : true,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -71,6 +75,7 @@
         "name"      : "Curse of Putridity",
         "icon"      : "skills/curse_putridity.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -89,6 +94,7 @@
         "name"      : "Curse of Weakness",
         "icon"      : "skills/curse_weakness.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -107,6 +113,7 @@
         "name"      : "Clumsiness",
         "icon"      : "skills/curse_clumsy.svg",
         "debuff"    : true,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -126,6 +133,7 @@
         "name"      : "Curse of Vampirism",
         "icon"      : "skills/curse_vampirism.svg",
         "debuff"    : false,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -148,6 +156,7 @@
         "name"      : "Covered in Blood",
         "icon"      : "skills/blood.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 20,
         "effects"   : [

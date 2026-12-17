@@ -3,6 +3,7 @@
         "name"      : "Melted Cheese Curse",
         "icon"      : "statuses/cheese.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 5,
         "effects"   : [
@@ -48,6 +49,7 @@
         "name"      : "Greed",
         "icon"      : "statuses/snatch.svg",
         "debuff"    : false,
+        "tags"      : ["Curse"],
         "duration"  : 600,
         "max_stacks": 20,
         "effects"   : [
@@ -70,6 +72,7 @@
     "spider_hammer_uber"   : {
         "name"       : "Infested",
         "icon"       : "statuses/spider.svg",
+        "tags"       : ["Damaging", "Physical"],
         "debuff"     : true,
         "damage_type": "Physical",
         "duration"   : 50,
@@ -82,6 +85,7 @@
         "name"      : "Punishment",
         "icon"      : "statuses/whip.svg",
         "debuff"    : false,
+        "tags"      : ["Mind"],
         "duration"  : 50,
         "max_stacks": 10,
         "effects"   : [
@@ -109,6 +113,7 @@
         "name"      : "Engorged",
         "icon"      : "passives/muscle_up.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 100,
         "max_stacks": 50,
         "effects"   : [
@@ -128,6 +133,7 @@
         "name"      : "Drained",
         "icon"      : "passives/leeching_worm.svg",
         "debuff"    : true,
+        "tags"      : ["Body"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -147,6 +153,7 @@
         "name"       : "Acid",
         "icon"       : "statuses/acid.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Elemental"],
         "damage_type": "Poison",
         "avoidable"  : true,
         "duration"   : 15,

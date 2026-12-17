@@ -2,14 +2,15 @@ use shared::{
     computations,
     constants::{ARMOR_FACTOR, PERMANENT_STATUS_DURATION},
     data::{
-        character::{CharacterAttrs, CharacterId, CharacterState},
+        character::{CharacterAttrs, CharacterId, CharacterSpecs, CharacterState},
         character_status::{StatusEffectType, StatusId, StatusState},
-        item::{ItemSlot, SkillRange},
+        item::ItemSlot,
         modifier::{BaseModifiableValue, ModifiableValue},
-        player::CharacterSpecs,
         rng::MarbleRollType,
-        skill::{DamageType, RestoreModifier, RestoreType, SkillType},
-        stat_effect::{DamageTypeMap, StatSkillFilter, StatStatusFilter, compare_options},
+        skill::{RestoreModifier, RestoreType, SkillRange, SkillType},
+        stat_effect::{
+            DamageType, DamageTypeMap, StatSkillFilter, StatStatusFilter, compare_options,
+        },
         values::{Cooldown, Damage, Finite, NonNegative, Percent},
     },
 };
@@ -418,9 +419,9 @@ pub fn apply_status(
         .character_attrs
         .status_resistances
         .iter()
-        .filter_map(|((res_skill_type, res_status_id), resistance)| {
-            ((*res_skill_type == skill_type)
-                && compare_options(&res_status_id.as_ref(), &Some(&status_id)))
+        .filter_map(|((res_status_tag, res_status_id), resistance)| {
+            (compare_options(&res_status_id.as_ref(), &Some(&status_id))
+                && res_status_tag.is_none_or(|tag| status_specs.tags.contains(tag)))
             .then_some(resistance.get() as f64)
         })
         .sum();
@@ -483,7 +484,7 @@ pub fn apply_status(
     if try_apply {
         if status_stacks.len() < max_stacks as usize {
             status_stacks.push(statuses_controller::initialize_status_state(
-                attacker, skill_type, *value, *duration, escalation,
+                attacker, *value, *duration, escalation,
             ));
         } else if let Some((weakest_status_state, weakest_weight)) =
             weakest_status_stack(status_stacks, replace_on_value_only)
@@ -501,7 +502,6 @@ pub fn apply_status(
             weakest_status_state.duration = *duration;
             weakest_status_state.escalation = escalation;
             weakest_status_state.max_duration = *duration;
-            weakest_status_state.skill_type = skill_type;
         } else {
             applied = false;
         }
@@ -515,6 +515,7 @@ pub fn apply_status(
         status_id,
         damage_type: status_specs.damage_type,
         debuff: status_specs.debuff,
+        tags: status_specs.tags,
         value,
         duration,
         stacks: status_stacks.len(),
@@ -617,6 +618,7 @@ pub fn refresh_status_cooldown(
             status_id,
             status_specs.damage_type,
             status_specs.debuff,
+            status_specs.tags,
             status_specs.is_permanent(),
         ) {
             continue;

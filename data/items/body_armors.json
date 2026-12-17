@@ -747,6 +747,7 @@
           "status_id": null,
           "damage_type": "Fire",
           "debuff": null,
+          "status_tag": null,
           "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
@@ -784,8 +785,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -904,6 +904,7 @@
                 "status_id": "focus",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -933,8 +934,8 @@
                       "status_id": "focus",
                       "damage_type": null,
                       "debuff": null,
+                      "status_tag": null,
                       "is_permanent": null,
-                      "skill_type": null,
                       "min_stacks": 0
                     }
                   }
@@ -961,8 +962,8 @@
                       "status_id": "focus",
                       "damage_type": null,
                       "debuff": null,
+                      "status_tag": null,
                       "is_permanent": null,
-                      "skill_type": null,
                       "min_stacks": 0
                     }
                   }
@@ -1022,6 +1023,7 @@
               "status_id": "focus",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
               "is_permanent": null,
               "skill_type": null,
               "skill_id": null
@@ -1105,6 +1107,7 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": false,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1159,8 +1162,8 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Blessing",
                 "is_permanent": null,
-                "skill_type": "Blessing",
                 "min_stacks": 0,
                 "not": false,
                 "counting": false
@@ -1178,6 +1181,7 @@
                 "status_id": "solar_armor",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1190,8 +1194,8 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Blessing",
                 "is_permanent": null,
-                "skill_type": "Blessing",
                 "different": true
               }
             },
@@ -1199,7 +1203,7 @@
           }
         ],
         "trigger_propagate": false,
-        "skill_type": "Blessing",
+        "skill_type": "Other",
         "skill_range": "Any",
         "skill_shape": "All",
         "skill_repeat": {
@@ -1222,14 +1226,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }

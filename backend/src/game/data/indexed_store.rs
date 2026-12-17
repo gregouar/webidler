@@ -27,8 +27,9 @@ where
 
     pub fn get(&self, id: &IndexedKey<K>) -> Option<&T> {
         if let Some(key) = id.key()
-            && let Some((stored_id, value)) = self.0.get_index(key)
-            && stored_id == id
+            && let Some((_stored_id, value)) = self.0.get_index(key)
+        // TODO: Trust and remove for faster speed?
+        // && stored_id == id
         {
             return Some(value);
         }

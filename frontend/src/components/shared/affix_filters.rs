@@ -1,4 +1,4 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
 use leptos::prelude::*;
@@ -248,20 +248,14 @@ fn affix_groups(
     >::new();
 
     let intersected_categories = category
-        .map(|category| {
+        .and_then(|category| {
             data_context
                 .item_bases
                 .read_untracked()
                 .values()
-                .filter(|item_base| item_base.categories.contains(&category))
-                .fold(BTreeSet::new(), |mut acc, item_base| {
-                    if acc.is_empty() {
-                        acc.extend(item_base.categories.iter());
-                    } else {
-                        acc.retain(|category| item_base.categories.contains(category));
-                    }
-                    acc
-                })
+                .filter(|item_base| item_base.categories.contains(category))
+                .map(|item_base| item_base.categories)
+                .reduce(|categories, item_categories| categories & item_categories)
         })
         .unwrap_or_default();
 
@@ -271,7 +265,7 @@ fn affix_groups(
             AffixType::Prefix | AffixType::Suffix | AffixType::Soul
         ) && (category.is_none()
             || (category == Some(ItemCategory::Remnant) && affix.affix_type == AffixType::Soul)
-            || !intersected_categories.is_disjoint(&affix.restrictions))
+            || !intersected_categories.is_disjoint(affix.restrictions))
     }) {
         groups
             .entry((
@@ -294,10 +288,10 @@ fn affix_groups(
             .read_untracked()
             .iter()
             .filter(|(_, item_base)| {
-                item_base.categories.contains(&ItemCategory::Soul)
+                item_base.categories.contains(ItemCategory::Soul)
                     && (category.is_none()
                         || item_base.categories.iter().all(|cat| {
-                            *cat == ItemCategory::Soul || intersected_categories.contains(cat)
+                            cat == ItemCategory::Soul || intersected_categories.contains(cat)
                         }))
             })
             .flat_map(|(base_item_id, item_base)| {

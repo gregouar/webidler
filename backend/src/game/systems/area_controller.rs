@@ -3,10 +3,10 @@ use shared::{
     data::{
         area::{AreaLevel, AreaSpecs, AreaState},
         chance::{Chance, ChanceRange},
-        item::{ItemSpecs, SkillRange, SkillShape},
+        item::ItemSpecs,
         item_affix::{AffixEffectScope, aggregate_effects},
         modifier::{ModifiableValue, Modifier},
-        skill::{SkillEffect, SkillEffectType, SkillType},
+        skill::{SkillEffect, SkillEffectType, SkillRange, SkillShape, SkillType},
         stat_effect::{EffectsMap, StatType, StatusOnHitValueType},
         trigger::{
             EventTrigger, HitTrigger, TriggerEffect, TriggerEffectModifier,
@@ -160,7 +160,7 @@ pub fn init_area_specs(
                     ..Default::default()
                 }),
                 TriggerEffect {
-                    trigger_id: format!("status_on_hit_{:?}_{:?}", status_id, skill_type),
+                    trigger_id: format!("status_on_hit_{:?}_{:?}", status_id, skill_type).into(),
                     target: TriggerTarget::SameTarget,
                     skill_range: SkillRange::Any,
                     skill_type: SkillType::Other,
@@ -213,7 +213,7 @@ pub fn init_area_specs(
                         independent_application: false,
                         optional_application: false,
                         description: None,
-                        as_skill_type: None,
+                        // as_skill_type: None,
                     }],
                     trigger_propagate: false,
                 },

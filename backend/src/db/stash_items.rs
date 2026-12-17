@@ -6,8 +6,8 @@ use shared::data::{
     item::{ItemBase, ItemSpecs},
     item_affix::{AffixEffectScope, AffixType, affix_group_id, aggregate_effects},
     realms::RealmId,
-    skill::DamageType,
     stash::StashId,
+    stat_effect::DamageType,
     user::{UserCharacterId, UserId},
 };
 

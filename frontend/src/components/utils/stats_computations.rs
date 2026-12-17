@@ -1,11 +1,11 @@
 use std::collections::HashSet;
 
 use shared::data::{
-    character_status::StatusId,
+    character_status::{StatusId, StatusTagSet},
     conditional_modifier::Condition,
     modifier::{Modifier, compute_more_factor},
-    skill::{DamageType, RestoreType, SkillType},
-    stat_effect::{EffectsMap, Matchable, StatEffect, StatType, compare_options},
+    skill::{RestoreType, SkillId, SkillType},
+    stat_effect::{DamageType, EffectsMap, Matchable, StatEffect, StatType, compare_options},
 };
 
 /// Computes the multiplier shared by a broad kind of damage.
@@ -21,6 +21,7 @@ pub fn compute_stats_effects_damage_value(
     is_hit: bool,
 ) -> f64 {
     let mut factor = Factor::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         match &effect.stat {
@@ -31,7 +32,7 @@ pub fn compute_stats_effects_damage_value(
                 is_hit: effect_is_hit,
             } if skill_filter.skill_id.is_none()
                 && min_max.is_none()
-                && skill_filter.is_match_with_skill(skill_type, &String::new())
+                && skill_filter.is_match_with_skill(skill_type, &skill_id)
                 && compare_options(effect_damage_type, &Some(damage_type.into()))
                 && compare_options(effect_is_hit, &Some(is_hit)) =>
             {
@@ -46,7 +47,7 @@ pub fn compute_stats_effects_damage_value(
                 && status_filter.debuff.is_none()
                 && skill_filter.skill_id.is_none()
                 && min_max.is_none()
-                && skill_filter.is_match_with_skill(skill_type, &String::new())
+                && skill_filter.is_match_with_skill(skill_type, &skill_id)
                 && status_filter
                     .damage_type
                     .map(|filter| filter.is_match(&damage_type.into()))
@@ -68,7 +69,7 @@ pub fn compute_stats_effects_crit_damage_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::CritDamage(skill_filter) = &effect.stat
@@ -84,7 +85,7 @@ pub fn compute_stats_effects_crit_damage_value(
 
 pub fn compute_stats_effects_speed_value(effects_map: &EffectsMap, skill_type: SkillType) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::Speed(skill_filter) = &effect.stat
@@ -103,7 +104,7 @@ pub fn compute_stats_effects_crit_chance_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::CritChance(skill_filter) = &effect.stat
@@ -122,7 +123,7 @@ pub fn compute_stats_effects_threat_damage_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::StatConditionalModifier {
@@ -158,7 +159,7 @@ pub fn compute_stats_effects_status_power_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::StatusPower {
@@ -186,7 +187,7 @@ pub fn compute_stats_effects_status_duration_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::StatusDuration {
@@ -237,7 +238,7 @@ pub fn compute_stats_effects_mana_cost_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::ManaCost { skill_filter } = &effect.stat
@@ -258,7 +259,7 @@ pub fn compute_stats_effects_success_chance_value(
     skill_type: SkillType,
 ) -> f64 {
     let mut factor = Factor::new();
-    let skill_id = String::new();
+    let skill_id = String::new().into();
 
     for effect in effects_map.iter() {
         if let StatType::SuccessChance {
@@ -287,18 +288,20 @@ fn filter_effects(
     })
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_stats_effects_status_value(
     effects_map: &EffectsMap,
     ignore_stat_effects: &HashSet<StatType>,
-    skill_id: Option<&String>,
+    skill_id: Option<&SkillId>,
     skill_type: Option<SkillType>,
     status_id: &StatusId,
     status_damage_type: Option<DamageType>,
     status_debuff: bool,
+    status_tags: StatusTagSet,
 ) -> f64 {
     let mut factor = Factor::new();
 
-    let default_skill_id = "".to_string();
+    let default_skill_id = "".to_string().into();
     let skill_id = skill_id.unwrap_or(&default_skill_id);
     let skill_type = skill_type.unwrap_or(SkillType::Other);
 
@@ -312,6 +315,7 @@ pub fn compute_stats_effects_status_value(
                 status_id,
                 status_damage_type,
                 status_debuff,
+                status_tags,
                 false,
             )
             && skill_filter.is_match_with_skill(skill_type, skill_id)
@@ -337,18 +341,20 @@ pub fn compute_stats_effects_status_value(
     factor.evaluate()
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn compute_stats_effects_status_duration(
     effects_map: &EffectsMap,
     ignore_stat_effects: &HashSet<StatType>,
-    skill_id: Option<&String>,
+    skill_id: Option<&SkillId>,
     skill_type: Option<SkillType>,
     status_id: &StatusId,
     status_damage_type: Option<DamageType>,
     status_debuff: bool,
+    status_tags: StatusTagSet,
 ) -> f64 {
     let mut factor = Factor::new();
 
-    let default_skill_id = "".to_string();
+    let default_skill_id = String::new().into();
     let skill_id = skill_id.unwrap_or(&default_skill_id);
     let skill_type = skill_type.unwrap_or(SkillType::Other);
 
@@ -361,6 +367,7 @@ pub fn compute_stats_effects_status_duration(
                 status_id,
                 status_damage_type,
                 status_debuff,
+                status_tags,
                 false,
             )
             && skill_filter.is_match_with_skill(skill_type, skill_id)

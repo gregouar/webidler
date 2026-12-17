@@ -1,11 +1,11 @@
 use shared::data::{
     area::{AreaSpecs, AreaState},
     chance::ChanceRange,
-    character::CharacterState,
+    character::{CharacterSpecs, CharacterState},
     character_status::StatusMap,
     monster::{MonsterSpecs, MonsterState},
     passive::{PassivesTreeAscension, PassivesTreeState},
-    player::{CharacterSpecs, PlayerBaseSpecs, PlayerSpecs, PlayerState},
+    player::{PlayerBaseSpecs, PlayerSpecs, PlayerState},
 };
 
 use crate::game::utils::rng::Rollable;

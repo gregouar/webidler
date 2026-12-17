@@ -196,7 +196,8 @@
                       "status_id": "burn",
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": null,
+                      "status_tag": null,
+                      "is_permanent": null,
                       "min_stacks": 0
                     }
                   }
@@ -241,13 +242,15 @@
         "effects": [
           {
             "success_chance": {
-              "value": 20.0,
+              "value": 100.0,
               "lucky_chance": 0.0
             },
             "RefreshStatus": {
               "status_id": "burn",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },
@@ -255,8 +258,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -523,14 +525,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -639,6 +641,8 @@
                 "status_id": "open_wound",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -682,7 +686,10 @@
                 "effect_type": {
                   "ApplyStatus": {
                     "status_id": "open_wound",
-                    "debuff": null
+                    "damage_type": null,
+                    "debuff": null,
+                    "status_tag": null,
+                    "is_permanent": null
                   }
                 }
               }
@@ -948,7 +955,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
-                "skill_type": "Curse",
+                "status_tag": "Curse",
+                "is_permanent": null,
+                "skill_type": null,
                 "skill_id": null
               }
             },
@@ -984,7 +993,8 @@
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": "Curse",
+                      "status_tag": "Curse",
+                      "is_permanent": null,
                       "min_stacks": 0,
                       "not": false,
                       "counting": true
@@ -1020,7 +1030,8 @@
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
-                      "skill_type": "Curse",
+                      "status_tag": "Curse",
+                      "is_permanent": null,
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -1138,7 +1149,8 @@
                     "status_id": null,
                     "damage_type": null,
                     "debuff": null,
-                    "skill_type": "Curse",
+                    "status_tag": "Curse",
+                    "is_permanent": null,
                     "min_stacks": 0
                   }
                 }
@@ -1365,7 +1377,9 @@
               },
               "crit_damage": 0.0,
               "unblockable": true,
-              "armor_penetration": 0.0
+              "armor_penetration": 0.0,
+              "item_slot": null,
+              "block_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -1393,8 +1407,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1813,6 +1826,8 @@
                 "status_id": "open_wound",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
               }
@@ -1900,7 +1915,8 @@
                 "status_id": "open_wound",
                 "damage_type": null,
                 "debuff": null,
-                "skill_type": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "min_stacks": 0,
                 "not": false,
                 "counting": false
@@ -1929,7 +1945,8 @@
                 "status_id": "open_wound",
                 "damage_type": null,
                 "debuff": null,
-                "skill_type": null
+                "status_tag": null,
+                "is_permanent": null
               }
             },
             "hidden": false
@@ -1959,7 +1976,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
@@ -1975,8 +1993,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }

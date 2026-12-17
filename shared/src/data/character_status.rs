@@ -1,3 +1,4 @@
+use enumset::EnumSetType;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -8,17 +9,43 @@ use crate::{
         character::CharacterId,
         indexed_key::IndexedKey,
         modifier::Modifier,
-        skill::SkillType,
+        stat_effect::{DamageType, Matchable, StatType},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
 };
 
-use super::{skill::DamageType, stat_effect::StatType};
-
 pub type StatusId = IndexedKey<String>;
 
 pub type StatusMap = HashMap<StatusId, Vec<StatusState>>;
+
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, EnumSetType,
+)]
+#[enumset(no_super_impls, repr = "u16", serialize_repr = "list")]
+pub enum StatusTag {
+    // Should only pick up to one of each
+    Blessing,
+    Curse,
+    //
+    // Control,
+    Damaging,
+    // Exposure,
+    //
+    Elemental,
+    Physical,
+    //
+    Mind,
+    Body,
+}
+
+pub type StatusTagSet = enumset::EnumSet<StatusTag>;
+
+impl Matchable for StatusTag {
+    fn is_match(&self, other: &Self) -> bool {
+        *self == *other
+    }
+}
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct StatusSpecs {
@@ -27,6 +54,7 @@ pub struct StatusSpecs {
     pub adjective: Option<String>,
     pub icon: String,
 
+    pub tags: StatusTagSet,
     pub debuff: bool,
     #[serde(default)]
     pub damage_type: Option<DamageType>,
@@ -156,7 +184,6 @@ pub struct StatusState {
 
     pub value: Damage,
     pub duration: NonNegative, // Remaining duration
-    pub skill_type: SkillType, // TODO: Should move to status specs???
 
     pub base_value: Damage,
     pub elapsed_escalation: NonNegative,

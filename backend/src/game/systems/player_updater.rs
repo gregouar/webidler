@@ -8,18 +8,19 @@ use shared::{
         chance::{Chance, ChanceRange},
         character::{CharacterAttrs, CharacterId, CharacterSize, CharacterStatic},
         character_status::StatusId,
-        item::{ItemSlot, SkillRange, SkillShape},
+        item::ItemSlot,
         item_affix::{AffixEffectScope, aggregate_effects},
         modifier::{ModifiableValue, Modifier},
         passive::{self, PassivesTreeSpecs, PassivesTreeState},
         player::{PlayerBaseSpecs, PlayerInventory, PlayerSpecs, PlayerState},
         skill::{
-            DamageType, RestoreModifier, RestoreType, SkillEffect, SkillEffectType, SkillType,
+            RestoreModifier, RestoreType, SkillEffect, SkillEffectType, SkillRange, SkillShape,
+            SkillType,
         },
         skill_mastery::PlayerSkillMasteries,
         stat_effect::{
-            EffectsMap, StatConverterSource, StatConverterSpecs, StatEffect, StatSkillFilter,
-            StatType, StatusOnHitValueType,
+            DamageType, EffectsMap, StatConverterSource, StatConverterSpecs, StatEffect,
+            StatSkillFilter, StatType, StatusOnHitValueType,
         },
         trigger::{
             EventTrigger, HitTrigger, TriggerEffect, TriggerEffectModifier,
@@ -30,14 +31,12 @@ use shared::{
 };
 use strum::IntoEnumIterator;
 
-use crate::game::{
-    data::{
-        DataInit,
-        event::EventsQueue,
-        items_store::ItemsStore,
-        master_store::{SkillMasteriesStore, StatusesStore},
+use crate::{
+    app_state::MasterStore,
+    game::{
+        data::{DataInit, event::EventsQueue, master_store::StatusesStore},
+        systems::{skill_masteries_controller, triggers_updater},
     },
-    systems::{skill_masteries_controller, triggers_updater},
 };
 
 use super::{characters_updater, skills_updater};
@@ -124,9 +123,7 @@ pub fn reset_player(player_state: &mut PlayerState) {
 // to have it working with the dynamic statuses.
 #[allow(clippy::too_many_arguments)]
 pub fn update_player_specs(
-    items_store: &ItemsStore,
-    skill_masteries_store: &SkillMasteriesStore,
-    statuses_store: &StatusesStore,
+    master_store: &MasterStore,
     player_base_specs: &PlayerBaseSpecs,
     player_state: &PlayerState,
     player_inventory: &PlayerInventory,
@@ -144,7 +141,7 @@ pub fn update_player_specs(
             })
             .collect(),
         skill_masteries_controller::generate_player_stat_effects(
-            skill_masteries_store,
+            &master_store.skill_masteries_store,
             player_base_specs,
         ),
     ]
@@ -174,8 +171,7 @@ pub fn update_player_specs(
     ));
 
     let mut player_specs = compute_player_specs(
-        skill_masteries_store,
-        statuses_store,
+        master_store,
         area_specs,
         area_threat,
         player_base_specs,
@@ -194,7 +190,9 @@ pub fn update_player_specs(
         .chain(
             player_inventory
                 .equipped_items()
-                .filter_map(|(_, item_specs)| items_store.get_item_base(item_specs).ok())
+                .filter_map(|(_, item_specs)| {
+                    master_store.items_store.get_item_base(item_specs).ok()
+                })
                 .flat_map(|item_base| item_base.triggers.iter()),
         )
     {
@@ -207,14 +205,14 @@ pub fn update_player_specs(
 
     for trigger_effect in player_specs.character_specs.triggers.effects_iter_mut() {
         triggers_updater::compute_trigger_specs_effects(
-            statuses_store,
+            &master_store.statuses_store,
             trigger_effect,
             effects.iter(),
         );
     }
 
     characters_updater::extend_triggers_from_skills_and_statuses(
-        statuses_store,
+        &master_store.statuses_store,
         CharacterId::Player,
         &mut player_specs.character_specs,
         &player_state.character_state,
@@ -226,8 +224,7 @@ pub fn update_player_specs(
 
 #[allow(clippy::too_many_arguments)]
 fn compute_player_specs(
-    skill_masteries_store: &SkillMasteriesStore,
-    statuses_store: &StatusesStore,
+    master_store: &MasterStore,
     area_specs: &AreaSpecs,
     area_threat: &AreaThreat,
     player_base_specs: &PlayerBaseSpecs,
@@ -264,34 +261,36 @@ fn compute_player_specs(
 
     let skills_specs: Vec<_> = player_base_specs
         .skills
-        .iter()
-        .map(|(skill_id, player_base_skill)| {
-            skills_updater::init_skill_specs(
-                skill_id.to_string(),
-                &player_base_skill.base_skill_specs,
+        .keys()
+        .filter_map(|skill_id| {
+            let base_skill_specs = master_store.skills_store.get(skill_id)?;
+            Some(skills_updater::init_skill_specs(
+                skill_id.clone(),
+                base_skill_specs,
                 &effects,
-            )
+            ))
         })
         .collect();
 
     effects.extend(EffectsMap::combine_all(
         player_base_specs
             .skills
-            .values()
+            .iter()
             .zip(skills_specs.iter())
-            .map(|(player_base_skill, skill_specs)| {
-                skills_updater::compute_skill_upgrade_effects(
-                    &player_base_skill.base_skill_specs,
+            .filter_map(|((skill_id, player_base_skill), skill_specs)| {
+                let base_skill_specs = master_store.skills_store.get(skill_id)?;
+                Some(skills_updater::compute_skill_upgrade_effects(
+                    base_skill_specs,
                     player_base_skill
                         .upgrade_level
                         .saturating_add(skill_specs.level_modifier),
                     AffixEffectScope::Global,
-                )
+                ))
             }),
     ));
 
     player_specs.character_specs = characters_updater::update_character_specs(
-        statuses_store,
+        &master_store.statuses_store,
         area_threat,
         &player_specs.character_specs,
         &player_state.character_state,
@@ -344,7 +343,7 @@ fn compute_player_specs(
                 ..Default::default()
             }),
             TriggerEffect {
-                trigger_id: format!("restore_on_hit_{:?}_{:?}", restore_type, skill_type),
+                trigger_id: format!("restore_on_hit_{:?}_{:?}", restore_type, skill_type).into(),
                 target: TriggerTarget::Source,
                 skill_range: SkillRange::Any,
                 skill_type,
@@ -367,7 +366,7 @@ fn compute_player_specs(
                     independent_application: false,
                     optional_application: false,
                     description: None,
-                    as_skill_type: None,
+                    // as_skill_type: None,
                 }],
                 trigger_propagate: false,
                 // inherit_source_effects: false,
@@ -377,7 +376,7 @@ fn compute_player_specs(
     }
 
     for ((status_id, value_type, skill_type, item_slot), value) in status_on_hit.into_iter() {
-        let Some(status_specs) = statuses_store.get(&status_id) else {
+        let Some(status_specs) = master_store.statuses_store.get(&status_id) else {
             continue;
         };
         let status_value = if value_type == StatusOnHitValueType::Power {
@@ -415,7 +414,7 @@ fn compute_player_specs(
                 ..Default::default()
             }),
             TriggerEffect {
-                trigger_id: format!("status_on_hit_{:?}_{:?}", status_id, skill_type),
+                trigger_id: format!("status_on_hit_{:?}_{:?}", status_id, skill_type).into(),
                 target: TriggerTarget::SameTarget,
                 skill_range: SkillRange::Any,
                 skill_type: SkillType::Other,
@@ -464,7 +463,7 @@ fn compute_player_specs(
                     independent_application: false,
                     optional_application: false,
                     description: None,
-                    as_skill_type: None,
+                    // as_skill_type: None,
                 }],
                 trigger_propagate: false,
                 // inherit_source_effects: false,
@@ -476,23 +475,27 @@ fn compute_player_specs(
     player_specs.character_specs.skills_specs = skills_specs
         .into_iter()
         .zip(player_base_specs.skills.values())
-        .map(|(skill_specs, player_base_skill)| {
-            let skill_mastery = skill_masteries_store.get(&skill_specs.skill_id).zip(
-                player_base_specs
-                    .skill_masteries
-                    .masteries
-                    .get(&skill_specs.skill_id),
-            );
-            skills_updater::update_skill_specs(
-                statuses_store,
+        .filter_map(|(skill_specs, player_base_skill)| {
+            let skill_mastery = master_store
+                .skill_masteries_store
+                .get(&skill_specs.skill_id)
+                .zip(
+                    player_base_specs
+                        .skill_masteries
+                        .masteries
+                        .get(&skill_specs.skill_id),
+                );
+            let base_skill_specs = master_store.skills_store.get(&skill_specs.skill_id)?;
+            Some(skills_updater::update_skill_specs(
+                &master_store.statuses_store,
                 skill_specs,
-                &player_base_skill.base_skill_specs,
+                base_skill_specs,
                 player_base_skill.upgrade_level,
                 effects,
                 &player_specs.character_specs.character_attrs,
                 Some(player_inventory),
                 skill_mastery,
-            )
+            ))
         })
         .collect();
 
@@ -587,7 +590,7 @@ fn modify_player_specs(
                     }),
                     description: None,
                     trigger_effect: TriggerEffect {
-                        trigger_id: format!("kill_on_hit_{:?}",skill_type),
+                        trigger_id: format!("kill_on_hit_{:?}",skill_type).into(),
                         target: TriggerTarget::SameTarget,
                         modifiers: Default::default(),
                         trigger_propagate: false,
@@ -603,7 +606,7 @@ fn modify_player_specs(
                             independent_application: false,
                             optional_application: false,
                             description: None,
-                            as_skill_type: None,
+                            // as_skill_type: None,
                         }],
                     },
                 })

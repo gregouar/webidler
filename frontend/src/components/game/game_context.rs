@@ -18,7 +18,7 @@ use shared::data::{
     pets::PlayerPets,
     player::{PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs, PlayerState},
     realms::Realm,
-    skill::SkillSpecs,
+    skill::{SkillId, SkillSpecs},
     user::{UserCharacterId, UserUnlocks},
 };
 
@@ -51,7 +51,7 @@ pub struct GameContext {
     pub passives_tree_build: Syncable<PurchasedNodes>,
 
     pub player_base_specs: Syncable<PlayerBaseSpecs>,
-    pub skill_mastery_skill_specs: RwSignal<HashMap<String, SkillSpecs>>,
+    pub skill_mastery_skill_specs: RwSignal<HashMap<SkillId, SkillSpecs>>,
     pub player_specs: Syncable<PlayerSpecs>,
     pub player_inventory: RwSignal<PlayerInventory>,
     pub player_state: RwSignal<PlayerState>,

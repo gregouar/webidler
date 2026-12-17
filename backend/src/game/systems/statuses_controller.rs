@@ -1,9 +1,8 @@
 use std::time::Duration;
 
 use shared::data::{
-    character::{CharacterAttrs, CharacterId},
+    character::{CharacterAttrs, CharacterId, CharacterState},
     character_status::{StatusEffectType, StatusMap, StatusSpecs, StatusState},
-    player::CharacterState,
     skill::SkillType,
     stat_effect::{DamageTypeMap, StatEffect},
     values::{Damage, NonNegative},
@@ -84,7 +83,7 @@ fn update_status(
                     );
                     damage
                 },
-                status_state.skill_type,
+                SkillType::Other,
                 *armor_penetration,
                 None,
             );
@@ -196,7 +195,6 @@ pub fn generate_effects_from_statuses(
 
 pub fn initialize_status_state(
     owner: CharacterId,
-    skill_type: SkillType,
     value: Damage,
     duration: NonNegative,
     escalation: NonNegative,
@@ -205,7 +203,6 @@ pub fn initialize_status_state(
         owner,
         value,
         duration,
-        skill_type,
         base_value: value,
         elapsed_escalation: Default::default(),
         max_duration: duration,

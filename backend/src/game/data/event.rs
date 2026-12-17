@@ -1,11 +1,11 @@
 use shared::data::{
     area::{AreaLevel, ThreatLevel},
     character::CharacterId,
-    character_status::StatusId,
+    character_status::{StatusId, StatusTagSet},
     item::ItemSlot,
     modifier::ModifiableValue,
-    skill::{DamageType, RestoreType, SkillRange, SkillType},
-    stat_effect::DamageTypeMap,
+    skill::{RestoreType, SkillId, SkillRange, SkillType},
+    stat_effect::{DamageType, DamageTypeMap},
     values::{Damage, NonNegative},
 };
 
@@ -34,7 +34,7 @@ pub struct HitEvent {
     pub target: CharacterId,
 
     pub trigger_depth: u8,
-    pub skill_id: String,
+    pub skill_id: SkillId,
     pub item_slot: Option<ItemSlot>,
 
     pub skill_type: SkillType,
@@ -51,11 +51,12 @@ pub struct StatusEvent {
     pub target: CharacterId,
 
     pub trigger_depth: u8,
-    pub skill_id: String,
+    pub skill_id: SkillId,
 
     pub status_id: StatusId,
     pub damage_type: Option<DamageType>,
     pub debuff: bool,
+    pub tags: StatusTagSet,
     pub skill_type: SkillType,
 
     pub is_evaded: bool,
@@ -72,7 +73,7 @@ pub struct RestoreEvent {
     pub target: CharacterId,
 
     pub trigger_depth: u8,
-    pub skill_id: String,
+    pub skill_id: SkillId,
 
     pub restore_type: RestoreType,
     pub skill_type: SkillType,

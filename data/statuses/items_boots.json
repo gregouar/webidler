@@ -3,6 +3,7 @@
         "name"      : "Tempo",
         "icon"      : "statuses/musical_notes.svg",
         "debuff"    : false,
+        "tags"      : ["Elemental", "Body"],
         "duration"  : 40,
         "max_stacks": 5,
         "effects"   : [
@@ -26,6 +27,7 @@
         "name"      : "Northwest",
         "icon"      : "statuses/compass.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -53,6 +55,7 @@
         "name"      : "Southwest",
         "icon"      : "statuses/compass.svg",
         "debuff"    : false,
+        "tags"      : ["Mind"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -80,6 +83,7 @@
         "name"      : "East",
         "icon"      : "statuses/compass.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -99,6 +103,7 @@
         "name"      : "East",
         "icon"      : "statuses/compass.svg",
         "debuff"    : true,
+        "tags"      : ["Curse", "Body"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -118,6 +123,7 @@
         "name"      : "East",
         "icon"      : "statuses/compass.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [
@@ -136,6 +142,7 @@
         "name"      : "Zael's Voyage Blessing",
         "icon"      : "statuses/dragon_spiral.svg",
         "debuff"    : false,
+        "tags"      : ["Blessing", "Elemental"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -163,6 +170,7 @@
         "name"      : "Ghoststep",
         "icon"      : "statuses/footsteps.svg",
         "debuff"    : false,
+        "tags"      : ["Body"],
         "duration"  : 50,
         "max_stacks": 20,
         "effects"   : [

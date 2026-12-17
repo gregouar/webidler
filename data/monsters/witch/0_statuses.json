@@ -3,6 +3,7 @@
         "name"       : "Infested",
         "icon"       : "statuses/spider.svg",
         "debuff"     : true,
+        "tags"       : ["Damaging", "Physical"],
         "damage_type": "Physical",
         "duration"   : 20,
         "max_stacks" : 10,
@@ -14,6 +15,7 @@
         "name"      : "Witch's Curse",
         "icon"      : "skills/pointy_hat.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 50,
         "max_stacks": 1,
         "effects"   : [
@@ -39,6 +41,7 @@
         "name"      : "Child's Play",
         "icon"      : "skills/carousel.svg",
         "debuff"    : true,
+        "tags"      : ["Curse"],
         "duration"  : 30,
         "max_stacks": 1,
         "effects"   : [

@@ -2,7 +2,7 @@ use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
-use crate::data::player::PlayerBaseSkill;
+use crate::data::player::PlayerSkillUpgrade;
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct GameStats {
@@ -17,5 +17,5 @@ pub struct GameStats {
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct GrindStats {
-    pub skills: IndexMap<String, PlayerBaseSkill>,
+    pub skills: IndexMap<String, PlayerSkillUpgrade>,
 }

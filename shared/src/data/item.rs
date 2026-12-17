@@ -1,29 +1,22 @@
 use enumset::EnumSetType;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
 use strum::IntoEnumIterator;
 use strum_macros::EnumIter;
 
 use crate::{
     data::{
+        area::AreaLevel,
         chance::Chance,
         indexed_key::IndexedKey,
-        item_affix::{AffixEffect, AffixType},
+        item_affix::{AffixEffect, AffixEffectBlueprint, AffixType, ItemAffix},
         modifier::ModifiableValue,
-        skill::DamageType,
-        stat_effect::Matchable,
+        skill::{SkillRange, SkillShape},
+        stat_effect::{DamageMap, DamageType, Matchable},
         trigger::TriggerSpecs,
         values::{Damage, NonNegative, Percent},
     },
     serde_utils::default_true,
-};
-
-pub use super::skill::{SkillRange, SkillShape};
-use super::{
-    area::AreaLevel,
-    item_affix::{AffixEffectBlueprint, ItemAffix},
-    stat_effect::DamageMap,
 };
 
 pub type BaseItemId = IndexedKey<String>;
@@ -76,7 +69,7 @@ impl InventorySortType {
         let rarity = || b.modifiers.rarity.cmp(&a.modifiers.rarity);
         let category = || {
             let sort_category = |item: &ItemSpecs| {
-                let mut categories = item.categories.iter().rev().copied();
+                let mut categories = item.categories.iter().rev();
                 let category = categories.next();
                 let soul_category = (category == Some(ItemCategory::Soul))
                     .then(|| categories.next())
@@ -179,8 +172,20 @@ impl From<ItemSlot> for usize {
 }
 
 #[derive(
-    Serialize, Deserialize, Debug, Clone, Copy, PartialEq, Eq, Hash, EnumIter, PartialOrd, Ord,
+    Serialize,
+    Deserialize,
+    Debug,
+    Clone,
+    Copy,
+    PartialEq,
+    Eq,
+    Hash,
+    EnumIter,
+    PartialOrd,
+    Ord,
+    EnumSetType,
 )]
+#[enumset(no_super_impls, repr = "u32", serialize_repr = "list")]
 pub enum ItemCategory {
     // Major categories:
     Armor,
@@ -209,6 +214,7 @@ pub enum ItemCategory {
     Eldritch,
     Remnant,
 }
+pub type ItemCategorySet = enumset::EnumSet<ItemCategory>;
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
 pub struct ItemBase {
@@ -220,8 +226,8 @@ pub struct ItemBase {
     #[serde(default)]
     pub slot: Option<ItemSlot>,
     #[serde(default)]
-    pub extra_slots: BTreeSet<ItemSlot>,
-    pub categories: BTreeSet<ItemCategory>,
+    pub extra_slots: ItemSlotSet,
+    pub categories: ItemCategorySet,
 
     #[serde(default)]
     pub min_area_level: AreaLevel,
@@ -282,9 +288,9 @@ pub struct AffixRoll {
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ItemSpecs {
     pub slot: Option<ItemSlot>,
-    pub extra_slots: BTreeSet<ItemSlot>,
+    pub extra_slots: ItemSlotSet,
     // We could get rid of this, but for convenience it's really nice...
-    pub categories: BTreeSet<ItemCategory>,
+    pub categories: ItemCategorySet,
     // pub base: ItemBase,
     pub modifiers: ItemModifiers,
 

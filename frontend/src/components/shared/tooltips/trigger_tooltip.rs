@@ -4,9 +4,8 @@ use leptos::prelude::*;
 use shared::data::{
     chance::ChanceRange,
     conditional_modifier::Condition,
-    item::{SkillRange, SkillShape},
     modifier::{ModifiableValue, Modifier},
-    skill::{SkillType, TargetType},
+    skill::{SkillRange, SkillShape, SkillType, TargetType},
     stat_effect::{StatEffect, StatSkillFilter, StatType},
     trigger::{
         DamageTrigger, EventTrigger, HitTrigger, KillTrigger, RestoreTrigger, StatusTrigger,
@@ -20,7 +19,7 @@ use crate::components::{
     shared::tooltips::{
         conditions_tooltip,
         effects_tooltip::{
-            damage_type_str, format_stat, skill_status_filter_str, status_type_value_str,
+            self, damage_type_str, format_stat, skill_status_filter_str, status_type_value_str,
         },
         item_tooltip,
         skill_tooltip::{self, EffectLi, shape_str, skill_type_str},
@@ -93,15 +92,22 @@ pub fn format_triggers(
         .collect::<Vec<_>>();
 
     let details_infos = show_details.then(|| {
-        if matches!(trigger.trigger_effect.skill_type, SkillType::Other) {
-            format!(" ({})", trigger_target_str(trigger.trigger_effect.target))
-        } else {
-            format!(
-                " ({}, {})",
-                skill_type_str(Some(trigger.trigger_effect.skill_type)),
-                trigger_target_str(trigger.trigger_effect.target)
-            )
-        }
+        format!(
+            "{}{}",
+            if trigger.trigger_effect.skill_type != SkillType::Other {
+                format!(
+                    "  ·  {}",
+                    skill_type_str(Some(trigger.trigger_effect.skill_type)).trim()
+                )
+            } else {
+                "".to_string()
+            },
+            if trigger.trigger_effect.target != TriggerTarget::Enemy {
+                format!("  ·  {}", trigger_target_str(trigger.trigger_effect.target),)
+            } else {
+                "".to_string()
+            }
+        )
     });
 
     let shape_infos = (trigger.trigger_effect.skill_shape != SkillShape::Single
@@ -133,10 +139,11 @@ pub fn format_triggers(
             <ul class="list-none">
                 <EffectLi>
                     // {name_str}
-                    {trigger_events} {shape_infos} {repeat_infos} {details_infos}":"
+                    {trigger_events} {shape_infos} {repeat_infos}
+                    <span class="text-zinc-400">{details_infos}</span>":"
                 </EffectLi>
                 <EffectLi>
-                    <ul class="list-none xl:space-y-0">
+                    <ul class="list-none xl:space-y-1">
                         {trigger
                             .description
                             .map(|description| {
@@ -275,60 +282,28 @@ pub fn trigger_modifier_source_str(
         TriggerEffectModifierSource::HitCrit => "Critical".to_string(),
         TriggerEffectModifierSource::HitCritDamage => "Critical Hit Damage Modifier".to_string(),
         TriggerEffectModifierSource::AreaLevel => "Area Power Level".to_string(),
-        TriggerEffectModifierSource::TargetStatusValue {
-            status_filter,
-            skill_type,
-        } => {
-            format!(
-                "{}{}",
-                skill_type_str(*skill_type),
-                status_type_value_str(status_filter)
-            )
+        TriggerEffectModifierSource::TargetStatusValue { status_filter } => {
+            status_type_value_str(status_filter)
         }
-        TriggerEffectModifierSource::TargetStatusDuration {
-            status_filter,
-            skill_type,
-        } => {
+        TriggerEffectModifierSource::TargetStatusDuration { status_filter } => {
             format!(
                 "{} Duration",
-                skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    status_filter,
-                    false
-                )
+                effects_tooltip::status_filter_name(status_filter, false),
             )
         }
         TriggerEffectModifierSource::TargetStatusStacks {
             status_filter,
-            skill_type,
             different,
         } => {
             if *different {
                 format!(
                     "Different {}",
-                    skill_status_filter_str(
-                        &StatSkillFilter {
-                            skill_type: *skill_type,
-                            ..Default::default()
-                        },
-                        status_filter,
-                        false
-                    )
+                    effects_tooltip::status_filter_name(status_filter, false),
                 )
             } else {
                 format!(
                     "{} Stack",
-                    skill_status_filter_str(
-                        &StatSkillFilter {
-                            skill_type: *skill_type,
-                            ..Default::default()
-                        },
-                        status_filter,
-                        false
-                    )
+                    effects_tooltip::status_filter_name(status_filter, false),
                 )
             }
         }

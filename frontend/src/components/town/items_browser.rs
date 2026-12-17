@@ -75,13 +75,13 @@ fn inventory_item_allowed(item: &ItemSpecs, eligibility: InventoryItemEligibilit
         InventoryItemEligibility::Unique => item.modifiers.rarity == ItemRarity::Unique,
         InventoryItemEligibility::NonUnique => {
             item.modifiers.rarity != ItemRarity::Unique
-                && !item.categories.contains(&ItemCategory::Soul)
-                && !item.categories.contains(&ItemCategory::Remnant)
+                && !item.categories.contains(ItemCategory::Soul)
+                && !item.categories.contains(ItemCategory::Remnant)
         }
         InventoryItemEligibility::Reroll => shared::data::forge::can_reroll(item),
         InventoryItemEligibility::Sacrifice => {
-            !item.categories.contains(&ItemCategory::Soul)
-                && (item.categories.contains(&ItemCategory::Remnant)
+            !item.categories.contains(ItemCategory::Soul)
+                && (item.categories.contains(ItemCategory::Remnant)
                     || (item.modifiers.rarity == ItemRarity::Rare
                         && item.modifiers.count_presuffixes() == 4))
         }
@@ -89,9 +89,9 @@ fn inventory_item_allowed(item: &ItemSpecs, eligibility: InventoryItemEligibilit
             (matches!(
                 item.modifiers.rarity,
                 ItemRarity::Rare | ItemRarity::Masterwork | ItemRarity::Unique
-            ) && !item.categories.contains(&ItemCategory::Soul)
-                && !item.categories.contains(&ItemCategory::Remnant))
-                || item.categories.contains(&ItemCategory::Soul)
+            ) && !item.categories.contains(ItemCategory::Soul)
+                && !item.categories.contains(ItemCategory::Remnant))
+                || item.categories.contains(ItemCategory::Soul)
         }
     }
 }

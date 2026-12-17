@@ -934,6 +934,7 @@ fn AscendNode(
     let data_context: DataContext = expect_context();
     let backend: BackendClient = expect_context();
     let toaster: Toasts = expect_context();
+    let events_context: EventsContext = expect_context();
 
     let socket = Memo::new(move |_| match active_tab.get() {
         PassivesTab::Ascend => passives_tree_ascension
@@ -1109,16 +1110,50 @@ fn AscendNode(
                     town_context.equip_filter.set(InventoryEquipFilter::Rune);
                     town_context.open_inventory.set(true);
                 } else {
-                    passives_tree_ascension.update(|passives_tree_ascension| {
-                        let entry = passives_tree_ascension
+                    let current_level = node_level.get_untracked();
+                    let mut target_level = current_level;
+                    let mut level_limit = max_upgrade_level.get_untracked();
+                    if !events_context.key_pressed(Key::Ctrl) {
+                        level_limit = level_limit.min(current_level.saturating_add(1));
+                    } else if !node_specs.root_node {
+                        // Raise this node provisionally so only the rest of the path can cap it.
+                        let specs = data_context.passives_tree_specs.read_untracked();
+                        let connections = tree_connections.read_untracked();
+                        let ascension = passives_tree_ascension.read_untracked();
+                        let reachable_levels =
+                            propagate_ascension_levels(&specs, &connections, |id| {
+                                if id == &node_id {
+                                    level_limit
+                                } else {
+                                    ascension
+                                        .ascended_nodes
+                                        .get(id)
+                                        .copied()
+                                        .unwrap_or_default()
+                                }
+                            });
+                        level_limit = reachable_levels.get(&node_id).copied().unwrap_or_default();
+                    }
+
+                    let available_shards = points_available.get_untracked().get();
+                    let mut cost = 0;
+                    while target_level < level_limit {
+                        let next_cost = node_specs.next_ascend_cost(target_level);
+                        if f64::from(cost + next_cost) > available_shards {
+                            break;
+                        }
+                        cost += next_cost;
+                        target_level += 1;
+                    }
+
+                    if target_level > current_level {
+                        passives_tree_ascension
+                            .write()
                             .ascended_nodes
-                            .entry(node_id)
-                            .or_default();
-                        ascension_cost.update(|ascension_cost| {
-                            *ascension_cost += (node_specs.next_ascend_cost(*entry) as f64).into()
-                        });
-                        *entry = entry.saturating_add(1);
-                    });
+                            .insert(node_id, target_level);
+                        ascension_cost
+                            .update(|ascension_cost| *ascension_cost += f64::from(cost).into());
+                    }
                 }
             }
             PassivesTab::Build => {
@@ -1314,31 +1349,42 @@ fn validate_ascension(
     passives_tree_ascension: &PassivesTreeAscension,
     tree_connections: &TreeConnections,
 ) -> HashSet<PassiveNodeId> {
+    let propagated_tree =
+        propagate_ascension_levels(passives_tree_specs, tree_connections, |node_id| {
+            passives_tree_ascension
+                .ascended_nodes
+                .get(node_id)
+                .copied()
+                .unwrap_or_default()
+        });
+
+    passives_tree_ascension.ascended_nodes.iter().fold(
+        HashSet::new(),
+        |mut acc, (node_id, node_level)| {
+            if propagated_tree.get(node_id).copied().unwrap_or_default() < *node_level {
+                acc.insert(*node_id);
+            }
+            acc
+        },
+    )
+}
+
+fn propagate_ascension_levels(
+    passives_tree_specs: &PassivesTreeSpecs,
+    tree_connections: &TreeConnections,
+    node_level: impl Fn(&PassiveNodeId) -> u8,
+) -> HashMap<PassiveNodeId, u8> {
     let mut propagated_tree = HashMap::new();
 
     let mut queue: VecDeque<(PassiveNodeId, u8)> = passives_tree_specs
         .nodes
         .iter()
         .filter(|(_, node_specs)| node_specs.root_node)
-        .map(|(node_id, _)| {
-            (
-                *node_id,
-                passives_tree_ascension
-                    .ascended_nodes
-                    .get(node_id)
-                    .copied()
-                    .unwrap_or_default(),
-            )
-        })
+        .map(|(node_id, _)| (*node_id, node_level(node_id)))
         .collect();
 
     while let Some((node_id, level)) = queue.pop_front() {
-        let level = passives_tree_ascension
-            .ascended_nodes
-            .get(&node_id)
-            .copied()
-            .unwrap_or_default()
-            .min(level);
+        let level = node_level(&node_id).min(level);
 
         let entry = propagated_tree.entry(node_id).or_default();
         if level <= *entry {
@@ -1353,15 +1399,7 @@ fn validate_ascension(
         }
     }
 
-    passives_tree_ascension.ascended_nodes.iter().fold(
-        HashSet::new(),
-        |mut acc, (node_id, node_level)| {
-            if propagated_tree.get(node_id).copied().unwrap_or_default() < *node_level {
-                acc.insert(*node_id);
-            }
-            acc
-        },
-    )
+    propagated_tree
 }
 
 fn validate_build(

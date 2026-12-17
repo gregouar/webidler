@@ -9,9 +9,9 @@ use shared::data::{
     item_affix::AffixEffectScope,
     modifier::Modifier,
     passive::PassiveNodeId,
-    skill::{DamageType, SkillRepeat, SkillType},
+    skill::{SkillRange, SkillRepeat, SkillType},
     stat_effect::{
-        DamageStatType, LuckyRollType, MinMax, StatConverterSource, StatEffect,
+        DamageStatType, DamageType, LuckyRollType, MinMax, StatConverterSource, StatEffect,
         StatSkillEffectType, StatSkillFilter, StatStatusFilter, StatType, StatusDamageType,
         StatusOnHitValueType, ToDamageTypes,
     },
@@ -25,6 +25,7 @@ use crate::components::{
         skill_tooltip::{
             self, restore_type_str, skill_filter_str, skill_type_str, skills_type_str,
         },
+        status_tooltip::status_tag_str,
         trigger_tooltip,
     },
     ui::number::format_number,
@@ -261,7 +262,7 @@ pub fn skill_status_filter_str(
                 format!(
                     "{}{}",
                     skill_filter_str(skill_filter, "", false),
-                    status_filter_str(status_filter)
+                    status_filter_name(status_filter, false)
                 )
             }
         }
@@ -269,9 +270,19 @@ pub fn skill_status_filter_str(
 }
 
 pub fn status_filter_str(status_filter: &StatStatusFilter) -> String {
+    status_filter_name(status_filter, true)
+}
+
+pub fn status_filter_name(status_filter: &StatStatusFilter, plural: bool) -> String {
     if let Some(status_id) = &status_filter.status_id {
         let data_context: DataContext = expect_context();
         data_context.status_name(status_id)
+    } else if let Some(tag) = status_filter.status_tag {
+        format!(
+            "{} Effect{}",
+            status_tag_str(tag),
+            if plural { "s" } else { "" }
+        )
     } else if let Some(damage_type) = status_filter.damage_type {
         status_damage_type_str(damage_type).into()
     } else {
@@ -301,6 +312,8 @@ pub fn status_type_value_str(status_filter: &StatStatusFilter) -> String {
                 "Effects"
             }
         )
+    } else if let Some(tag) = status_filter.status_tag {
+        format!("{} Effects", status_tag_str(tag))
     } else if let Some(damage_type) = status_filter.damage_type {
         status_damage_type_str(damage_type).into()
     } else {
@@ -328,19 +341,8 @@ pub fn stat_skill_effect_type_str(effect_type: Option<&StatSkillEffectType>) -> 
         Some(skill_effect_type) => match skill_effect_type {
             StatSkillEffectType::WeaponEffect => "Weapon Effect".into(),
             StatSkillEffectType::FlatDamage {} => "Hit".into(),
-            StatSkillEffectType::ApplyStatus {
-                status_id,
-                debuff,
-                damage_type,
-                is_permanent,
-            } => {
-                let status_filter = StatStatusFilter {
-                    status_id: status_id.clone(),
-                    debuff: *debuff,
-                    damage_type: *damage_type,
-                    is_permanent: *is_permanent,
-                };
-                format!("Apply {}", status_filter_str(&status_filter))
+            StatSkillEffectType::ApplyStatus { status_filter } => {
+                format!("Apply {}", status_filter_str(status_filter))
             }
             StatSkillEffectType::RefreshStatus => "Refresh Statuses".into(),
             StatSkillEffectType::Restore { restore_type } => {
@@ -727,24 +729,15 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
             )
         }
         StatType::StatusResistance {
-            skill_type,
             status_id,
+            status_tag,
         } => {
             let status_filter = StatStatusFilter {
                 status_id: status_id.clone(),
+                status_tag: *status_tag,
                 ..Default::default()
             };
-            format!(
-                "{} Resilience",
-                skill_status_filter_str(
-                    &StatSkillFilter {
-                        skill_type: *skill_type,
-                        ..Default::default()
-                    },
-                    &status_filter,
-                    true
-                )
-            )
+            format!("{} Resilience", status_filter_str(&status_filter))
         }
         StatType::Speed(skill_filter) => {
             let skill_str = skill_filter_str(skill_filter, "", false);
@@ -1113,23 +1106,19 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         }
         StatType::StatusResistance {
             status_id,
-            skill_type,
+            status_tag,
         } => {
             let status_filter = StatStatusFilter {
                 status_id: status_id.clone(),
+                status_tag: *status_tag,
                 ..Default::default()
             };
             if value.unwrap_or_default() >= 100.0 {
-                format!(
-                    "Immune to {}{}",
-                    skill_type_str(*skill_type),
-                    status_type_value_str(&status_filter)
-                )
+                format!("Immune to {}", status_type_value_str(&status_filter))
             } else {
                 format!(
-                    "{}% Resilience to {}{}",
+                    "{}% Resilience to {}",
                     format_adds_removes(value, false, ""),
-                    skill_type_str(*skill_type),
                     status_type_value_str(&status_filter)
                 )
             }
@@ -1329,9 +1318,9 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
         } => {
             let range_str = match range {
                 Some(range) => match range {
-                    shared::data::item::SkillRange::Melee => "Melee range",
-                    shared::data::item::SkillRange::Distance => "Distance range",
-                    shared::data::item::SkillRange::Any => "Any range",
+                    SkillRange::Melee => "Melee range",
+                    SkillRange::Distance => "Distance range",
+                    SkillRange::Any => "Any range",
                 },
                 None => "",
             };

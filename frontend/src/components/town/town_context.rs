@@ -7,7 +7,7 @@ use shared::data::{
     passive::{PassivesTreeAscension, PurchasedNodes},
     pets::PlayerPets,
     player::PlayerInventory,
-    skill::SkillSpecs,
+    skill::{SkillId, SkillSpecs},
     skill_mastery::PlayerSkillMasteries,
     stash::{Stash, StashType},
     temple::PlayerBenedictions,
@@ -38,8 +38,8 @@ pub struct TownContext {
     pub player_benedictions: RwSignal<PlayerBenedictions>,
 
     pub player_skill_masteries: RwSignal<PlayerSkillMasteries>,
-    pub skill_mastery_skill_specs: RwSignal<HashMap<String, SkillSpecs>>,
-    pub selected_skill_mastery: RwSignal<Option<String>>,
+    pub skill_mastery_skill_specs: RwSignal<HashMap<SkillId, SkillSpecs>>,
+    pub selected_skill_mastery: RwSignal<Option<SkillId>>,
 
     // pub last_grind: RwSignal<Option<GrindStats>>,
     pub selected_item_index: RwSignal<Option<u8>>,

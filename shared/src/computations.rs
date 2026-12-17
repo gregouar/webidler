@@ -9,7 +9,7 @@ use crate::{
     data::{
         area::{AreaLevel, AreaState},
         item::ItemRarity,
-        player::{PlayerBaseSkill, PlayerBaseSpecs},
+        player::{PlayerBaseSpecs, PlayerSkillUpgrade},
         stash::{Stash, StashType},
         values::{MovementCooldown, NonNegative},
     },
@@ -37,7 +37,7 @@ pub fn diminishing(amount: f64, factor: f64) -> f64 {
     amount / (amount + factor)
 }
 
-pub fn skill_cost_increase(player_base_skill: &PlayerBaseSkill) -> NonNegative {
+pub fn skill_cost_increase(player_base_skill: &PlayerSkillUpgrade) -> NonNegative {
     (player_base_skill.next_upgrade_cost.get()
         + (10.0 * exponential(player_base_skill.upgrade_level, SKILL_COST_INCREASE_FACTOR)).round())
     .into()

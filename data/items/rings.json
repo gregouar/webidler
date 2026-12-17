@@ -532,8 +532,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       },
@@ -543,6 +542,7 @@
           "status_id": null,
           "damage_type": null,
           "debuff": null,
+          "status_tag": null,
           "is_permanent": null,
           "is_triggered": null,
           "is_evaded": true,
@@ -580,8 +580,7 @@
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -727,8 +726,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Blessing",
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "skill_type": null,
                 "skill_id": null,
                 "min_max": null
               }
@@ -751,8 +751,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Curse",
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "skill_type": null,
                 "skill_id": null,
                 "min_max": null
               }
@@ -772,8 +773,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Blessing",
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "skill_type": null,
                 "skill_id": null
               }
             },
@@ -908,8 +910,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Curse",
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "skill_type": null,
                 "skill_id": null,
                 "min_max": null
               }
@@ -932,8 +935,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Blessing",
                 "is_permanent": null,
-                "skill_type": "Blessing",
+                "skill_type": null,
                 "skill_id": null,
                 "min_max": null
               }
@@ -953,8 +957,9 @@
                 "status_id": null,
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": "Curse",
                 "is_permanent": null,
-                "skill_type": "Curse",
+                "skill_type": null,
                 "skill_id": null
               }
             },
@@ -1142,6 +1147,7 @@
                 "status_id": "focus",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
@@ -1189,8 +1195,8 @@
                       "status_id": "focus",
                       "damage_type": null,
                       "debuff": null,
+                      "status_tag": null,
                       "is_permanent": null,
-                      "skill_type": null,
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -1253,6 +1259,7 @@
               "status_id": "focus",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
               "is_permanent": null,
               "skill_type": null,
               "skill_id": null,
@@ -1291,8 +1298,8 @@
                     "status_id": "focus",
                     "damage_type": null,
                     "debuff": null,
+                    "status_tag": null,
                     "is_permanent": null,
-                    "skill_type": null,
                     "min_stacks": 0,
                     "not": false,
                     "counting": false
@@ -1460,8 +1467,8 @@
                       "status_id": null,
                       "damage_type": null,
                       "debuff": null,
+                      "status_tag": "Curse",
                       "is_permanent": null,
-                      "skill_type": "Curse",
                       "min_stacks": 0,
                       "not": false,
                       "counting": false
@@ -1500,7 +1507,7 @@
         "target": "SameTarget",
         "modifiers": [],
         "trigger_propagate": false,
-        "skill_type": "Curse",
+        "skill_type": "Other",
         "skill_range": "Melee",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -1523,14 +1530,14 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false
+              "replace_on_value_only": false,
+              "evade_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
             "independent_application": false,
             "optional_application": false,
-            "description": null,
-            "as_skill_type": null
+            "description": null
           }
         ]
       }
@@ -1668,6 +1675,7 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1691,6 +1699,7 @@
                 "status_id": "madness",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
                 "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null
@@ -1740,8 +1749,8 @@
                       "status_id": "madness",
                       "damage_type": null,
                       "debuff": null,
+                      "status_tag": null,
                       "is_permanent": null,
-                      "skill_type": null,
                       "min_stacks": 0
                     }
                   }

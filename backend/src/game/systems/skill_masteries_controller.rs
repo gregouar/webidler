@@ -3,7 +3,7 @@ use std::collections::{HashMap, HashSet};
 use shared::data::{
     item_affix::AffixEffectScope,
     player::PlayerBaseSpecs,
-    skill::{SkillEffectType, SkillSpecs},
+    skill::{SkillEffectType, SkillId, SkillSpecs},
     skill_mastery::{
         PlayerSkillMasteries, SkillMasterySpecs, SkillMasteryState, SkillMasteryUpgradeEffectType,
     },
@@ -22,7 +22,7 @@ use crate::{
 pub async fn update_favorite_skills(
     tx: &mut Transaction<'_, Database>,
     character_id: &UserCharacterId,
-    favorite_skills: &[String],
+    favorite_skills: &[SkillId],
 ) -> Result<(), AppError> {
     let (_, _, _, mut skill_masteries) =
         db::characters_data::load_character_data(&mut **tx, character_id)
@@ -38,7 +38,7 @@ pub async fn update_favorite_skills(
     Ok(())
 }
 
-fn validate_favorite_skills(favorite_skills: &[String]) -> anyhow::Result<()> {
+fn validate_favorite_skills(favorite_skills: &[SkillId]) -> anyhow::Result<()> {
     let unique_skills: HashSet<_> = favorite_skills.iter().collect();
     if favorite_skills.len() > 4 || unique_skills.len() != favorite_skills.len() {
         return Err(anyhow::anyhow!("invalid favorite skills"));
@@ -51,7 +51,7 @@ pub async fn update_skill_mastery_upgrades(
     tx: &mut Transaction<'_, Database>,
     master_store: &MasterStore,
     character_id: &UserCharacterId,
-    skill_id: &str,
+    skill_id: &SkillId,
     upgrades_bought: HashMap<String, u16>,
 ) -> Result<(), AppError> {
     let (_, _, _, mut skill_masteries) =
@@ -98,7 +98,7 @@ pub fn sanitize_skill_masteries(
 
 fn validate_skill_mastery(
     skill_masteries_store: &SkillMasteriesStore,
-    skill_id: &str,
+    skill_id: &SkillId,
     mastery_state: &SkillMasteryState,
 ) -> bool {
     let Some(mastery_specs) = skill_masteries_store.get(skill_id) else {
@@ -162,7 +162,7 @@ pub fn apply_skill_mastery(
     for (upgrade_effect, _) in upgrade_effects.clone() {
         match &upgrade_effect.effect_type {
             SkillMasteryUpgradeEffectType::StatEffect { .. }
-            // | SkillMasteryUpgradeEffectType::PlayerStatEffect { .. } 
+            // | SkillMasteryUpgradeEffectType::PlayerStatEffect { .. }
             => {}
             SkillMasteryUpgradeEffectType::SkillEffect {
                 skill_effect,
@@ -226,6 +226,7 @@ pub fn generate_player_stat_effects(
         .take(player_base_specs.max_skills as usize)
         .filter_map(|skill_id| {
             skill_masteries_store
+                // TODO: Replace by more efficient? Cache? IndexedKey?
                 .get(skill_id)
                 .zip(player_base_specs.skill_masteries.masteries.get(skill_id))
         })

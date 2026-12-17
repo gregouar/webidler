@@ -22,10 +22,10 @@ use shared::data::{
     item::{AffixRoll, ArmorSpecs, ItemBase, ItemCategory, ItemModifiers, ItemSpecs, WeaponSpecs},
     item_affix::{AffixEffect, AffixEffectScope, AffixType, ItemAffix, aggregate_effects},
     modifier::Modifier,
-    skill::{DamageType, SkillType},
+    skill::SkillType,
     stat_effect::{
-        DamageStatType, LuckyRollType, Matchable, MinMax, StatEffect, StatSkillFilter, StatType,
-        ToDamageTypes, compare_options,
+        DamageStatType, DamageType, LuckyRollType, Matchable, MinMax, StatEffect, StatSkillFilter,
+        StatType, ToDamageTypes, compare_options,
     },
 };
 
@@ -256,7 +256,7 @@ fn ItemPreview(
                     .affixes
                     .iter()
                     .map(|(effect_id, effect_bp)| AffixRoll {
-                        affix_type: if item_base.categories.contains(&ItemCategory::Soul) {
+                        affix_type: if item_base.categories.contains(ItemCategory::Soul) {
                             AffixType::Soul
                         } else if effect_bp.is_unique {
                             AffixType::Unique
@@ -350,8 +350,8 @@ pub fn create_item_specs(base: ItemBase, modifiers: ItemModifiers) -> ItemSpecs 
 
     ItemSpecs {
         slot: base.slot,
-        extra_slots: base.extra_slots.clone(),
-        categories: base.categories.clone(),
+        extra_slots: base.extra_slots,
+        categories: base.categories,
         required_level,
         weapon_specs: base.weapon_specs.as_ref().map(|weapon_specs| {
             compute_weapon_specs(weapon_specs.clone(), modifiers.quality, &effects)

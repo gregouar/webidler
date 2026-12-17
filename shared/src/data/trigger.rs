@@ -5,15 +5,13 @@ use serde::{Deserialize, Serialize};
 use crate::data::{
     character::CharacterId,
     conditional_modifier::Condition,
-    item::{ItemSlot, SkillShape},
+    item::ItemSlot,
     modifier::Modifier,
-    skill::{RestoreType, SkillRepeat, TargetType},
-    stat_effect::StatStatusFilter,
-};
-
-use super::{
-    skill::{DamageType, SkillEffect, SkillRange, SkillType},
-    stat_effect::StatType,
+    skill::{
+        RestoreType, SkillEffect, SkillId, SkillRange, SkillRepeat, SkillShape, SkillType,
+        TargetType,
+    },
+    stat_effect::{DamageType, StatStatusFilter, StatType},
 };
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
@@ -134,7 +132,7 @@ pub struct HitTrigger {
     #[serde(default)]
     pub damage_type: Option<DamageType>,
     #[serde(default)]
-    pub skill_id: Option<String>,
+    pub skill_id: Option<SkillId>,
     #[serde(default)]
     pub item_slot: Option<ItemSlot>,
     #[serde(default)]
@@ -182,7 +180,7 @@ pub struct TickTrigger {
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct TriggerEffect {
-    pub trigger_id: String,
+    pub trigger_id: SkillId,
     pub target: TriggerTarget,
     #[serde(default)]
     pub modifiers: Vec<TriggerEffectModifier>,
@@ -225,20 +223,14 @@ pub enum TriggerEffectModifierSource {
     TargetStatusValue {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
     },
     TargetStatusDuration {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
     },
     TargetStatusStacks {
         #[serde(flatten)]
         status_filter: StatStatusFilter,
-        #[serde(default)]
-        skill_type: Option<SkillType>,
         #[serde(default)]
         different: bool,
     },

@@ -12,7 +12,7 @@ use shared::{
         loot::{LootState, QueuedLoot},
         modifier::invert_formatted_effect_value,
         player::EquippedSlot,
-        skill::DamageType,
+        stat_effect::DamageType,
     },
     messages::client::PickUpLootMessage,
 };
@@ -414,7 +414,7 @@ fn verify_filter_rule(
     }
 
     if item_category
-        .map(|item_category| !item_specs.categories.contains(&item_category))
+        .map(|item_category| !item_specs.categories.contains(item_category))
         .unwrap_or_default()
     {
         return false;

@@ -340,7 +340,7 @@ fn generate_monster_specs(
                 skills_updater::update_skill_specs(
                     statuses_store,
                     skills_updater::init_skill_specs(
-                        "monster".to_string(),
+                        "monster".to_string().into(),
                         base_skill_specs,
                         &upgrade_effects,
                     ),
@@ -361,7 +361,7 @@ fn generate_monster_specs(
                 skills_updater::update_skill_specs(
                     statuses_store,
                     skills_updater::init_skill_specs(
-                        "monster".to_string(),
+                        "monster".to_string().into(),
                         base_skill_specs,
                         &effects,
                     ),

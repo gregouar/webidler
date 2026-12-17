@@ -5,14 +5,14 @@ use shared::{
     constants::{MAX_BLOCK, MAX_EVADE},
     data::{
         area::AreaThreat,
-        character::{CharacterAttrs, CharacterId, CharacterState},
+        character::{CharacterAttrs, CharacterId, CharacterSpecs, CharacterState},
         character_status::StatusEffectType,
         conditional_modifier::ConditionalModifier,
-        player::{CharacterSpecs, PlayerInventory},
-        skill::{DamageType, RestoreModifier, RestoreType, SkillType},
+        player::PlayerInventory,
+        skill::{RestoreModifier, RestoreType, SkillType},
         stat_effect::{
-            EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType, ToDamageTypes,
-            compare_options,
+            DamageType, EffectsMap, LuckyRollType, StatConverterSource, StatEffect, StatType,
+            ToDamageTypes, compare_options,
         },
         values::Damage,
     },
@@ -348,21 +348,14 @@ fn compute_character_specs(
                 }
             }
             StatType::StatusResistance {
-                skill_type,
                 status_id,
+                status_tag,
             } => {
-                let skill_types = match skill_type {
-                    Some(skill_type) => vec![*skill_type],
-                    None => SkillType::iter().collect(),
-                };
-
-                for &skill in &skill_types {
-                    character_attrs
-                        .status_resistances
-                        .entry((skill, status_id.clone()))
-                        .or_default()
-                        .apply_effect(effect);
-                }
+                character_attrs
+                    .status_resistances
+                    .entry((*status_tag, status_id.clone()))
+                    .or_default()
+                    .apply_effect(effect);
             }
             StatType::Lucky {
                 skill_filter,
@@ -735,7 +728,8 @@ mod tests {
         else {
             panic!("Blast Charge should have a trigger preview")
         };
-        let preview = &previews["blast_charge"];
+        let skill_id = "blast_charge".to_string().into();
+        let preview = &previews[&skill_id];
         assert!(preview.modifiers.is_empty());
         let SkillEffectType::FlatDamage { damage, .. } = &preview.effects[0].effect_type else {
             panic!("Blast Charge should preview a hit");
@@ -754,7 +748,6 @@ mod tests {
             owner: attacker,
             value: value.into(),
             duration: 50.0.into(),
-            skill_type: SkillType::Spell,
             base_value: value.into(),
             elapsed_escalation: Default::default(),
             max_duration: 50.0.into(),
