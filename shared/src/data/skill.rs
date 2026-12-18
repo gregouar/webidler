@@ -276,10 +276,9 @@ pub enum SkillEffectType {
         #[serde(default)]
         armor_penetration: Percent,
         #[serde(default)]
-        // #[serde(default, skip_serializing_if = "Option::is_none")]
-        item_slot: Option<ItemSlot>,
-        #[serde(default)]
         block_bypass: ModifiableValue<Percent>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        item_slot: Option<ItemSlot>,
     },
     ApplyStatus {
         status_id: StatusId,
@@ -303,13 +302,12 @@ pub enum SkillEffectType {
         // damage_type: Option<DamageType>,
         #[serde(default)]
         avoidable: Option<bool>,
+        #[serde(default)]
+        evade_bypass: ModifiableValue<Percent>,
         // #[serde(default)]
         // armor_penetration: Option<Percent>,
         #[serde(default)]
         replace_on_value_only: bool,
-
-        #[serde(default)]
-        evade_bypass: ModifiableValue<Percent>,
 
         #[serde(default, skip_serializing_if = "Option::is_none")]
         computed_status_triggers: Option<HashMap<SkillId, TriggerEffect>>,
