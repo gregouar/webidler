@@ -6,8 +6,8 @@ use crate::components::{
     data_context::DataContext,
     events::{EventsContext, Key},
     icons::header_icons::{
-        AchievementsIcon, ForgeIcon, InventoryIcon, MarketIcon, PassivesIcon, PetsIcon, SkillsIcon,
-        StashIcon, TempleIcon,
+        AchievementsIcon, AlmanacIcon, ForgeIcon, InventoryIcon, MarketIcon, PassivesIcon,
+        PetsIcon, SkillsIcon, StashIcon, TempleIcon,
     },
     shared::{
         achievements::are_rewards_available,
@@ -224,6 +224,9 @@ pub fn HeaderMenu() -> impl IntoView {
                     }
                 >
                     "🗪"
+                </MenuButton>
+                <MenuButton title="Almanac" on:click=move |_| {}>
+                    <AlmanacIcon />
                 </MenuButton>
                 <WikiButton />
             </div>
