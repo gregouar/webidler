@@ -5,8 +5,11 @@ use shared::data::{
     chance::ChanceRange,
     conditional_modifier::Condition,
     modifier::{ModifiableValue, Modifier},
-    skill::{SkillRange, SkillShape, SkillType, TargetType},
-    stat_effect::{StatEffect, StatSkillFilter, StatType},
+    skill::{SkillEffect, SkillEffectType, SkillRange, SkillShape, SkillType, TargetType},
+    stat_effect::{
+        StatEffect, StatSkillEffectType, StatSkillFilter, StatStatusFilter, StatType,
+        StatusDamageType, compare_options,
+    },
     trigger::{
         DamageTrigger, EventTrigger, HitTrigger, KillTrigger, RestoreTrigger, StatusTrigger,
         TriggerEffectModifier, TriggerEffectModifierSource, TriggerSpecs, TriggerTarget,
@@ -74,6 +77,11 @@ pub fn format_triggers(
         None
     };
 
+    let formatted_modifiers = format_extra_trigger_modifiers(
+        &trigger.trigger_effect.modifiers,
+        &trigger.trigger_effect.effects,
+    );
+
     let effects = trigger
         .trigger_effect
         .effects
@@ -83,7 +91,6 @@ pub fn format_triggers(
                 skill_effect,
                 trigger.trigger_effect.target == TriggerTarget::Me,
                 Some(&trigger.trigger_effect.modifiers),
-                // effects_map,
                 trigger_status_name,
                 trigger_status_value,
                 triggering_status,
@@ -130,9 +137,6 @@ pub fn format_triggers(
             skill_tooltip::repeat_str(&trigger.trigger_effect.skill_repeat)
         )
     });
-
-    // let name_str = trigger_status_name.map(|name| format!("{} do ", name));
-    let formatted_modifiers = format_extra_trigger_modifiers(&trigger.trigger_effect.modifiers);
 
     view! {
         <EffectLi>
@@ -240,19 +244,57 @@ pub fn format_trigger_modifier_per(source: &TriggerEffectModifierSource) -> Stri
     }
 }
 
+fn into_stat_skill_effect_type(value: &SkillEffectType) -> Option<StatSkillEffectType> {
+    let data_context: DataContext = expect_context();
+    let statuses_store = data_context.statuses_specs.read_untracked();
+    match value {
+        SkillEffectType::WeaponEffect { .. } => Some(StatSkillEffectType::WeaponEffect),
+        SkillEffectType::FlatDamage { .. } => Some(StatSkillEffectType::FlatDamage {}),
+        SkillEffectType::ApplyStatus { status_id, .. } => {
+            let status_specs = statuses_store.get(status_id)?;
+            let damage_type = match status_specs.damage_type {
+                Some(damage_type) => damage_type.into(),
+                None => StatusDamageType::None,
+            };
+            Some(StatSkillEffectType::ApplyStatus {
+                status_filter: StatStatusFilter {
+                    status_id: Some(status_id.clone()),
+                    debuff: Some(status_specs.debuff),
+                    damage_type: Some(damage_type),
+                    status_tag: None,
+                    is_permanent: Some(status_specs.is_permanent()),
+                },
+            })
+        }
+        SkillEffectType::RefreshStatus { .. } => Some(StatSkillEffectType::RefreshStatus),
+        SkillEffectType::Restore { restore_type, .. } => Some(StatSkillEffectType::Restore {
+            restore_type: Some(*restore_type),
+        }),
+        SkillEffectType::Resurrect => Some(StatSkillEffectType::Resurrect),
+        SkillEffectType::Kill => Some(StatSkillEffectType::Kill),
+        SkillEffectType::RefreshCooldown { .. } => Some(StatSkillEffectType::RefreshCooldown),
+    }
+}
+
 pub fn format_extra_trigger_modifiers(
     modifiers: &[TriggerEffectModifier],
+    trigger_effects: &[SkillEffect],
 ) -> impl IntoView + use<> {
     let modifiers_str: Vec<_> = modifiers
         .iter()
-        .filter(|modifier| match modifier.stat {
+        .filter(|modifier| !modifier.hidden)
+        .filter(|modifier| match &modifier.stat {
             StatType::Damage { .. } => modifier.modifier == Modifier::Increased ||modifier.modifier ==  Modifier::More,
             StatType::StatusDuration { .. } => modifier.modifier == Modifier::Increased,
             StatType::StatusPower { .. } => modifier.modifier == Modifier::Increased,
             StatType::Restore { .. } => modifier.modifier == Modifier::Increased,
+            StatType::SuccessChance { effect_type, .. } => {
+                    trigger_effects.iter().any(|trigger_effect| {
+                        compare_options(effect_type,&into_stat_skill_effect_type(&trigger_effect.effect_type))
+                    })
+            }
             _ => true,
         })
-        .filter(|modifier| !modifier.hidden)
         .map(|modifier| {
             let stat_effect = StatEffect {
                 stat: modifier.stat.clone(),
@@ -272,7 +314,6 @@ pub fn trigger_modifier_source_str(
     modifier_source: &TriggerEffectModifierSource,
     trigger_status_name: Option<&str>,
     triggering_status: Option<&StatusTrigger>,
-    // trigger_status_value: Option<&ChanceRange<ModifiableValue<NonNegative>>>,
 ) -> String {
     let data_context: DataContext = expect_context();
     match modifier_source {

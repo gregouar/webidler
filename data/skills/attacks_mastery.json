@@ -759,12 +759,13 @@
             "StatEffect"   : {
               "stat"    : {
                 "TriggerEffectModifier": {
-                  "stat"  : {
+                  "stat"      : {
                     "SuccessChance": {
                       "effect_type": { "ApplyStatus": {"status_id": "bleed"} }
                     }
                   },
-                  "source": {"HitCrit": null}
+                  "source"    : {"HitCrit": null},
+                  "skill_type": "Attack"
                 }
               },
               "modifier": "Flat",

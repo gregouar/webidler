@@ -11,7 +11,7 @@ use shared::{
         modifier::BaseModifiableValue,
         monster::{MonsterRarity, MonsterSpecs},
         player::{
-            PlayerSkillUpgrade, PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs,
+            PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSkillUpgrade, PlayerSpecs,
             PlayerState,
         },
         skill::{BaseSkillSpecs, SkillId, SkillType},
