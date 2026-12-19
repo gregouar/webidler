@@ -1,14 +1,14 @@
+use anyhow::Result;
+use chrono::Utc;
 use std::collections::HashMap;
 
-use anyhow::Result;
-
-use chrono::Utc;
 use shared::{
     computations,
     constants::{self, RUSH_MODE_SPEED_MULTIPLIER},
     data::{
+        item::{ItemRarity, ItemSpecs},
         realms::Realm,
-        user::{UserCharacterId, UserId},
+        user::{UserCharacterId, UserId, UserUnlocks},
     },
     messages::server::{AchievementsUnlockedMessage, ErrorMessage, ErrorType, ServerMessage},
 };
@@ -82,7 +82,7 @@ impl<'a> GameInstance<'a> {
             db::characters_data::load_character_pets(&self.db_pool, self.character_id)
                 .await
                 .unwrap_or_default();
-        let user_unlocks = db::user_unlocks::load_user_unlocks(&self.db_pool, &self.user_id)
+        let mut user_unlocks = db::user_unlocks::load_user_unlocks(&self.db_pool, &self.user_id)
             .await
             .unwrap_or_default();
 
@@ -98,7 +98,7 @@ impl<'a> GameInstance<'a> {
             self.game_data,
             passives_tree_build,
             character_cosmetics,
-            user_unlocks,
+            user_unlocks.clone(),
             player_pets,
             has_ever_looted_gems,
         )
@@ -161,6 +161,8 @@ impl<'a> GameInstance<'a> {
                     )
                 });
             }
+
+            self.check_uniques_collection(&mut user_unlocks);
 
             if self
                 .sessions_store
@@ -288,6 +290,80 @@ impl<'a> GameInstance<'a> {
         Ok(())
     }
 
+    fn check_uniques_collection(&self, user_unlocks: &mut UserUnlocks) {
+        if self.game_data.area_specs.training {
+            return;
+        }
+
+        let realm = self.game_data.realm;
+        let loot = self
+            .game_data
+            .queued_loot
+            .read()
+            .iter()
+            .map(|loot| &loot.item_specs);
+        let rewards = self
+            .game_data
+            .grind_rewards
+            .read()
+            .iter()
+            .flat_map(|rewards| {
+                rewards
+                    .item_rewards
+                    .iter()
+                    .chain(rewards.quest_reward.iter())
+            });
+
+        let collection = user_unlocks.uniques_collection.entry(realm).or_default();
+        let mut discoveries = Vec::new();
+        let unlocked_at = Utc::now();
+        for item_specs in loot
+            .chain(rewards)
+            .filter(|item_specs| item_specs.modifiers.rarity == ItemRarity::Unique)
+        {
+            let item_id = &item_specs.modifiers.base_item_id;
+            if !collection.contains_key(item_id) {
+                collection.entry(item_id.clone()).or_insert(unlocked_at);
+                discoveries.push(item_specs.clone());
+            }
+        }
+        if discoveries.is_empty() {
+            return;
+        }
+
+        let (db_pool, chat, user_id, character_id, character_name) = (
+            self.db_pool.clone(),
+            self.chat_integration.clone(),
+            self.user_id,
+            *self.character_id,
+            self.game_data
+                .player_base_specs
+                .read()
+                .character_static
+                .name
+                .clone(),
+        );
+        tokio::spawn(async move {
+            update_uniques_collection_impl(
+                db_pool,
+                chat,
+                user_id,
+                character_id,
+                character_name,
+                realm,
+                discoveries,
+            )
+            .await
+            .unwrap_or_else(|error| {
+                tracing::error!(
+                    "failed to save grind uniques collection discoveries '{}': {}",
+                    character_id,
+                    error
+                )
+            });
+        });
+    }
+
     async fn terminate_grind(&self) -> Result<()> {
         let mut tx = self.db_pool.begin().await?;
 
@@ -396,12 +472,6 @@ impl<'a> GameInstance<'a> {
 
             if self.game_data.area_state.read().max_area_level > 0 {
                 let realm_id = self.game_data.realm.realm_id();
-                let realm_label = match self.game_data.realm {
-                    Realm::Standard => "",
-                    Realm::StandardSSF => " [SSF]",
-                    Realm::Legacy => " [Legacy]",
-                    Realm::LegacySSF => " [Legacy SSF]",
-                };
                 if let Err(err) = db::game_stats::save_game_stats(
                     &mut *tx,
                     self.character_id,
@@ -427,26 +497,19 @@ impl<'a> GameInstance<'a> {
                 .await
                 {
                     Ok(true) => {
-                        if let Err(err) = self
-                            .chat_integration
-                            .broadcast_message(
-                                format!(
-                                    "'{}'{} is the first to beat Area Level {:0} in '{}'!",
-                                    self.game_data
-                                        .player_base_specs
-                                        .read()
-                                        .character_static
-                                        .name,
-                                    realm_label,
-                                    self.game_data.area_state.read().max_area_level,
-                                    self.game_data.area_specs.name,
-                                ),
-                                None,
+                        self.chat_integration
+                            .broadcast_new_area_level(
+                                &self
+                                    .game_data
+                                    .player_base_specs
+                                    .read()
+                                    .character_static
+                                    .name,
+                                self.game_data.realm,
+                                self.game_data.area_state.read().max_area_level,
+                                &self.game_data.area_specs.name,
                             )
-                            .await
-                        {
-                            tracing::error!("failed to broadcast highs core: {}", err);
-                        }
+                            .await;
                     }
                     Err(err) => {
                         tracing::error!(
@@ -470,25 +533,18 @@ impl<'a> GameInstance<'a> {
                 .await
                 {
                     Ok(true) => {
-                        if let Err(err) = self
-                            .chat_integration
-                            .broadcast_message(
-                                format!(
-                                    "'{}'{} is the first to reach Power Level {}!",
-                                    self.game_data
-                                        .player_base_specs
-                                        .read()
-                                        .character_static
-                                        .name,
-                                    realm_label,
-                                    power_level,
-                                ),
-                                None,
+                        self.chat_integration
+                            .broadcast_new_power_level(
+                                &self
+                                    .game_data
+                                    .player_base_specs
+                                    .read()
+                                    .character_static
+                                    .name,
+                                self.game_data.realm,
+                                power_level,
                             )
-                            .await
-                        {
-                            tracing::error!("failed to broadcast power level high score: {}", err);
-                        }
+                            .await;
                     }
                     Err(err) => {
                         tracing::error!(
@@ -540,6 +596,35 @@ async fn update_achievements_impl(
     let mut tx = db_pool.begin().await?;
     achievements_controller::unlock_achievements(&mut tx, user_id, character_id, &new_achievements)
         .await?;
+    tx.commit().await?;
+
+    Ok(())
+}
+
+async fn update_uniques_collection_impl(
+    db_pool: DbPool,
+    chat: ChatIntegration,
+    user_id: UserId,
+    character_id: UserCharacterId,
+    character_name: String,
+    realm: Realm,
+    discoveries: Vec<ItemSpecs>,
+) -> Result<()> {
+    let mut tx = db_pool.begin().await?;
+    for item_specs in discoveries {
+        if db::user_unlocks::unlock_realm_unique_item(
+            &mut tx,
+            &user_id,
+            &character_id,
+            realm,
+            &item_specs.modifiers.base_item_id,
+        )
+        .await?
+        {
+            chat.broadcast_new_unique(&character_name, realm, &item_specs)
+                .await;
+        }
+    }
     tx.commit().await?;
 
     Ok(())

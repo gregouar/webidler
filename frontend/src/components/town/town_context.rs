@@ -57,6 +57,7 @@ pub struct TownContext {
     pub open_skill_mastery_details: RwSignal<bool>,
     pub open_settings: RwSignal<bool>,
     pub open_achievements: RwSignal<bool>,
+    pub open_almanac: RwSignal<bool>,
     pub open_pets: RwSignal<bool>,
 }
 
@@ -103,6 +104,7 @@ impl Default for TownContext {
             open_skill_mastery_details: Default::default(),
             open_settings: Default::default(),
             open_achievements: Default::default(),
+            open_almanac: Default::default(),
             open_pets: Default::default(),
         }
     }
@@ -135,6 +137,7 @@ impl TownContext {
         self.open_skill_mastery_details.set(false);
         self.open_settings.set(false);
         self.open_achievements.set(false);
+        self.open_almanac.set(false);
         self.open_pets.set(false);
     }
 }

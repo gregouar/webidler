@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 pub type RealmId = String;
 
-#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum Realm {
     #[default]
     Standard,
@@ -12,6 +12,13 @@ pub enum Realm {
 }
 
 impl Realm {
+    pub const ALL: [Self; 4] = [
+        Self::Standard,
+        Self::StandardSSF,
+        Self::Legacy,
+        Self::LegacySSF,
+    ];
+
     pub fn realm_id(&self) -> String {
         match self {
             Realm::Standard => "Standard",

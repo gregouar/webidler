@@ -131,6 +131,7 @@ pub fn HeaderMenu() -> impl IntoView {
         town_context.open_skill_masteries.set(false);
         town_context.open_skill_mastery_details.set(false);
         town_context.open_achievements.set(false);
+        town_context.open_almanac.set(false);
         town_context.open_pets.set(false);
         open_signal.set(open_value);
     };
@@ -146,6 +147,7 @@ pub fn HeaderMenu() -> impl IntoView {
         town_context.open_skill_masteries.set(false);
         town_context.open_skill_mastery_details.set(false);
         town_context.open_achievements.set(false);
+        town_context.open_almanac.set(false);
         town_context.open_pets.set(false);
     };
 
@@ -225,7 +227,10 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     "🗪"
                 </MenuButton>
-                <MenuButton title="Almanac" on:click=move |_| {}>
+                <MenuButton
+                    title="Almanac"
+                    on:click=move |_| switch_panel(town_context.open_almanac)
+                >
                     <AlmanacIcon />
                 </MenuButton>
                 <WikiButton />
@@ -233,6 +238,7 @@ pub fn HeaderMenu() -> impl IntoView {
             <div class="flex-1 flex justify-around items-center">
                 <GoldCounter value=gold w_full=true />
                 <GemsCounter value=gems w_full=true />
+                // <BannersCounter value=gems w_full=true />
                 <ShardsCounter value=shards w_full=true />
             </div>
             <div class="flex justify-end space-x-1 xl:space-x-2">

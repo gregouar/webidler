@@ -4,7 +4,9 @@ use crate::components::{
     chat::chat_context::ChatContext,
     events::{EventsContext, Key},
     game::websocket::WebsocketContext,
-    icons::header_icons::{AchievementsIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon},
+    icons::header_icons::{
+        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon,
+    },
     shared::{
         achievements::are_rewards_available,
         resources::{GemsCounter, GoldCounter, ShardsCounter},
@@ -100,6 +102,7 @@ pub fn HeaderMenu() -> impl IntoView {
         game_context.open_skills.set(false);
         game_context.open_end_grind.set(false);
         game_context.open_achievements.set(false);
+        game_context.open_almanac.set(false);
         game_context.open_pets.set(false);
 
         open_signal.set(open_value);
@@ -207,6 +210,12 @@ pub fn HeaderMenu() -> impl IntoView {
                     }
                 >
                     "🗪"
+                </MenuButton>
+                <MenuButton
+                    title="Almanac"
+                    on:click=move |_| switch_panel(game_context.open_almanac)
+                >
+                    <AlmanacIcon />
                 </MenuButton>
                 <WikiButton />
             </div>

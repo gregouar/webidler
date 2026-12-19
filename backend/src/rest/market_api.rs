@@ -9,7 +9,9 @@ use axum::{
 
 use shared::{
     data::{
+        item::ItemRarity,
         market::MarketItem,
+        realms::Realm,
         stash::{StashId, StashType},
     },
     http::{
@@ -152,6 +154,17 @@ pub async fn post_buy_market_item(
         tracing::warn!("failed to send chat message: {err}");
     }
 
+    if character.user_id != item_bought.user_id
+        && item_bought.item_specs.modifiers.rarity == ItemRarity::Unique
+    {
+        db::user_unlocks::unlock_user_unique_collection(
+            &mut tx,
+            &user.user_id,
+            Realm::from(&character.realm_id),
+            &item_bought.item_specs.modifiers.base_item_id,
+        )
+        .await?;
+    }
     inventory_controller::store_item_to_bag(&mut inventory, item_bought.item_specs)?;
 
     db::characters_data::save_character_inventory(&mut *tx, &payload.character_id, &inventory)

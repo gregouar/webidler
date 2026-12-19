@@ -80,19 +80,20 @@ pub fn reroll_item(
     let item_base = items_store.get_item_base(item_specs)?;
     let mut modifiers = item_specs.modifiers.clone();
 
-    modifiers.affixes = loot_generator::roll_base_affixes(&modifiers.base_item_id, item_base)
-        .into_iter()
-        .chain(modifiers.affixes.into_iter().filter(|affix| {
-            !matches!(
-                affix.affix_type,
-                AffixType::Base | AffixType::Unique | AffixType::Upgrade
-            )
-        }))
-        .map(|affix| AffixRoll {
-            value: loot_generator::roll_affix_value(),
-            ..affix
-        })
-        .collect();
+    modifiers.affixes =
+        loot_generator::roll_base_affixes(&modifiers.base_item_id, item_base, false)
+            .into_iter()
+            .chain(modifiers.affixes.into_iter().filter(|affix| {
+                !matches!(
+                    affix.affix_type,
+                    AffixType::Base | AffixType::Unique | AffixType::Upgrade
+                )
+            }))
+            .map(|affix| AffixRoll {
+                value: loot_generator::roll_affix_value(),
+                ..affix
+            })
+            .collect();
 
     Ok(items_controller::create_item_specs(
         items_store,

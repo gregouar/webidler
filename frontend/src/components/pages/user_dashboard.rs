@@ -22,11 +22,12 @@ use crate::{
         backend_client::BackendClient,
         chat::{chat_context::ChatContext, chat_panel::ChatPanel},
         data_context::DataContext,
-        icons::header_icons::AchievementsIcon,
+        icons::header_icons::{AchievementsIcon, AlmanacIcon},
         settings::SettingsContext,
         shared::{
             account::AccountSettingsPanel,
             achievements::{AchievementsPanel, are_rewards_available},
+            almanac::AlmanacPanel,
             character_editor::CharacterEditor,
             leaderboard::LeaderboardPanel,
             news::NewsInset,
@@ -116,6 +117,7 @@ pub fn UserDashboardPage() -> impl IntoView {
     let open_account = RwSignal::new(false);
     let open_leaderboard = RwSignal::new(false);
     let open_achievements = RwSignal::new(false);
+    let open_almanac = RwSignal::new(false);
     let open_character_panel = RwSignal::new(false);
 
     let selected_character_id = RwSignal::new(None);
@@ -137,6 +139,7 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_leaderboard.set(false);
                         open_account.set(false);
                         open_achievements.set(false);
+                        open_almanac.set(false);
                     }>"⚙"</MenuButton>
                     <MenuButton
                         class:hidden
@@ -152,7 +155,17 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_settings.set(false);
                         open_account.set(false);
                         open_achievements.set(false);
+                        open_almanac.set(false);
                     }>"Leaderboard"</MenuButton>
+                    <MenuButton title="Almanac" on:click=move |_| {
+                        open_almanac.update(|open| *open = !*open);
+                        open_leaderboard.set(false);
+                        open_settings.set(false);
+                        open_account.set(false);
+                        open_achievements.set(false);
+                    }>
+                        <AlmanacIcon />
+                    </MenuButton>
                     <a
                         href="https://webidler.gitbook.io/wiki/"
                         target="_blank"
@@ -173,6 +186,7 @@ pub fn UserDashboardPage() -> impl IntoView {
                             open_settings.set(false);
                             open_leaderboard.set(false);
                             open_account.set(false);
+                            open_almanac.set(false);
                         }
                         title="Achievements"
                     >
@@ -186,6 +200,7 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_leaderboard.set(false);
                         open_settings.set(false);
                         open_achievements.set(false);
+                        open_almanac.set(false);
                     }>"Account Settings"</MenuButton>
                     <MenuButtonRed on:click=move |_| sign_out()>"Sign Out"</MenuButtonRed>
                 </div>
@@ -226,6 +241,7 @@ pub fn UserDashboardPage() -> impl IntoView {
 
                             view! {
                                 <AchievementsPanel open=open_achievements user_unlocks />
+                                <AlmanacPanel open=open_almanac realm_tabs=true />
                                 <CharacterEditor
                                     open=open_character_panel
                                     user_id=user_details.user.user_id

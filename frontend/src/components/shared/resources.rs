@@ -105,7 +105,7 @@ pub fn ResourceCounter(
     view! {
         <div
             class="flex-1 text-shadow-md shadow-gray-950
-            text-sm xl:text-xl 
+            text-sm xl:text-xl
             flex justify-center items-center space-x-1"
             class:saturate-10=disabled
         >
@@ -182,6 +182,7 @@ pub fn GemsIcon() -> impl IntoView {
         />
     }
 }
+
 #[component]
 pub fn GemsCounter(
     #[prop(into)] value: Signal<f64>,
@@ -194,6 +195,25 @@ pub fn GemsCounter(
             icon="ui/gems.webp"
             name="Gems"
             description="To exchange Items in the Market or craft Items at the Forge, in Town between Grinds. Obtained by killing Champion Monsters."
+            value
+            w_full
+            disabled
+        />
+    }
+}
+
+#[component]
+pub fn BannersCounter(
+    #[prop(into)] value: Signal<f64>,
+    #[prop(default = false)] w_full: bool,
+    #[prop(default= Signal::derive(|| false))] disabled: Signal<bool>,
+) -> impl IntoView {
+    view! {
+        <ResourceCounter
+            text_color="text-lime-200"
+            icon="ui/banner.webp"
+            name="Banners"
+            description="TODO"
             value
             w_full
             disabled

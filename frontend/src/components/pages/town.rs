@@ -15,6 +15,7 @@ use crate::components::{
     data_context::DataContext,
     shared::{
         achievements::{AchievementsPanel, notify_newly_unlocked_achievements},
+        almanac::AlmanacPanel,
         pets::PetsPanel,
         player_count::PlayerCount,
         settings::SettingsModal,
@@ -205,6 +206,11 @@ pub fn TownPage() -> impl IntoView {
                             <ForgePanel open=town_context.open_forge />
                             <TownInventoryPanel open=town_context.open_inventory />
                             <SettingsModal open=town_context.open_settings />
+                            <AlmanacPanel
+                                open=town_context.open_almanac
+                                realm=Signal::derive(move || town_context.character.read().realm)
+                            />
+
                             <AchievementsPanel
                                 open=town_context.open_achievements
                                 user_unlocks=town_context.user_unlocks
