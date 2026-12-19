@@ -31,14 +31,15 @@ use shared::{
             ForgeSacrificeResponse, ForgeTemperResponse, ForgeUpgradeResponse,
             ForgotPasswordResponse, GambleItemResponse, GetAccountUserUnlocksResponse,
             GetCharacterDetailsResponse, GetDiscordInviteResponse, GetMarketStashItemsResponse,
-            GetMasterDataResponse, GetStashItemsResponse, GetUserCharactersResponse,
-            GetUserDetailsResponse, InventoryDeleteResponse, InventoryEquipResponse,
-            InventorySortResponse, InventoryUnequipResponse, LeaderboardResponse, NewsResponse,
-            PlayersCountResponse, ReconcileAchievementsResponse, RejectMarketItemResponse,
-            ResetPasswordResponse, SaveFavoriteSkillsResponse, SavePassivesResponse,
-            SaveSkillMasteryUpgradesResponse, SellMarketItemResponse, SignInResponse,
-            SignUpResponse, SocketPassiveResponse, StoreStashItemResponse, TakeStashItemResponse,
-            UpdateAccountResponse, UpdateCharacterPetsResponse, UpgradeStashResponse,
+            GetMasterDataResponse, GetStashItemsResponse, GetUniquesCollectionResponse,
+            GetUserCharactersResponse, GetUserDetailsResponse, InventoryDeleteResponse,
+            InventoryEquipResponse, InventorySortResponse, InventoryUnequipResponse,
+            LeaderboardResponse, NewsResponse, PlayersCountResponse, ReconcileAchievementsResponse,
+            RejectMarketItemResponse, ResetPasswordResponse, SaveFavoriteSkillsResponse,
+            SavePassivesResponse, SaveSkillMasteryUpgradesResponse, SellMarketItemResponse,
+            SignInResponse, SignUpResponse, SocketPassiveResponse, StoreStashItemResponse,
+            TakeStashItemResponse, UpdateAccountResponse, UpdateCharacterPetsResponse,
+            UpgradeStashResponse,
         },
     },
 };
@@ -252,6 +253,14 @@ impl BackendClient {
         &self,
     ) -> Result<GetAccountUserUnlocksResponse, BackendError> {
         self.get_auth("account/user-unlocks").await
+    }
+
+    pub async fn get_uniques_collection(
+        &self,
+        realm: Realm,
+    ) -> Result<GetUniquesCollectionResponse, BackendError> {
+        self.get_auth(&format!("account/uniques-collection/{}", realm.realm_id()))
+            .await
     }
 
     pub async fn post_reconcile_achievements(

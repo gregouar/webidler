@@ -9,7 +9,7 @@ use crate::data::{
     area::{AreaLevel, AreaSpecs},
     character_status::{StatusId, StatusSpecs},
     cosmetics::CosmeticType,
-    item::{BaseItemId, ItemBase},
+    item::{BaseItemId, ItemBase, ItemSpecs},
     item_affix::ItemAffixBlueprint,
     market::MarketItem,
     passive::{PassivesTreeAscension, PassivesTreeSpecs, PurchasedNodes},
@@ -74,6 +74,24 @@ pub struct NewsResponse {
 }
 
 // Users
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct UniqueDiscovery {
+    pub item_id: BaseItemId,
+    pub realm_first: Option<RealmUniqueDiscovery>,
+    pub item_specs: Option<ItemSpecs>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct RealmUniqueDiscovery {
+    pub character_name: String,
+    pub unlocked_at: DateTime<Utc>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct GetUniquesCollectionResponse {
+    pub discoveries: Vec<UniqueDiscovery>,
+}
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct SignUpResponse {}
