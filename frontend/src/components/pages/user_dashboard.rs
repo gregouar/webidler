@@ -43,6 +43,7 @@ use crate::{
             loading_screen::LoadingScreen,
             toast::*,
             tooltip::{StaticTooltip, StaticTooltipPosition},
+            wiki::WikiButton,
         },
     },
 };
@@ -140,36 +141,18 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_almanac.set(false);
                     }>"⚙"</MenuButton>
                     <ChatToggle />
-                    <MenuButton on:click=move |_| {
-                        open_leaderboard.set(!open_leaderboard.get_untracked());
-                        open_settings.set(false);
-                        open_account.set(false);
-                        open_achievements.set(false);
-                        open_almanac.set(false);
-                    }>"Leaderboard"</MenuButton>
-                    <MenuButton title="Almanac" on:click=move |_| {
-                        open_almanac.update(|open| *open = !*open);
-                        open_leaderboard.set(false);
-                        open_settings.set(false);
-                        open_account.set(false);
-                        open_achievements.set(false);
-                    }>
+                    <MenuButton
+                        title="Almanac"
+                        on:click=move |_| {
+                            open_almanac.update(|open| *open = !*open);
+                            open_leaderboard.set(false);
+                            open_settings.set(false);
+                            open_account.set(false);
+                            open_achievements.set(false);
+                        }
+                    >
                         <AlmanacIcon />
                     </MenuButton>
-                    <a
-                        href="https://webidler.gitbook.io/wiki/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <MenuButton>"Wiki"</MenuButton>
-                    </a>
-                </div>
-
-                <h1 class=" text-shadow-lg/100 shadow-gray-950 text-amber-200 text-2xl/30 xl:text-4xl font-semibold leading-none tracking-tight font-display">
-                    "Welcome, " {move || username.get()}"!"
-                </h1>
-
-                <div class="flex gap-2">
                     <MenuButton
                         on:click=move |_| {
                             open_achievements.set(!open_achievements.get_untracked());
@@ -185,6 +168,21 @@ pub fn UserDashboardPage() -> impl IntoView {
                             None,
                         ) />
                     </MenuButton>
+                    <WikiButton />
+                </div>
+
+                <h1 class=" text-shadow-lg/100 shadow-gray-950 text-amber-200 text-2xl/30 xl:text-4xl font-semibold leading-none tracking-tight font-display">
+                    "Welcome, " {move || username.get()}"!"
+                </h1>
+
+                <div class="flex gap-2">
+                    <MenuButton on:click=move |_| {
+                        open_leaderboard.set(!open_leaderboard.get_untracked());
+                        open_settings.set(false);
+                        open_account.set(false);
+                        open_achievements.set(false);
+                        open_almanac.set(false);
+                    }>"Leaderboard"</MenuButton>
                     <MenuButton on:click=move |_| {
                         open_account.set(!open_account.get_untracked());
                         open_leaderboard.set(false);

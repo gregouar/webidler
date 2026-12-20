@@ -224,6 +224,15 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     <AlmanacIcon />
                 </MenuButton>
+                <MenuButton
+                    title="Achievements"
+                    on:click=move |_| { switch_panel(town_context.open_achievements) }
+                >
+                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
+                        town_context.user_unlocks,
+                        Some(town_context.achievements),
+                    ) />
+                </MenuButton>
                 <WikiButton />
             </div>
             <div class="flex-1 flex justify-around items-center">
@@ -324,17 +333,6 @@ pub fn HeaderMenu() -> impl IntoView {
                     }
                 >
                     <PetsIcon />
-                </MenuButton>
-                <MenuButton
-                    title="Achievements"
-                    on:click=move |_| { switch_panel(town_context.open_achievements) }
-                >
-                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
-                        town_context.user_unlocks,
-                        Some(town_context.achievements),
-                    ) />
-                // <span class="inline xl:hidden">"Ach."</span>
-                // <span class="hidden xl:inline">"Achievements"</span>
                 </MenuButton>
                 <MenuButton on:click=navigate_quit>"Back"</MenuButton>
             </div>

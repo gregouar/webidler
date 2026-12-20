@@ -208,6 +208,12 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     <AlmanacIcon />
                 </MenuButton>
+                <MenuButton on:click=move |_| { open_achievements() } title="Achievements">
+                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
+                        game_context.user_unlocks,
+                        Some(game_context.achievements),
+                    ) />
+                </MenuButton>
                 <WikiButton />
             </div>
             <div class="flex-1 flex justify-around w-full items-center">
@@ -272,12 +278,6 @@ pub fn HeaderMenu() -> impl IntoView {
                     title="Pets"
                 >
                     <PetsIcon />
-                </MenuButton>
-                <MenuButton on:click=move |_| { open_achievements() } title="Achievements">
-                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
-                        game_context.user_unlocks,
-                        Some(game_context.achievements),
-                    ) />
                 </MenuButton>
                 <TutorialPopup
                     show=power_shard_tip_triggered
