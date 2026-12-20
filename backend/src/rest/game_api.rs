@@ -16,8 +16,8 @@ use shared::{
         },
         server::{
             AscendPassivesResponse, BuyBenedictionsResponse, GetMasterDataResponse,
-            SaveFavoriteSkillsResponse, SavePassivesResponse, SaveSkillMasteryUpgradesResponse,
-            SocketPassiveResponse,
+            RealmUniquesCollection, SaveFavoriteSkillsResponse, SavePassivesResponse,
+            SaveSkillMasteryUpgradesResponse, SocketPassiveResponse,
         },
     },
 };
@@ -32,7 +32,7 @@ use crate::{
             passives::ascension_data_to_passives_tree_ascension,
         },
         systems::{
-            benedictions_controller, inventory_controller, passives_controller,
+            benedictions_controller, inventory_controller, items_controller, passives_controller,
             skill_masteries_controller, skills_updater,
         },
     },
@@ -43,6 +43,10 @@ use super::AppError;
 
 pub fn routes(app_state: AppState) -> Router<AppState> {
     let auth_routes = Router::new()
+        .route(
+            "/game/realm-uniques-collection",
+            get(get_realm_uniques_collection),
+        )
         .route("/game/passives", post(post_ascend_passives))
         .route("/game/passives/socket", post(post_socket_passive))
         .route("/game/passives/build", post(post_save_passives_build))
@@ -94,7 +98,20 @@ pub async fn get_master_data(
         benedictions_specs: master_store.benedictions_store.as_ref().clone(),
         item_bases: master_store.items_store.items.clone().into_iter().collect(),
         item_affixes: master_store.items_store.affixes_table.clone(),
+        item_uniques_collection: items_controller::generate_uniques_collection(
+            &master_store.loot_tables_store,
+            &master_store.items_store,
+            &master_store.area_blueprints_store,
+        ),
     }))
+}
+
+async fn get_realm_uniques_collection(
+    State(db_pool): State<db::DbPool>,
+) -> Result<Json<RealmUniquesCollection>, AppError> {
+    Ok(Json(
+        db::user_unlocks::read_realm_uniques_collection(&db_pool).await?,
+    ))
 }
 
 pub async fn post_ascend_passives(

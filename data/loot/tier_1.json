@@ -1,10 +1,10 @@
 {
   "area_specific": false,
-  "entries": [
+  "entries"      : [
     {"item_id": "dagger",              "weight": 1000                      },
     {"item_id": "cloth_hood",          "weight": 1000                      },
     {"item_id": "padded_tunic",        "weight": 1000                      },
-    {"item_id": "padded_tunic_unique", "weight":    1, "min_area_level":  5},
+    {"item_id": "padded_tunic_unique", "weight":    2, "min_area_level":  5},
     {"item_id": "cloth_wraps",         "weight": 1000                      },
     {"item_id": "cloth_wraps_unique",  "weight": 4999, "min_area_level":  5},
     {"item_id": "cloth_shoes",         "weight": 1000                      },

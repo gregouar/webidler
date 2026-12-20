@@ -9,7 +9,7 @@ use crate::data::{
     area::{AreaLevel, AreaSpecs},
     character_status::{StatusId, StatusSpecs},
     cosmetics::CosmeticType,
-    item::{BaseItemId, ItemBase},
+    item::{BaseItemId, ItemBase, ItemSpecs},
     item_affix::ItemAffixBlueprint,
     market::MarketItem,
     passive::{PassivesTreeAscension, PassivesTreeSpecs, PurchasedNodes},
@@ -74,6 +74,14 @@ pub struct NewsResponse {
 }
 
 // Users
+
+pub type RealmUniquesCollection = HashMap<Realm, HashMap<BaseItemId, RealmUniqueDiscovery>>;
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct RealmUniqueDiscovery {
+    pub character_name: String,
+    pub unlocked_at: DateTime<Utc>,
+}
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct SignUpResponse {}
@@ -188,6 +196,17 @@ pub struct GetMasterDataResponse {
     pub benedictions_specs: IndexMap<String, BenedictionsCategory>,
     pub item_bases: HashMap<BaseItemId, ItemBase>,
     pub item_affixes: HashMap<String, ItemAffixBlueprint>,
+    pub item_uniques_collection: HashMap<BaseItemId, ItemUniqueCollection>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct ItemUniqueCollection {
+    pub item_specs: ItemSpecs,
+    pub area_id: Option<String>,
+    #[serde(default)]
+    pub unique_area: bool,
+    #[serde(default)]
+    pub boss_only: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]

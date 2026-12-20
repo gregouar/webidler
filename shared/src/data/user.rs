@@ -7,12 +7,16 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    data::{area::AreaLevel, cosmetics::CharacterCosmetics, realms::Realm, values::NonNegative},
+    data::{
+        area::AreaLevel, cosmetics::CharacterCosmetics, item::BaseItemId, realms::Realm,
+        values::NonNegative,
+    },
     types::Email,
 };
 
 pub type UserId = uuid::Uuid;
 pub type UserCharacterId = uuid::Uuid;
+pub type UniquesCollection = HashMap<Realm, HashMap<BaseItemId, DateTime<Utc>>>;
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct User {
@@ -73,4 +77,5 @@ pub struct UserUnlocks {
     pub achievements: HashMap<String, DateTime<Utc>>,
     pub cosmetics: HashSet<String>,
     pub pets: HashSet<String>,
+    pub uniques_collection: UniquesCollection,
 }

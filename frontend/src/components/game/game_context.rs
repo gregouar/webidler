@@ -80,6 +80,7 @@ pub struct GameContext {
     pub open_end_grind: RwSignal<bool>,
     pub open_settings: RwSignal<bool>,
     pub open_achievements: RwSignal<bool>,
+    pub open_almanac: RwSignal<bool>,
     pub open_pets: RwSignal<bool>,
     pub has_unseen_filtered_loot: RwSignal<bool>,
 
@@ -142,6 +143,7 @@ impl GameContext {
             open_end_grind: RwSignal::new(false),
             open_settings: RwSignal::new(false),
             open_achievements: RwSignal::new(false),
+            open_almanac: RwSignal::new(false),
             open_pets: RwSignal::new(false),
             has_unseen_filtered_loot: RwSignal::new(false),
 

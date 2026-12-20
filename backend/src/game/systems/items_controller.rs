@@ -1,8 +1,13 @@
+use std::collections::HashMap;
+
 use shared::{
     constants::{MAX_POWER_SHARD_LEVEL_BASE, POWER_SHARD_LEVELS_NEEDED},
     data::{
         area::AreaLevel,
-        item::{ArmorSpecs, ItemBase, ItemModifiers, ItemRarity, ItemSpecs, MapSpecs, WeaponSpecs},
+        item::{
+            ArmorSpecs, BaseItemId, ItemBase, ItemModifiers, ItemRarity, ItemSpecs, MapSpecs,
+            WeaponSpecs,
+        },
         item_affix::{AffixEffect, AffixEffectScope, AffixType, ItemAffix, aggregate_effects},
         modifier::Modifier,
         skill::SkillType,
@@ -12,9 +17,17 @@ use shared::{
         },
         values::NonNegative,
     },
+    http::server::ItemUniqueCollection,
 };
 
-use crate::game::data::items_store::ItemsStore;
+use crate::game::{
+    data::{
+        area::AreaBlueprint,
+        items_store::ItemsStore,
+        master_store::{AreaBlueprintStore, LootTablesStore},
+    },
+    systems::loot_generator::perfect_roll,
+};
 
 pub fn init_item_specs_from_store(
     items_store: &ItemsStore,
@@ -328,4 +341,88 @@ fn compute_upgrade_affix(base: &ItemBase, item_modifiers: &ItemModifiers) -> Opt
             .copied()
             .unwrap_or_default(),
     })
+}
+
+pub fn generate_uniques_collection(
+    loot_tables_store: &LootTablesStore,
+    items_store: &ItemsStore,
+    area_blueprints_store: &AreaBlueprintStore,
+) -> HashMap<BaseItemId, ItemUniqueCollection> {
+    items_store
+        .items
+        .iter()
+        .filter(|(_, item_base)| item_base.rarity == ItemRarity::Unique)
+        .filter_map(|(item_id, _)| {
+            let (area_id, unique_area) = area_blueprints_store
+                .iter()
+                .filter_map(|(area_id, area)| {
+                    compute_loot_score(loot_tables_store, items_store, area_id, area, item_id)
+                        .map(|score| (area_id, area, score))
+                })
+                .max_by(|(left_id, _, left_score), (right_id, _, right_score)| {
+                    left_score
+                        .cmp(right_score)
+                        .then_with(|| right_id.cmp(left_id))
+                })
+                .map_or((None, false), |(area_id, area, _)| {
+                    (Some(area_id.clone()), area.specs.hidden)
+                });
+
+            perfect_roll(items_store, item_id).map(|item_specs| {
+                (
+                    item_id.clone(),
+                    ItemUniqueCollection {
+                        item_specs,
+                        area_id,
+                        boss_only: false,
+                        unique_area,
+                    },
+                )
+            })
+        })
+        .collect()
+}
+
+fn compute_loot_score(
+    loot_tables_store: &LootTablesStore,
+    items_store: &ItemsStore,
+    area_id: &String,
+    area_blueprint: &AreaBlueprint,
+    item_id: &BaseItemId,
+) -> Option<(bool, u64)> {
+    let mut score = area_blueprint
+        .loot_table
+        .entries
+        .iter()
+        .chain(area_blueprint.loot_table_area.entries.iter())
+        .filter(|loot_entry| loot_entry.item_id == *item_id)
+        .map(|loot_entry| loot_entry.weight)
+        .sum();
+
+    // This is highly inefficient, but it's only once then cached so who cares
+    for reward_loot_table in items_store
+        .items
+        .values()
+        .filter_map(|item_base| item_base.map_specs.as_ref())
+        .filter(|map_specs| {
+            map_specs
+                .replace_area_id
+                .as_ref()
+                .is_some_and(|replace_area_id| replace_area_id == area_id)
+        })
+        .filter_map(|map_specs| map_specs.reward_loot_table.as_ref())
+    {
+        let Some(reward_loot_table) = loot_tables_store.get(reward_loot_table) else {
+            continue;
+        };
+
+        score += reward_loot_table
+            .entries
+            .iter()
+            .filter(|loot_entry| loot_entry.item_id == *item_id)
+            .map(|loot_entry| loot_entry.weight)
+            .sum::<u64>();
+    }
+
+    (score > 0).then_some((!area_blueprint.specs.hidden, score))
 }

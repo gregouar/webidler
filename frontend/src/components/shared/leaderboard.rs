@@ -10,6 +10,7 @@ use shared::{
 use crate::components::{
     backend_client::BackendClient,
     data_context::DataContext,
+    shared::realm_tabs::RealmTabs,
     ui::{
         card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
         list_row::MenuListRow,
@@ -17,13 +18,6 @@ use crate::components::{
         number::{format_datetime, format_duration, format_duration_in_days},
     },
 };
-
-const LEADERBOARD_REALM_TABS: [(Realm, &str); 4] = [
-    (Realm::Standard, "Standard"),
-    (Realm::StandardSSF, "Standard SSF"),
-    (Realm::Legacy, "Legacy"),
-    (Realm::LegacySSF, "Legacy SSF"),
-];
 
 #[component]
 pub fn LeaderboardPanel(open: RwSignal<bool>) -> impl IntoView {
@@ -77,26 +71,7 @@ fn LeaderboardContent(open: RwSignal<bool>) -> impl IntoView {
     view! {
         <CardHeader title="Leaderboard" on_close=move || open.set(false) />
 
-        <div class="px-1 xl:px-3 grid grid-cols-2 gap-1 sm:grid-cols-4 xl:gap-2">
-            {LEADERBOARD_REALM_TABS
-                .into_iter()
-                .map(|(realm, label)| {
-                    let is_selected = Signal::derive(move || selected_realm.get() == realm);
-                    view! {
-                        <MenuListRow
-                            selected=is_selected
-                            on_click=move || selected_realm.set(realm)
-                        >
-                            <div class="px-2 py-1.5 text-center xl:px-3 xl:py-2">
-                                <span class="text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] text-amber-200/95">
-                                    {label}
-                                </span>
-                            </div>
-                        </MenuListRow>
-                    }
-                })
-                .collect::<Vec<_>>()}
-        </div>
+        <RealmTabs selected=selected_realm on_select=move |realm| selected_realm.set(realm) />
 
         <div class="flex min-h-0 flex-1 flex-col gap-2 px-1 xl:gap-3 xl:px-3">
             <div class="grid min-h-0 flex-1 grid-cols-1 gap-2 overflow-y-auto lg:grid-cols-3 lg:overflow-hidden xl:gap-4">

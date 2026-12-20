@@ -2,12 +2,12 @@ use leptos::{html::*, prelude::*};
 use shared::data::{passive::PassiveNodeId, temple::BenedictionEffect};
 
 use crate::components::{
-    chat::chat_context::ChatContext,
+    chat::chat_panel::ChatToggle,
     data_context::DataContext,
     events::{EventsContext, Key},
     icons::header_icons::{
-        AchievementsIcon, ForgeIcon, InventoryIcon, MarketIcon, PassivesIcon, PetsIcon, SkillsIcon,
-        StashIcon, TempleIcon,
+        AchievementsIcon, AlmanacIcon, ForgeIcon, InventoryIcon, MarketIcon, PassivesIcon,
+        PetsIcon, SkillsIcon, StashIcon, TempleIcon,
     },
     shared::{
         achievements::are_rewards_available,
@@ -30,7 +30,6 @@ const LUCKY_START_NODE_ID: PassiveNodeId = uuid::uuid!("853715cd-ce16-4b22-96cb-
 pub fn HeaderMenu() -> impl IntoView {
     let town_context: TownContext = expect_context();
     let data_context: DataContext = expect_context();
-    let chat_context: ChatContext = expect_context();
     let events_context: EventsContext = expect_context();
 
     let show_ascension_tutorial = Signal::derive(move || {
@@ -131,6 +130,7 @@ pub fn HeaderMenu() -> impl IntoView {
         town_context.open_skill_masteries.set(false);
         town_context.open_skill_mastery_details.set(false);
         town_context.open_achievements.set(false);
+        town_context.open_almanac.set(false);
         town_context.open_pets.set(false);
         open_signal.set(open_value);
     };
@@ -146,6 +146,7 @@ pub fn HeaderMenu() -> impl IntoView {
         town_context.open_skill_masteries.set(false);
         town_context.open_skill_mastery_details.set(false);
         town_context.open_achievements.set(false);
+        town_context.open_almanac.set(false);
         town_context.open_pets.set(false);
     };
 
@@ -216,20 +217,28 @@ pub fn HeaderMenu() -> impl IntoView {
                 <MenuButton on:click=move |_| {
                     town_context.open_settings.set(!town_context.open_settings.get_untracked())
                 }>"⚙"</MenuButton>
+                <ChatToggle />
                 <MenuButton
-                    class:hidden
-                    class:xl:inline
-                    on:click=move |_| {
-                        chat_context.opened.set(!chat_context.opened.get_untracked())
-                    }
+                    title="Almanac"
+                    on:click=move |_| switch_panel(town_context.open_almanac)
                 >
-                    "🗪"
+                    <AlmanacIcon />
+                </MenuButton>
+                <MenuButton
+                    title="Achievements"
+                    on:click=move |_| { switch_panel(town_context.open_achievements) }
+                >
+                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
+                        town_context.user_unlocks,
+                        Some(town_context.achievements),
+                    ) />
                 </MenuButton>
                 <WikiButton />
             </div>
             <div class="flex-1 flex justify-around items-center">
                 <GoldCounter value=gold w_full=true />
                 <GemsCounter value=gems w_full=true />
+                // <BannersCounter value=gems w_full=true />
                 <ShardsCounter value=shards w_full=true />
             </div>
             <div class="flex justify-end space-x-1 xl:space-x-2">
@@ -324,17 +333,6 @@ pub fn HeaderMenu() -> impl IntoView {
                     }
                 >
                     <PetsIcon />
-                </MenuButton>
-                <MenuButton
-                    title="Achievements"
-                    on:click=move |_| { switch_panel(town_context.open_achievements) }
-                >
-                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
-                        town_context.user_unlocks,
-                        Some(town_context.achievements),
-                    ) />
-                // <span class="inline xl:hidden">"Ach."</span>
-                // <span class="hidden xl:inline">"Achievements"</span>
                 </MenuButton>
                 <MenuButton on:click=navigate_quit>"Back"</MenuButton>
             </div>

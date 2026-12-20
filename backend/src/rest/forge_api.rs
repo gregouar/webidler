@@ -8,6 +8,7 @@ use shared::{
         achievements::AchievementCounter,
         forge::{self, affix_operation_price},
         item::{ItemCategory, ItemRarity},
+        realms::Realm,
     },
     http::{
         client::{
@@ -29,6 +30,7 @@ use crate::{
         forge_controller, inventory_controller, items_controller,
         loot_generator::{self, GenerateLootTemplate},
     },
+    integration::chat::ChatIntegration,
     rest::utils::{buy_with_gems, load_player_town_inventory},
 };
 
@@ -319,6 +321,7 @@ pub async fn post_imbue(
 pub async fn post_gamble(
     State(db_pool): State<db::DbPool>,
     State(master_store): State<MasterStore>,
+    State(chat_integration): State<ChatIntegration>,
     Extension(user): Extension<User>,
     Json(payload): Json<GambleItemRequest>,
 ) -> Result<Json<GambleItemResponse>, AppError> {
@@ -364,6 +367,7 @@ pub async fn post_gamble(
     .ok_or(AppError::NotFound)?;
 
     if item_specs.modifiers.rarity == ItemRarity::Unique {
+        let realm = Realm::from(&character.realm_id);
         db::character_achievements::increase_counter(
             &mut tx,
             &payload.character_id,
@@ -371,8 +375,20 @@ pub async fn post_gamble(
             1,
         )
         .await?;
+        if db::user_unlocks::unlock_realm_unique_item(
+            &mut tx,
+            &user.user_id,
+            &character.character_id,
+            realm,
+            &item_specs.modifiers.base_item_id,
+        )
+        .await?
+        {
+            chat_integration
+                .broadcast_new_unique(&character.character_name, realm, &item_specs)
+                .await;
+        }
     }
-
     inventory_controller::store_item_to_bag(&mut inventory, item_specs)?;
 
     db::characters_data::save_character_inventory(&mut *tx, &payload.character_id, &inventory)

@@ -16,7 +16,7 @@ use shared::{
     constants::DEFAULT_MAX_CHARACTERS,
     data::{
         realms::Realm,
-        user::{UserDetails, UserId, UserUnlocks},
+        user::{UserDetails, UserId},
     },
     http::{
         client::{
@@ -67,17 +67,8 @@ async fn get_account_user_unlocks(
     State(db_pool): State<db::DbPool>,
     Extension(user): Extension<User>,
 ) -> Result<Json<GetAccountUserUnlocksResponse>, AppError> {
-    let (achievements, cosmetics, pets) = tokio::join!(
-        db::user_unlocks::read_achievements(&db_pool, &user.user_id),
-        db::user_unlocks::read_cosmetics(&db_pool, &user.user_id),
-        db::user_unlocks::read_pets(&db_pool, &user.user_id),
-    );
     Ok(Json(GetAccountUserUnlocksResponse {
-        user_unlocks: UserUnlocks {
-            achievements: achievements?,
-            cosmetics: cosmetics?,
-            pets: pets?,
-        },
+        user_unlocks: db::user_unlocks::load_user_unlocks(&db_pool, &user.user_id).await?,
     }))
 }
 

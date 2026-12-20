@@ -34,11 +34,12 @@ use shared::{
             GetMasterDataResponse, GetStashItemsResponse, GetUserCharactersResponse,
             GetUserDetailsResponse, InventoryDeleteResponse, InventoryEquipResponse,
             InventorySortResponse, InventoryUnequipResponse, LeaderboardResponse, NewsResponse,
-            PlayersCountResponse, ReconcileAchievementsResponse, RejectMarketItemResponse,
-            ResetPasswordResponse, SaveFavoriteSkillsResponse, SavePassivesResponse,
-            SaveSkillMasteryUpgradesResponse, SellMarketItemResponse, SignInResponse,
-            SignUpResponse, SocketPassiveResponse, StoreStashItemResponse, TakeStashItemResponse,
-            UpdateAccountResponse, UpdateCharacterPetsResponse, UpgradeStashResponse,
+            PlayersCountResponse, RealmUniquesCollection, ReconcileAchievementsResponse,
+            RejectMarketItemResponse, ResetPasswordResponse, SaveFavoriteSkillsResponse,
+            SavePassivesResponse, SaveSkillMasteryUpgradesResponse, SellMarketItemResponse,
+            SignInResponse, SignUpResponse, SocketPassiveResponse, StoreStashItemResponse,
+            TakeStashItemResponse, UpdateAccountResponse, UpdateCharacterPetsResponse,
+            UpgradeStashResponse,
         },
     },
 };
@@ -252,6 +253,12 @@ impl BackendClient {
         &self,
     ) -> Result<GetAccountUserUnlocksResponse, BackendError> {
         self.get_auth("account/user-unlocks").await
+    }
+
+    pub async fn get_realm_uniques_collection(
+        &self,
+    ) -> Result<RealmUniquesCollection, BackendError> {
+        self.get_auth("game/realm-uniques-collection").await
     }
 
     pub async fn post_reconcile_achievements(

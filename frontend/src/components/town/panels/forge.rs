@@ -16,34 +16,32 @@ use shared::{
     },
 };
 
-use crate::{
-    assets::img_asset,
-    components::{
-        backend_client::BackendClient,
-        data_context::DataContext,
-        shared::{
-            bag_grid::BagSortButton,
-            inventory::{SellAllButton, SellQueue, loot_filter_category_to_str},
-            resources::GemsIcon,
+use crate::components::{
+    backend_client::BackendClient,
+    data_context::DataContext,
+    shared::{
+        bag_grid::BagSortButton,
+        inventory::{SellAllButton, SellQueue, loot_filter_category_to_str},
+        item_card::MysteriousItemCard,
+        resources::GemsIcon,
+    },
+    town::{
+        TownContext,
+        items_browser::{
+            InventoryItemEligibility, InventoryItemGrid, ItemDetails, SelectedItem,
+            SelectedMarketItem, inventory_grid_item,
         },
-        town::{
-            TownContext,
-            items_browser::{
-                InventoryItemEligibility, InventoryItemGrid, ItemDetails, SelectedItem,
-                SelectedMarketItem, inventory_grid_item,
-            },
-        },
-        ui::{
-            Separator,
-            buttons::{MenuButton, MenuButtonRed, TabButton},
-            card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
-            checkbox::Checkbox,
-            confirm::ConfirmContext,
-            list_row::MenuListRow,
-            menu_panel::MenuPanel,
-            toast::*,
-            tooltip::{HelpTooltip, StaticTooltip, StaticTooltipPosition},
-        },
+    },
+    ui::{
+        Separator,
+        buttons::{MenuButton, MenuButtonRed, TabButton},
+        card::{CardHeader, CardInset, CardInsetTitle, MenuCard},
+        checkbox::Checkbox,
+        confirm::ConfirmContext,
+        list_row::MenuListRow,
+        menu_panel::MenuPanel,
+        toast::*,
+        tooltip::{HelpTooltip, StaticTooltip, StaticTooltipPosition},
     },
 };
 
@@ -1610,64 +1608,17 @@ fn GambleBrowser(gamble_category: RwSignal<Option<ItemCategory>>) -> impl IntoVi
                 .map(|item_category| {
                     let label = loot_filter_category_to_str(item_category);
                     view! {
-                        <div class="relative aspect-[2/3] w-full min-w-0">
-                            <MenuListRow
-                                class="group h-full min-w-0 overflow-hidden"
-                                selected=Signal::derive(move || {
-                                    gamble_category.get() == item_category
-                                })
-                                on_click=move || gamble_category.set(item_category)
-                                title=label
-                            >
-                                <div class="flex h-full flex-col items-center">
-                                    <div class="relative min-h-0 w-full flex-1">
-                                        <img
-                                            draggable="false"
-                                            src=img_asset(gamble_category_icon(item_category))
-                                            alt=format!("{label} gamble category")
-                                            class="absolute sepia-70 brightness-70 inset-0 h-full w-full object-contain p-1 opacity-80 transition-opacity duration-150 group-hover:opacity-100 xl:p-2"
-                                        />
-                                        <div
-                                            aria-hidden="true"
-                                            class="pointer-events-none absolute inset-0 flex items-center justify-center"
-                                        >
-                                            <span class="relative font-display text-7xl font-bold text-black/50 [-webkit-text-stroke:1px_rgba(254,243,199,0.35)] [text-shadow:0_4px_4px_rgba(0,0,0,0.95),0_0_12px_rgba(245,158,11,0.4)] xl:text-8xl">
-                                                "?"
-                                            </span>
-                                        </div>
-                                    </div>
-                                // <div class="flex h-10 w-full shrink-0 items-center justify-center overflow-hidden px-1 pb-1.5 text-center text-[0.55rem] font-semibold leading-[1.05] text-zinc-200 xl:h-11 xl:text-[0.65rem]">
-                                // {label}
-                                // </div>
-                                </div>
-                            </MenuListRow>
-                        </div>
+                        <MenuListRow
+                            class="group w-full min-w-0 overflow-hidden"
+                            selected=Signal::derive(move || gamble_category.get() == item_category)
+                            on_click=move || gamble_category.set(item_category)
+                            title=label
+                        >
+                            <MysteriousItemCard item_category />
+                        </MenuListRow>
                     }
                 })}
         </div>
-    }
-}
-
-fn gamble_category_icon(item_category: Option<ItemCategory>) -> &'static str {
-    use ItemCategory::*;
-
-    match item_category {
-        None => "ui/gamble/any_item.webp",
-        Some(MeleeWeapon1H | AttackWeapon | MeleeWeapon) => "ui/gamble/melee_weapon_1h.webp",
-        Some(MeleeWeapon2H) => "ui/gamble/melee_weapon_2h.webp",
-        Some(RangedWeapon) => "ui/gamble/ranged_weapon.webp",
-        Some(SpellWeapon) => "ui/gamble/spell_weapon.webp",
-        Some(Shield) => "ui/gamble/shield.webp",
-        Some(Focus) => "ui/gamble/focus.webp",
-        Some(Helmet) => "ui/gamble/helmet.webp",
-        Some(Body | Armor) => "ui/gamble/body.webp",
-        Some(Gloves) => "ui/gamble/gloves.webp",
-        Some(Boots) => "ui/gamble/boots.webp",
-        Some(Accessory | Cloak) => "ui/gamble/accessory.webp",
-        Some(Amulet) => "ui/gamble/amulet.webp",
-        Some(Ring | Jewelry) => "ui/gamble/ring.webp",
-        Some(Map) => "ui/gamble/edict.webp",
-        Some(Rune | Soul | Eldritch | Remnant) => "ui/gamble/any_item.webp",
     }
 }
 

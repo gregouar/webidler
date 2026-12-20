@@ -1,10 +1,12 @@
 use leptos::{html::*, prelude::*};
 
 use crate::components::{
-    chat::chat_context::ChatContext,
+    chat::chat_panel::ChatToggle,
     events::{EventsContext, Key},
     game::websocket::WebsocketContext,
-    icons::header_icons::{AchievementsIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon},
+    icons::header_icons::{
+        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon,
+    },
     shared::{
         achievements::are_rewards_available,
         resources::{GemsCounter, GoldCounter, ShardsCounter},
@@ -24,7 +26,6 @@ use super::GameContext;
 #[component]
 pub fn HeaderMenu() -> impl IntoView {
     let game_context: GameContext = expect_context();
-    let chat_context: ChatContext = expect_context();
     let events_context: EventsContext = expect_context();
 
     let inventory_tip_triggered = RwSignal::new(false);
@@ -100,6 +101,7 @@ pub fn HeaderMenu() -> impl IntoView {
         game_context.open_skills.set(false);
         game_context.open_end_grind.set(false);
         game_context.open_achievements.set(false);
+        game_context.open_almanac.set(false);
         game_context.open_pets.set(false);
 
         open_signal.set(open_value);
@@ -199,14 +201,18 @@ pub fn HeaderMenu() -> impl IntoView {
                 <MenuButton on:click=move |_| {
                     game_context.open_settings.set(!game_context.open_settings.get_untracked())
                 }>"⚙"</MenuButton>
+                <ChatToggle />
                 <MenuButton
-                    class:hidden
-                    class:xl:inline
-                    on:click=move |_| {
-                        chat_context.opened.set(!chat_context.opened.get_untracked())
-                    }
+                    title="Almanac"
+                    on:click=move |_| switch_panel(game_context.open_almanac)
                 >
-                    "🗪"
+                    <AlmanacIcon />
+                </MenuButton>
+                <MenuButton on:click=move |_| { open_achievements() } title="Achievements">
+                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
+                        game_context.user_unlocks,
+                        Some(game_context.achievements),
+                    ) />
                 </MenuButton>
                 <WikiButton />
             </div>
@@ -272,12 +278,6 @@ pub fn HeaderMenu() -> impl IntoView {
                     title="Pets"
                 >
                     <PetsIcon />
-                </MenuButton>
-                <MenuButton on:click=move |_| { open_achievements() } title="Achievements">
-                    <AchievementsIcon class:text-amber-300=move || are_rewards_available(
-                        game_context.user_unlocks,
-                        Some(game_context.achievements),
-                    ) />
                 </MenuButton>
                 <TutorialPopup
                     show=power_shard_tip_triggered

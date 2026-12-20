@@ -194,7 +194,6 @@
       "Armor",
       "AttackWeapon",
       "MeleeWeapon",
-      "MeleeWeapon1H",
       "Gloves"
     ],
     "min_area_level": 50,
@@ -308,8 +307,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1108,18 +1107,17 @@
               "crit_damage": 0.0,
               "unblockable": true,
               "armor_penetration": 0.0,
-              "item_slot": null,
               "block_bypass": 0.0
             },
             "ignore_stat_effects": [
               {
-                "CritChance": {
+                "CritDamage": {
                   "skill_type": null,
                   "skill_id": null
                 }
               },
               {
-                "CritDamage": {
+                "CritChance": {
                   "skill_type": null,
                   "skill_id": null
                 }
@@ -1371,8 +1369,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1463,7 +1461,6 @@
       "Armor",
       "AttackWeapon",
       "MeleeWeapon",
-      "MeleeWeapon1H",
       "Gloves"
     ],
     "min_area_level": 500,
@@ -1586,8 +1583,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [
               {
@@ -1640,8 +1637,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],

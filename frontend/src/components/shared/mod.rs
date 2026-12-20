@@ -1,6 +1,7 @@
 pub mod account;
 pub mod achievements;
 pub mod affix_filters;
+pub mod almanac;
 pub mod bag_grid;
 pub mod character_editor;
 pub mod inventory;
@@ -12,6 +13,7 @@ pub mod news;
 pub mod passives;
 pub mod pets;
 pub mod player_count;
+pub mod realm_tabs;
 pub mod resources;
 pub mod settings;
 pub mod skills;

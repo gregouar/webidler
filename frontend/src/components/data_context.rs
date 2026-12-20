@@ -16,6 +16,7 @@ use shared::data::{
     skill_mastery::SkillMasterySpecs,
     temple::BenedictionsCategory,
 };
+use shared::http::server::ItemUniqueCollection;
 
 use crate::components::backend_client::{BackendClient, BackendError};
 
@@ -32,6 +33,7 @@ pub struct DataContext {
     pub benedictions_specs: RwSignal<IndexMap<String, BenedictionsCategory>>,
     pub item_bases: RwSignal<HashMap<BaseItemId, Arc<ItemBase>>>,
     pub item_affixes: RwSignal<HashMap<String, ItemAffixBlueprint>>,
+    pub item_uniques_collection: RwSignal<HashMap<BaseItemId, Arc<ItemUniqueCollection>>>,
 
     default_item_base: StoredValue<Arc<ItemBase>>,
 
@@ -52,6 +54,7 @@ pub fn provide_data_context() {
         benedictions_specs: RwSignal::new(Default::default()),
         item_bases: RwSignal::new(Default::default()),
         item_affixes: RwSignal::new(Default::default()),
+        item_uniques_collection: RwSignal::new(Default::default()),
         load_lock: StoredValue::new(Arc::new(Mutex::new(()))),
         loaded: RwSignal::new(false),
         default_item_base: StoredValue::new(Arc::new(ItemBase {
@@ -104,6 +107,12 @@ impl DataContext {
                 .collect(),
         );
         self.item_affixes.set(data.item_affixes);
+        self.item_uniques_collection.set(
+            data.item_uniques_collection
+                .into_iter()
+                .map(|(id, item)| (id, Arc::new(item)))
+                .collect(),
+        );
 
         self.loaded.set(true);
 

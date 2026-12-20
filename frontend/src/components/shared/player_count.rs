@@ -3,16 +3,13 @@ use std::collections::HashMap;
 use leptos::{html::*, prelude::*};
 use leptos_router::hooks::use_navigate;
 use shared::{
-    data::{
-        area::{AreaLevel, AreaSpecs},
-        realms::Realm,
-    },
+    data::area::{AreaLevel, AreaSpecs},
     http::server::PlayersCountResponse,
 };
 
 use crate::components::{
     accessibility::AccessibilityContext, backend_client::BackendClient, data_context::DataContext,
-    ui::buttons::CloseButton,
+    shared::realm_tabs::realm_label, ui::buttons::CloseButton,
 };
 
 #[derive(Clone, PartialEq)]
@@ -29,15 +26,6 @@ enum PlayerCountStatus {
     Loading,
     Online,
     Offline,
-}
-
-fn realm_label(realm: Realm) -> &'static str {
-    match realm {
-        Realm::Standard => "Standard",
-        Realm::StandardSSF => "Standard SSF",
-        Realm::Legacy => "Legacy",
-        Realm::LegacySSF => "Legacy SSF",
-    }
 }
 
 #[component]

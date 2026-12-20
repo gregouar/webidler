@@ -20,13 +20,14 @@ use crate::{
     components::{
         accessibility::AccessibilityContext,
         backend_client::BackendClient,
-        chat::{chat_context::ChatContext, chat_panel::ChatPanel},
+        chat::chat_panel::{ChatPanel, ChatToggle},
         data_context::DataContext,
-        icons::header_icons::AchievementsIcon,
+        icons::header_icons::{AchievementsIcon, AlmanacIcon},
         settings::SettingsContext,
         shared::{
             account::AccountSettingsPanel,
             achievements::{AchievementsPanel, are_rewards_available},
+            almanac::AlmanacPanel,
             character_editor::CharacterEditor,
             leaderboard::LeaderboardPanel,
             news::NewsInset,
@@ -42,6 +43,7 @@ use crate::{
             loading_screen::LoadingScreen,
             toast::*,
             tooltip::{StaticTooltip, StaticTooltipPosition},
+            wiki::WikiButton,
         },
     },
 };
@@ -116,6 +118,7 @@ pub fn UserDashboardPage() -> impl IntoView {
     let open_account = RwSignal::new(false);
     let open_leaderboard = RwSignal::new(false);
     let open_achievements = RwSignal::new(false);
+    let open_almanac = RwSignal::new(false);
     let open_character_panel = RwSignal::new(false);
 
     let selected_character_id = RwSignal::new(None);
@@ -126,8 +129,6 @@ pub fn UserDashboardPage() -> impl IntoView {
 
     let user_unlocks = RwSignal::new(Default::default());
 
-    let chat_context: ChatContext = expect_context();
-
     view! {
         <main class="my-0 mx-auto w-full text-center overflow-x-hidden flex flex-col min-h-screen">
             <BaseHeaderMenu>
@@ -137,42 +138,28 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_leaderboard.set(false);
                         open_account.set(false);
                         open_achievements.set(false);
+                        open_almanac.set(false);
                     }>"⚙"</MenuButton>
+                    <ChatToggle />
                     <MenuButton
-                        class:hidden
-                        class:xl:inline
+                        title="Almanac"
                         on:click=move |_| {
-                            chat_context.opened.set(!chat_context.opened.get_untracked())
+                            open_almanac.update(|open| *open = !*open);
+                            open_leaderboard.set(false);
+                            open_settings.set(false);
+                            open_account.set(false);
+                            open_achievements.set(false);
                         }
                     >
-                        "🗪"
+                        <AlmanacIcon />
                     </MenuButton>
-                    <MenuButton on:click=move |_| {
-                        open_leaderboard.set(!open_leaderboard.get_untracked());
-                        open_settings.set(false);
-                        open_account.set(false);
-                        open_achievements.set(false);
-                    }>"Leaderboard"</MenuButton>
-                    <a
-                        href="https://webidler.gitbook.io/wiki/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <MenuButton>"Wiki"</MenuButton>
-                    </a>
-                </div>
-
-                <h1 class=" text-shadow-lg/100 shadow-gray-950 text-amber-200 text-2xl/30 xl:text-4xl font-semibold leading-none tracking-tight font-display">
-                    "Welcome, " {move || username.get()}"!"
-                </h1>
-
-                <div class="flex gap-2">
                     <MenuButton
                         on:click=move |_| {
                             open_achievements.set(!open_achievements.get_untracked());
                             open_settings.set(false);
                             open_leaderboard.set(false);
                             open_account.set(false);
+                            open_almanac.set(false);
                         }
                         title="Achievements"
                     >
@@ -181,11 +168,27 @@ pub fn UserDashboardPage() -> impl IntoView {
                             None,
                         ) />
                     </MenuButton>
+                    <WikiButton />
+                </div>
+
+                <h1 class=" text-shadow-lg/100 shadow-gray-950 text-amber-200 text-2xl/30 xl:text-4xl font-semibold leading-none tracking-tight font-display">
+                    "Welcome, " {move || username.get()}"!"
+                </h1>
+
+                <div class="flex gap-2">
+                    <MenuButton on:click=move |_| {
+                        open_leaderboard.set(!open_leaderboard.get_untracked());
+                        open_settings.set(false);
+                        open_account.set(false);
+                        open_achievements.set(false);
+                        open_almanac.set(false);
+                    }>"Leaderboard"</MenuButton>
                     <MenuButton on:click=move |_| {
                         open_account.set(!open_account.get_untracked());
                         open_leaderboard.set(false);
                         open_settings.set(false);
                         open_achievements.set(false);
+                        open_almanac.set(false);
                     }>"Account Settings"</MenuButton>
                     <MenuButtonRed on:click=move |_| sign_out()>"Sign Out"</MenuButtonRed>
                 </div>
@@ -226,6 +229,7 @@ pub fn UserDashboardPage() -> impl IntoView {
 
                             view! {
                                 <AchievementsPanel open=open_achievements user_unlocks />
+                                <AlmanacPanel open=open_almanac realm_tabs=true />
                                 <CharacterEditor
                                     open=open_character_panel
                                     user_id=user_details.user.user_id

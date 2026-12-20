@@ -15,6 +15,7 @@ use shared_chat::types::{ChatChannel, ChatMessage, UserId};
 use crate::{
     assets::img_asset,
     components::{
+        backend_client::BackendClient,
         chat::chat_context::ChatContext,
         data_context::DataContext,
         events::{EventsContext, Key, keyboard_event_key},
@@ -23,6 +24,7 @@ use crate::{
             tooltips::{ItemTooltip, item_tooltip},
         },
         ui::{
+            buttons::MenuButton,
             card::Card,
             checkbox::Checkbox,
             number::format_datetime,
@@ -30,6 +32,28 @@ use crate::{
         },
     },
 };
+
+#[component]
+pub fn ChatToggle() -> impl IntoView {
+    let chat_context: ChatContext = expect_context();
+    let backend: BackendClient = expect_context();
+    let opened = chat_context.opened;
+    let unread = move || !opened.get() && chat_context.has_unread.get();
+
+    view! {
+        <MenuButton
+            title="Chat"
+            class:hidden
+            class:xl:inline
+            disabled=Signal::derive(move || !backend.track_authenticated())
+            attr:aria-expanded=move || opened.get().to_string()
+            attr:aria-label=move || if unread() { "Open chat, new messages" } else { "Chat" }
+            on:click=move |_| opened.update(|open| *open = !*open)
+        >
+            <span class:text-amber-300=unread aria-hidden="true">"🗪"</span>
+        </MenuButton>
+    }
+}
 
 #[component]
 pub fn ChatPanel(

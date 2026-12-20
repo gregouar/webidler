@@ -157,7 +157,7 @@ pub fn roll_item_stats(
         roll_quality(item_base.min_area_level, level)
     };
 
-    let affixes = roll_base_affixes(&base_item_id, item_base);
+    let affixes = roll_base_affixes(&base_item_id, item_base, false);
     let mut modifiers = ItemModifiers {
         base_item_id,
         name: item_base.name.clone(),
@@ -323,7 +323,11 @@ fn roll_base_item<'a>(
     })
 }
 
-pub fn roll_base_affixes(base_item_id: &BaseItemId, base_item: &ItemBase) -> Vec<AffixRoll> {
+pub fn roll_base_affixes(
+    base_item_id: &BaseItemId,
+    base_item: &ItemBase,
+    max_rolls: bool,
+) -> Vec<AffixRoll> {
     base_item
         .affixes
         .iter()
@@ -339,9 +343,34 @@ pub fn roll_base_affixes(base_item_id: &BaseItemId, base_item: &ItemBase) -> Vec
             },
             base_item_id: Some(base_item_id.clone()),
             affix_id: effect_id.clone(),
-            value: roll_affix_value(),
+            value: if max_rolls { 100 } else { roll_affix_value() },
         })
         .collect()
+}
+
+pub fn perfect_roll(items_store: &ItemsStore, item_id: &BaseItemId) -> Option<ItemSpecs> {
+    let base = items_store.items.get(item_id)?;
+    let level = base
+        .upgrade_levels
+        .iter()
+        .copied()
+        .max()
+        .unwrap_or(base.min_area_level);
+    let modifiers = ItemModifiers {
+        base_item_id: item_id.clone(),
+        name: base.name.clone(),
+        rarity: base.rarity,
+        level,
+        quality: 0.0,
+        upgrade_level: 0,
+        affixes: roll_base_affixes(item_id, base, true),
+    };
+    Some(items_controller::create_item_specs(
+        items_store,
+        base,
+        modifiers,
+        Default::default(),
+    ))
 }
 
 pub fn add_affix(

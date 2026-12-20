@@ -24,6 +24,7 @@ use crate::components::{
     },
     shared::{
         achievements::{self, AchievementsPanel},
+        almanac::AlmanacPanel,
         pets::PetsPanel,
         settings::SettingsModal,
     },
@@ -126,6 +127,7 @@ pub fn GameInstance() -> impl IntoView {
                     <GameInventoryPanel open=game_context.open_inventory />
                     <EndGrindPanel />
                     <SettingsModal open=game_context.open_settings />
+                    <AlmanacPanel open=game_context.open_almanac realm=game_context.realm />
                     <AchievementsPanel
                         open=game_context.open_achievements
                         user_unlocks=game_context.user_unlocks
