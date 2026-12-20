@@ -238,7 +238,7 @@ pub fn AchievementsPanel(
                                                             if achieved.get() {
                                                                 "text-amber-200"
                                                             } else {
-                                                                "text-zinc-500"
+                                                                "text-zinc-400"
                                                             },
                                                         )
                                                     }>{achievement.name}</div>
@@ -278,7 +278,7 @@ pub fn AchievementsPanel(
                                                         {(!view_only)
                                                             .then(|| {
                                                                 view! {
-                                                                    <span class="font-semibold tracking-wide text-zinc-500">
+                                                                    <span class="font-semibold tracking-wide text-zinc-400">
                                                                         "Rewards: "
                                                                     </span>
                                                                     <span class=move || {
@@ -310,7 +310,7 @@ pub fn AchievementsPanel(
                                                                 .map(|unlocked_at| {
                                                                     view! {
                                                                         <time
-                                                                            class="shrink-0 text-right text-zinc-500"
+                                                                            class="shrink-0 text-right text-zinc-400"
                                                                             datetime=unlocked_at.to_rfc3339()
                                                                         >
                                                                             {format_local_date(unlocked_at)}

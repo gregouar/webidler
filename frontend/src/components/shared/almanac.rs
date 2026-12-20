@@ -21,6 +21,7 @@ use crate::components::{
         tooltips::item_tooltip::{item_category_str, name_color_rarity},
     },
     ui::{
+        ALink,
         card::{CardHeader, CardInset, MenuCard},
         dropdown::DropdownMenu,
         list_row::MenuListRow,
@@ -236,7 +237,7 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
     let title = if is_revealed {
         base.name.clone()
     } else {
-        "???".to_owned()
+        "???".into()
     };
     let title_color = if is_revealed {
         name_color_rarity(ItemRarity::Unique)
@@ -258,9 +259,9 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
         }
     });
     let location = if found_in_realm {
-        "Location: Placeholder Area"
+        "Placeholder Area"
     } else {
-        "Location: Unknown"
+        "Unknown"
     };
     let personal_item = discovery.and_then(|entry| entry.item_specs);
     let personally_unlocked = personal_item.is_some();
@@ -295,26 +296,30 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
                             {title}
                         </h2>
                         <div class="flex min-h-4 flex-wrap gap-x-2 text-xs text-zinc-400 xl:min-h-5 xl:text-sm">
-                            {is_revealed
-                                .then(|| {
-                                    view! {
-                                        {category
-                                            .map(|category| {
-                                                view! { <span>{item_category_str(category)}</span> }
-                                            })}
-                                        <span>"Required level " {required_level}</span>
-                                    }
+                            {category
+                                .map(|category| {
+                                    view! { <span>{item_category_str(category)}</span> }
                                 })}
                         </div>
-                        <p class="text-xs leading-tight text-zinc-300 xl:text-sm">{location}</p>
+                        <div class="flex min-h-4 flex-wrap gap-x-2 text-xs text-zinc-400 xl:min-h-5 xl:text-sm">
+                            <span>"Required level " {required_level}</span>
+                        </div>
+                        <div class="flex min-h-4 flex-wrap gap-x-2 text-xs text-zinc-400 xl:min-h-5 xl:text-sm">
+                            "Location:" <span class:text-zinc-300=is_revealed>{location}</span>
+                        </div>
                     </div>
-                    <footer class="mt-auto flex items-end justify-between gap-2 pt-2 text-xs leading-tight text-zinc-300 xl:text-sm">
+                    <footer class="mt-auto flex items-end justify-between gap-2 pt-2 text-xs leading-tight text-zinc-400 xl:text-sm">
                         <p class="min-w-0 break-words">
                             {match finder {
                                 Some(finder) => {
                                     view! {
                                         "First found by "
-                                        <span class="text-amber-200">{finder}</span>
+                                        <ALink
+                                            underline=false
+                                            href=format!("/view-character/{}", finder)
+                                        >
+                                            {finder}
+                                        </ALink>
                                     }
                                         .into_any()
                                 }

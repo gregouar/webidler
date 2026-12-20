@@ -350,11 +350,17 @@ pub fn roll_base_affixes(
 
 pub fn perfect_roll(items_store: &ItemsStore, item_id: &BaseItemId) -> Option<ItemSpecs> {
     let base = items_store.items.get(item_id)?;
+    let level = base
+        .upgrade_levels
+        .iter()
+        .copied()
+        .max()
+        .unwrap_or(base.min_area_level);
     let modifiers = ItemModifiers {
         base_item_id: item_id.clone(),
         name: base.name.clone(),
         rarity: base.rarity,
-        level: base.min_area_level,
+        level,
         quality: 0.0,
         upgrade_level: 0,
         affixes: roll_base_affixes(item_id, base, true),
