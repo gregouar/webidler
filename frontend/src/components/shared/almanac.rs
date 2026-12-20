@@ -8,6 +8,7 @@ use shared::{
         user::UserUnlocks,
     },
     http::server::{ItemUniqueCollection, RealmUniqueDiscovery, RealmUniquesCollection},
+    types::ItemName,
 };
 use strum::IntoEnumIterator;
 
@@ -17,13 +18,14 @@ use crate::components::{
     shared::{
         inventory::loot_filter_category_to_str,
         item_card::{ItemCard, ItemCardFrame, MysteriousItemCard},
+        item_filters::item_name_options_from_names,
         realm_tabs::RealmTabs,
         tooltips::item_tooltip::{item_category_str, name_color_rarity},
     },
     ui::{
         ALink,
         card::{CardHeader, CardInset, MenuCard},
-        dropdown::DropdownMenu,
+        dropdown::{DropdownMenu, SearchableDropdownMenu},
         list_row::MenuListRow,
         menu_panel::MenuPanel,
         number::format_datetime,
@@ -41,6 +43,7 @@ pub fn AlmanacPanel(
     let selected_realm = RwSignal::new(None::<Realm>);
     let active_realm = Signal::derive(move || selected_realm.get().unwrap_or_else(|| realm.get()));
     let category = RwSignal::new(None::<ItemCategory>);
+    let item_name = RwSignal::new(None::<ItemName>);
     let category_options = StoredValue::new(
         std::iter::once(None)
             .chain(
@@ -69,6 +72,33 @@ pub fn AlmanacPanel(
             Some(response)
         }
     });
+    let name_options = Memo::new(move |_| {
+        let response = collection_unlocks.read();
+        let Some(Some(Ok((user_unlocks, realm_discoveries)))) = &*response else {
+            return item_name_options_from_names(std::iter::empty());
+        };
+        let realm = active_realm.get();
+        let personal = user_unlocks.uniques_collection.get(&realm);
+        let realm_firsts = realm_discoveries.get(&realm);
+        let category = category.get();
+        item_name_options_from_names(
+            data_context
+                .item_uniques_collection
+                .read()
+                .iter()
+                .filter(|(id, item)| {
+                    matches_almanac_category(item, category)
+                        && (personal.is_some_and(|items| items.contains_key(*id))
+                            || realm_firsts.is_some_and(|items| items.contains_key(*id)))
+                })
+                .map(|(_, item)| item.item_specs.modifiers.name.clone()),
+        )
+    });
+    Effect::new(move || {
+        if !name_options.read().contains_key(&item_name.get()) {
+            item_name.set(None);
+        }
+    });
     let progress = Memo::new(move |_| {
         let response = collection_unlocks.read();
         let Some(Some(Ok((user_unlocks, _)))) = &*response else {
@@ -93,15 +123,21 @@ pub fn AlmanacPanel(
         <MenuPanel open w_full=false>
             <MenuCard class="h-full w-[92vw] max-w-5xl">
                 <CardHeader title="Almanac" on_close=move || open.set(false)>
-                    <div class="ml-2 xl:ml-4">
+                    <div class="mx-2 flex min-w-0 flex-1 flex-wrap items-center gap-1 xl:mx-4 xl:gap-2">
                         <DropdownMenu
                             id="almanac-category"
                             options=category_options.get_value()
                             chosen_option=category
                             width_class="min-w-0 w-28 sm:w-48"
                         />
+                        {move || view! {
+                            <SearchableDropdownMenu
+                                options=name_options.get()
+                                chosen_option=item_name
+                                width_class="min-w-0 w-32 sm:w-56"
+                            />
+                        }}
                     </div>
-                    <div class="flex-1" />
                     <div class="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-zinc-400 text-shadow-md shadow-gray-950 xl:text-base">
                         {move || {
                             progress
@@ -129,7 +165,13 @@ pub fn AlmanacPanel(
                             match collection_unlocks.await {
                                 Some(Ok((user_unlocks, realm_discoveries))) => {
                                     view! {
-                                        <AlmanacEntries user_unlocks realm_discoveries realm=active_realm category />
+                                        <AlmanacEntries
+                                            user_unlocks
+                                            realm_discoveries
+                                            realm=active_realm
+                                            category
+                                            item_name
+                                        />
                                     }
                                         .into_any()
                                 }
@@ -157,18 +199,22 @@ fn AlmanacEntries(
     realm_discoveries: Arc<RealmUniquesCollection>,
     realm: Signal<Realm>,
     category: RwSignal<Option<ItemCategory>>,
+    item_name: RwSignal<Option<ItemName>>,
 ) -> impl IntoView {
     let data_context = expect_context::<DataContext>();
     let unlocks = StoredValue::new((user_unlocks, realm_discoveries));
     let items = Memo::new(move |_| {
         let category = category.get();
+        let item_name = item_name.read();
         let mut items: Vec<_> = data_context
             .item_uniques_collection
             .read()
             .iter()
             .filter(|(_, item)| {
-                is_almanac_item(item)
-                    && category.is_none_or(|category| item.item_specs.categories.contains(category))
+                matches_almanac_category(item, category)
+                    && item_name
+                        .as_ref()
+                        .is_none_or(|name| name.as_str() == item.item_specs.modifiers.name.as_str())
             })
             .map(|(id, item)| (id.clone(), Arc::clone(item)))
             .collect();
@@ -187,7 +233,7 @@ fn AlmanacEntries(
 
     view! {
         <Show when=move || items.read().is_empty()>
-            <p role="status">"No unique items in this category."</p>
+            <p role="status">"No unique items match these filters."</p>
         </Show>
         <div class="grid grid-cols-1 items-stretch gap-2 md:grid-cols-2 xl:gap-3">
             <For
@@ -195,15 +241,23 @@ fn AlmanacEntries(
                     let realm = realm.get();
                     items.get().into_iter().map(move |(id, item)| (realm, id, item))
                 }
-                key=|(realm, id, _): &(Realm, BaseItemId, Arc<ItemUniqueCollection>)| (*realm, id.clone())
+                key=|(realm, id, _): &(Realm, BaseItemId, Arc<ItemUniqueCollection>)| (
+                    *realm,
+                    id.clone(),
+                )
                 children=move |(realm, id, item)| {
-                    let (personally_unlocked, realm_first) = unlocks.with_value(|(user_unlocks, realm_discoveries)| {
-                        let personally_unlocked = user_unlocks.uniques_collection
-                            .get(&realm).is_some_and(|items| items.contains_key(&id));
-                        let realm_first = realm_discoveries
-                            .get(&realm).and_then(|items| items.get(&id)).cloned();
-                        (personally_unlocked, realm_first)
-                    });
+                    let (personally_unlocked, realm_first) = unlocks
+                        .with_value(|(user_unlocks, realm_discoveries)| {
+                            let personally_unlocked = user_unlocks
+                                .uniques_collection
+                                .get(&realm)
+                                .is_some_and(|items| items.contains_key(&id));
+                            let realm_first = realm_discoveries
+                                .get(&realm)
+                                .and_then(|items| items.get(&id))
+                                .cloned();
+                            (personally_unlocked, realm_first)
+                        });
                     view! { <AlmanacEntry item personally_unlocked realm_first /> }
                 }
             />
@@ -220,6 +274,11 @@ fn excluded_category(category: ItemCategory) -> bool {
 
 fn is_almanac_item(item: &ItemUniqueCollection) -> bool {
     !item.item_specs.categories.iter().any(excluded_category)
+}
+
+fn matches_almanac_category(item: &ItemUniqueCollection, category: Option<ItemCategory>) -> bool {
+    is_almanac_item(item)
+        && category.is_none_or(|category| item.item_specs.categories.contains(category))
 }
 
 fn entry_category(item_specs: &ItemSpecs) -> Option<ItemCategory> {
@@ -266,18 +325,21 @@ fn AlmanacEntry(
             data_context
                 .areas_specs
                 .with_untracked(|areas| areas.get(area_id).map(|area| area.name.clone()))
-        })
-        .unwrap_or_else(|| "Unknown".into());
+        });
+    let (location_type, location) = match location {
+        Some(location) if item.unique_area => ("Unique Edict:", location),
+        Some(location) => ("Favorite Grind:", location),
+        None => ("Location:", "Unknown".into()),
+    };
     let personal_item = personally_unlocked.then(|| Arc::new(item.item_specs.clone()));
 
     view! {
-        <MenuListRow class="h-full min-h-32 min-w-0" class:brightness-50=!found_in_realm>
+        <MenuListRow class="h-full min-h-32 min-w-0" class:brightness-50=!is_revealed>
             <article class="flex h-full min-h-32 gap-3 p-2 text-left xl:p-3">
                 <div class="w-16 shrink-0 self-start xl:w-24">
                     {match personal_item {
                         Some(item) => {
-                            view! { <ItemCard item_specs=item keyboard_focus=true /> }
-                                .into_any()
+                            view! { <ItemCard item_specs=item keyboard_focus=true /> }.into_any()
                         }
                         None => {
                             view! {
@@ -309,7 +371,13 @@ fn AlmanacEntry(
                             <span>"Required level " {required_level}</span>
                         </div>
                         <div class="flex min-h-4 flex-wrap gap-x-2 text-xs text-zinc-400 xl:min-h-5 xl:text-sm">
-                            "Location:" <span class:text-zinc-300=is_revealed>{location}</span>
+                            {is_revealed
+                                .then(|| {
+                                    view! {
+                                        {location_type}
+                                        <span class:text-zinc-300=is_revealed>{location}</span>
+                                    }
+                                })}
                         </div>
                     </div>
                     <footer class="mt-auto flex items-end justify-between gap-2 pt-2 text-xs leading-tight text-zinc-400 xl:text-sm">

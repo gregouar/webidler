@@ -21,10 +21,7 @@ use shared::{
 };
 
 use crate::game::{
-    data::{
-        items_store::{self, ItemsStore},
-        master_store::{AreaBlueprintStore, LootTablesStore},
-    },
+    data::{area::AreaBlueprint, items_store::ItemsStore, master_store::AreaBlueprintStore},
     systems::loot_generator::perfect_roll,
 };
 
@@ -344,25 +341,51 @@ fn compute_upgrade_affix(base: &ItemBase, item_modifiers: &ItemModifiers) -> Opt
 
 pub fn generate_uniques_collection(
     items_store: &ItemsStore,
-    loot_tables_store: &LootTablesStore,
     area_blueprints_store: &AreaBlueprintStore,
 ) -> HashMap<BaseItemId, ItemUniqueCollection> {
     items_store
         .items
         .iter()
-        .filter(|(_, item_specs)| item_specs.rarity == ItemRarity::Unique)
-        .filter_map(|(item_id, item_specs)| {
-            let mut area_id = None;
-            for (area_id, area_specs) in area_blueprints_store.iter() {}
+        .filter(|(_, item_base)| item_base.rarity == ItemRarity::Unique)
+        .filter_map(|(item_id, _)| {
+            let (area_id, unique_area) = area_blueprints_store
+                .iter()
+                .filter_map(|(area_id, area)| {
+                    compute_loot_score(area, item_id).map(|score| (area_id, area, score))
+                })
+                .max_by(|(left_id, _, left_score), (right_id, _, right_score)| {
+                    left_score
+                        .cmp(right_score)
+                        .then_with(|| right_id.cmp(left_id))
+                })
+                .map_or((None, false), |(area_id, area, _)| {
+                    (Some(area_id.clone()), area.specs.hidden)
+                });
+
             perfect_roll(items_store, item_id).map(|item_specs| {
                 (
                     item_id.clone(),
                     ItemUniqueCollection {
                         item_specs,
                         area_id,
+                        boss_only: false,
+                        unique_area,
                     },
                 )
             })
         })
         .collect()
+}
+
+fn compute_loot_score(area_blueprint: &AreaBlueprint, item_id: &BaseItemId) -> Option<(bool, u64)> {
+    let score = area_blueprint
+        .loot_table
+        .entries
+        .iter()
+        .chain(area_blueprint.loot_table_area.entries.iter())
+        .filter(|loot_entry| loot_entry.item_id == *item_id)
+        .map(|loot_entry| loot_entry.weight)
+        .sum();
+
+    (score > 0).then_some((!area_blueprint.specs.hidden, score))
 }

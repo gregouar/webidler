@@ -203,6 +203,10 @@ pub struct GetMasterDataResponse {
 pub struct ItemUniqueCollection {
     pub item_specs: ItemSpecs,
     pub area_id: Option<String>,
+    #[serde(default)]
+    pub unique_area: bool,
+    #[serde(default)]
+    pub boss_only: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
