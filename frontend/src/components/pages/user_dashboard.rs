@@ -20,7 +20,7 @@ use crate::{
     components::{
         accessibility::AccessibilityContext,
         backend_client::BackendClient,
-        chat::{chat_context::ChatContext, chat_panel::ChatPanel},
+        chat::chat_panel::{ChatPanel, ChatToggle},
         data_context::DataContext,
         icons::header_icons::{AchievementsIcon, AlmanacIcon},
         settings::SettingsContext,
@@ -128,8 +128,6 @@ pub fn UserDashboardPage() -> impl IntoView {
 
     let user_unlocks = RwSignal::new(Default::default());
 
-    let chat_context: ChatContext = expect_context();
-
     view! {
         <main class="my-0 mx-auto w-full text-center overflow-x-hidden flex flex-col min-h-screen">
             <BaseHeaderMenu>
@@ -141,15 +139,7 @@ pub fn UserDashboardPage() -> impl IntoView {
                         open_achievements.set(false);
                         open_almanac.set(false);
                     }>"⚙"</MenuButton>
-                    <MenuButton
-                        class:hidden
-                        class:xl:inline
-                        on:click=move |_| {
-                            chat_context.opened.set(!chat_context.opened.get_untracked())
-                        }
-                    >
-                        "🗪"
-                    </MenuButton>
+                    <ChatToggle />
                     <MenuButton on:click=move |_| {
                         open_leaderboard.set(!open_leaderboard.get_untracked());
                         open_settings.set(false);

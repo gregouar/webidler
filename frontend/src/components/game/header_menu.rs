@@ -1,7 +1,7 @@
 use leptos::{html::*, prelude::*};
 
 use crate::components::{
-    chat::chat_context::ChatContext,
+    chat::chat_panel::ChatToggle,
     events::{EventsContext, Key},
     game::websocket::WebsocketContext,
     icons::header_icons::{
@@ -26,7 +26,6 @@ use super::GameContext;
 #[component]
 pub fn HeaderMenu() -> impl IntoView {
     let game_context: GameContext = expect_context();
-    let chat_context: ChatContext = expect_context();
     let events_context: EventsContext = expect_context();
 
     let inventory_tip_triggered = RwSignal::new(false);
@@ -202,15 +201,7 @@ pub fn HeaderMenu() -> impl IntoView {
                 <MenuButton on:click=move |_| {
                     game_context.open_settings.set(!game_context.open_settings.get_untracked())
                 }>"⚙"</MenuButton>
-                <MenuButton
-                    class:hidden
-                    class:xl:inline
-                    on:click=move |_| {
-                        chat_context.opened.set(!chat_context.opened.get_untracked())
-                    }
-                >
-                    "🗪"
-                </MenuButton>
+                <ChatToggle />
                 <MenuButton
                     title="Almanac"
                     on:click=move |_| switch_panel(game_context.open_almanac)

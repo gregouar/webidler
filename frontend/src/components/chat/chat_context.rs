@@ -44,6 +44,7 @@ pub struct ChatContext {
     pub set_pinned: WriteSignal<Option<bool>>,
     pub minimized: RwSignal<bool>,
     pub opened: RwSignal<bool>,
+    pub(super) has_unread: RwSignal<bool>,
     pub selected_channels: RwSignal<HashSet<ChatChannel>>,
     pub write_channel: RwSignal<ChatChannel>,
     pub linked_item: RwSignal<Option<Arc<ItemSpecs>>>,
@@ -61,6 +62,12 @@ impl ChatContext {
 pub fn ChatProvider(url: String, children: Children) -> impl IntoView {
     let accessibility_context: AccessibilityContext = expect_context();
     let opened = RwSignal::new(!accessibility_context.is_on_mobile());
+    let has_unread = RwSignal::new(false);
+    Effect::new(move || {
+        if opened.get() {
+            has_unread.set(false);
+        }
+    });
     let (stored_pinned, set_pinned, _) =
         use_local_storage::<Option<bool>, JsonSerdeCodec>("chat_pinned");
 
@@ -117,13 +124,15 @@ pub fn ChatProvider(url: String, children: Children) -> impl IntoView {
             if is_auth
                 && state != ConnectionReadyState::Open
                 && state != ConnectionReadyState::Connecting
-                && opened.get()
             {
                 open();
             }
 
-            if !is_auth && state == ConnectionReadyState::Open {
-                close();
+            if !is_auth {
+                has_unread.set(false);
+                if state == ConnectionReadyState::Open {
+                    close();
+                }
             }
         }
     });
@@ -191,6 +200,7 @@ pub fn ChatProvider(url: String, children: Children) -> impl IntoView {
         // TODO: Store in storage
         minimized: RwSignal::new(true),
         opened,
+        has_unread,
         selected_channels: RwSignal::new(HashSet::from([
             ChatChannel::Global,
             ChatChannel::Trade,
@@ -237,7 +247,11 @@ fn handle_message(chat_context: &ChatContext, message: ServerChatMessage) -> Con
                 return ControlFlow::Break(());
             }
         }
-        ServerChatMessage::Broadcast(m) => push_message(chat_context, *m),
+        ServerChatMessage::Broadcast(m) => {
+            if push_message(chat_context, *m) && !chat_context.opened.get_untracked() {
+                chat_context.has_unread.set(true);
+            }
+        }
         ServerChatMessage::WhisperFeedback(m) => {
             // TODO: Local users map
             if let Some(username) = m.target_username
@@ -260,14 +274,14 @@ fn handle_message(chat_context: &ChatContext, message: ServerChatMessage) -> Con
     ControlFlow::Continue(())
 }
 
-fn push_message(chat_context: &ChatContext, message: ChatMessage) {
-    merge_messages(chat_context, std::iter::once(message));
+fn push_message(chat_context: &ChatContext, message: ChatMessage) -> bool {
+    merge_messages(chat_context, std::iter::once(message))
 }
 
 fn merge_messages(
     chat_context: &ChatContext,
     incoming_messages: impl IntoIterator<Item = ChatMessage>,
-) {
+) -> bool {
     let mut messages = chat_context.messages.read_untracked().clone();
     let mut changed = false;
 
@@ -298,6 +312,7 @@ fn merge_messages(
             .set(normalize_messages(messages, CHAT_HISTORY_CAPACITY));
         persist_messages(chat_context);
     }
+    changed
 }
 
 fn normalize_messages(mut messages: Vec<ChatMessage>, capacity: usize) -> Vec<ChatMessage> {

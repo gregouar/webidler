@@ -8,7 +8,7 @@ use shared::http::server::GetCharacterDetailsResponse;
 
 use crate::components::{
     backend_client::BackendClient,
-    chat::chat_context::ChatContext,
+    chat::chat_panel::ChatToggle,
     data_context::DataContext,
     icons::header_icons::{AchievementsIcon, InventoryIcon, PassivesIcon, SkillsIcon, TempleIcon},
     shared::{
@@ -156,8 +156,6 @@ pub fn ViewCharacterPage() -> impl IntoView {
 #[component]
 pub fn HeaderMenu() -> impl IntoView {
     let town_context: TownContext = expect_context();
-    let chat_context: ChatContext = expect_context();
-    let backend = expect_context::<BackendClient>();
 
     let gems = Signal::derive(move || town_context.character.read().resource_gems.get());
     let shards = Signal::derive(move || town_context.character.read().resource_shards.get());
@@ -187,16 +185,7 @@ pub fn HeaderMenu() -> impl IntoView {
                 <MenuButton on:click=move |_| {
                     town_context.open_settings.set(!town_context.open_settings.get_untracked());
                 }>"⚙"</MenuButton>
-                <MenuButton
-                    class:hidden
-                    class:xl:inline
-                    on:click=move |_| {
-                        chat_context.opened.set(!chat_context.opened.get_untracked())
-                    }
-                    disabled=Signal::derive(move || !backend.is_authenticated())
-                >
-                    "🗪"
-                </MenuButton>
+                <ChatToggle />
                 <WikiButton />
             </div>
             <div class="flex-1 flex justify-around items-center">

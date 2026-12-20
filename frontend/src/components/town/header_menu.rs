@@ -2,7 +2,7 @@ use leptos::{html::*, prelude::*};
 use shared::data::{passive::PassiveNodeId, temple::BenedictionEffect};
 
 use crate::components::{
-    chat::chat_context::ChatContext,
+    chat::chat_panel::ChatToggle,
     data_context::DataContext,
     events::{EventsContext, Key},
     icons::header_icons::{
@@ -30,7 +30,6 @@ const LUCKY_START_NODE_ID: PassiveNodeId = uuid::uuid!("853715cd-ce16-4b22-96cb-
 pub fn HeaderMenu() -> impl IntoView {
     let town_context: TownContext = expect_context();
     let data_context: DataContext = expect_context();
-    let chat_context: ChatContext = expect_context();
     let events_context: EventsContext = expect_context();
 
     let show_ascension_tutorial = Signal::derive(move || {
@@ -218,15 +217,7 @@ pub fn HeaderMenu() -> impl IntoView {
                 <MenuButton on:click=move |_| {
                     town_context.open_settings.set(!town_context.open_settings.get_untracked())
                 }>"⚙"</MenuButton>
-                <MenuButton
-                    class:hidden
-                    class:xl:inline
-                    on:click=move |_| {
-                        chat_context.opened.set(!chat_context.opened.get_untracked())
-                    }
-                >
-                    "🗪"
-                </MenuButton>
+                <ChatToggle />
                 <MenuButton
                     title="Almanac"
                     on:click=move |_| switch_panel(town_context.open_almanac)
