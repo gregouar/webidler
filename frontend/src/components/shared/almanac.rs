@@ -252,7 +252,7 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
         let date = format_datetime(first.unlocked_at);
         let datetime = first.unlocked_at.to_rfc3339();
         view! {
-            <time class="text-zinc-400" datetime=datetime>
+            <time class="max-w-1/2 shrink-0 break-words text-right text-zinc-400" datetime=datetime>
                 {date}
             </time>
         }
@@ -266,9 +266,9 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
     let personally_unlocked = personal_item.is_some();
 
     view! {
-        <MenuListRow class="h-full min-w-0  min-h-32" class:brightness-50=!found_in_realm>
-            <article class="flex h-full items-start gap-3 p-2 text-left xl:p-3">
-                <div class="w-16 shrink-0 xl:w-24">
+        <MenuListRow class="h-full min-h-32 min-w-0" class:brightness-50=!found_in_realm>
+            <article class="flex h-full min-h-32 gap-3 p-2 text-left xl:p-3">
+                <div class="w-16 shrink-0 self-start xl:w-24">
                     {match personal_item {
                         Some(item) => {
                             view! { <ItemCard item_specs=Arc::new(item) keyboard_focus=true /> }
@@ -284,7 +284,7 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
                         }
                     }}
                 </div>
-                <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+                <div class="flex min-w-0 flex-1 flex-col">
                     <div class="min-w-0">
                         <h2
                             class=format!(
@@ -306,9 +306,10 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
                                     }
                                 })}
                         </div>
+                        <p class="text-xs leading-tight text-zinc-300 xl:text-sm">{location}</p>
                     </div>
-                    <div class="flex flex-col gap-0.5 text-xs leading-tight text-zinc-300 xl:text-sm">
-                        <p class="break-words">
+                    <footer class="mt-auto flex items-end justify-between gap-2 pt-2 text-xs leading-tight text-zinc-300 xl:text-sm">
+                        <p class="min-w-0 break-words">
                             {match finder {
                                 Some(finder) => {
                                     view! {
@@ -320,9 +321,8 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
                                 None => view! { "Not yet discovered" }.into_any(),
                             }}
                         </p>
-                        <div class="min-h-4 xl:min-h-5">{discovered_at}</div>
-                        <p>{location}</p>
-                    </div>
+                        {discovered_at}
+                    </footer>
                 </div>
             </article>
         </MenuListRow>
