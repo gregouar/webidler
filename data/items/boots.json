@@ -352,8 +352,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -515,7 +515,6 @@
               "crit_damage": 0.0,
               "unblockable": true,
               "armor_penetration": 100.0,
-              "item_slot": null,
               "block_bypass": 0.0
             },
             "ignore_stat_effects": [
@@ -568,8 +567,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -700,8 +699,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -723,8 +722,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -746,8 +745,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -769,8 +768,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -792,8 +791,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -999,8 +998,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1180,15 +1179,15 @@
             },
             "ApplyStatus": {
               "status_id": "drake_voyage",
-              "value": 1.0,
+              "value": 100.0,
               "value_factor": 1.0,
               "stacks": 1,
               "duration": null,
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1372,8 +1371,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -1610,8 +1609,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
