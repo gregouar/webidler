@@ -139,7 +139,7 @@
         ]
     },
     "drake_voyage"      : {
-        "name"      : "Zael's Voyage Blessing",
+        "name"      : "Zael's Voyage",
         "icon"      : "statuses/dragon_spiral.svg",
         "debuff"    : false,
         "tags"      : ["Blessing", "Elemental"],
@@ -162,7 +162,7 @@
                     "debuff"  : false
                 },
                 "value"       : 200,
-                "modifier"    : "Flat"
+                "modifier"    : "Percent"
             }
         ]
     },
