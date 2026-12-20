@@ -99,6 +99,7 @@ pub async fn get_master_data(
         item_bases: master_store.items_store.items.clone().into_iter().collect(),
         item_affixes: master_store.items_store.affixes_table.clone(),
         item_uniques_collection: items_controller::generate_uniques_collection(
+            &master_store.loot_tables_store,
             &master_store.items_store,
             &master_store.area_blueprints_store,
         ),

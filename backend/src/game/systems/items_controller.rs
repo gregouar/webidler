@@ -21,7 +21,11 @@ use shared::{
 };
 
 use crate::game::{
-    data::{area::AreaBlueprint, items_store::ItemsStore, master_store::AreaBlueprintStore},
+    data::{
+        area::AreaBlueprint,
+        items_store::ItemsStore,
+        master_store::{AreaBlueprintStore, LootTablesStore},
+    },
     systems::loot_generator::perfect_roll,
 };
 
@@ -340,6 +344,7 @@ fn compute_upgrade_affix(base: &ItemBase, item_modifiers: &ItemModifiers) -> Opt
 }
 
 pub fn generate_uniques_collection(
+    loot_tables_store: &LootTablesStore,
     items_store: &ItemsStore,
     area_blueprints_store: &AreaBlueprintStore,
 ) -> HashMap<BaseItemId, ItemUniqueCollection> {
@@ -351,7 +356,8 @@ pub fn generate_uniques_collection(
             let (area_id, unique_area) = area_blueprints_store
                 .iter()
                 .filter_map(|(area_id, area)| {
-                    compute_loot_score(area, item_id).map(|score| (area_id, area, score))
+                    compute_loot_score(loot_tables_store, items_store, area_id, area, item_id)
+                        .map(|score| (area_id, area, score))
                 })
                 .max_by(|(left_id, _, left_score), (right_id, _, right_score)| {
                     left_score
@@ -377,8 +383,14 @@ pub fn generate_uniques_collection(
         .collect()
 }
 
-fn compute_loot_score(area_blueprint: &AreaBlueprint, item_id: &BaseItemId) -> Option<(bool, u64)> {
-    let score = area_blueprint
+fn compute_loot_score(
+    loot_tables_store: &LootTablesStore,
+    items_store: &ItemsStore,
+    area_id: &String,
+    area_blueprint: &AreaBlueprint,
+    item_id: &BaseItemId,
+) -> Option<(bool, u64)> {
+    let mut score = area_blueprint
         .loot_table
         .entries
         .iter()
@@ -386,6 +398,31 @@ fn compute_loot_score(area_blueprint: &AreaBlueprint, item_id: &BaseItemId) -> O
         .filter(|loot_entry| loot_entry.item_id == *item_id)
         .map(|loot_entry| loot_entry.weight)
         .sum();
+
+    // This is highly inefficient, but it's only once then cached so who cares
+    for reward_loot_table in items_store
+        .items
+        .values()
+        .filter_map(|item_base| item_base.map_specs.as_ref())
+        .filter(|map_specs| {
+            map_specs
+                .replace_area_id
+                .as_ref()
+                .is_some_and(|replace_area_id| replace_area_id == area_id)
+        })
+        .filter_map(|map_specs| map_specs.reward_loot_table.as_ref())
+    {
+        let Some(reward_loot_table) = loot_tables_store.get(reward_loot_table) else {
+            continue;
+        };
+
+        score += reward_loot_table
+            .entries
+            .iter()
+            .filter(|loot_entry| loot_entry.item_id == *item_id)
+            .map(|loot_entry| loot_entry.weight)
+            .sum::<u64>();
+    }
 
     (score > 0).then_some((!area_blueprint.specs.hidden, score))
 }
