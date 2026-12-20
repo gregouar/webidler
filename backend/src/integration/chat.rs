@@ -83,7 +83,7 @@ impl ChatIntegration {
                     chat_realm_label(realm),
                     item_specs.modifiers.name,
                 ),
-                Some(&item_specs),
+                Some(item_specs),
             )
             .await
         {
