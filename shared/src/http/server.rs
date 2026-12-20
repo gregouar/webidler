@@ -75,22 +75,12 @@ pub struct NewsResponse {
 
 // Users
 
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct UniqueDiscovery {
-    pub item_id: BaseItemId,
-    pub realm_first: Option<RealmUniqueDiscovery>,
-    pub item_specs: Option<ItemSpecs>,
-}
+pub type RealmUniquesCollection = HashMap<Realm, HashMap<BaseItemId, RealmUniqueDiscovery>>;
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct RealmUniqueDiscovery {
     pub character_name: String,
     pub unlocked_at: DateTime<Utc>,
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct GetUniquesCollectionResponse {
-    pub discoveries: Vec<UniqueDiscovery>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
@@ -206,6 +196,13 @@ pub struct GetMasterDataResponse {
     pub benedictions_specs: IndexMap<String, BenedictionsCategory>,
     pub item_bases: HashMap<BaseItemId, ItemBase>,
     pub item_affixes: HashMap<String, ItemAffixBlueprint>,
+    pub item_uniques_collection: HashMap<BaseItemId, ItemUniqueCollection>,
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
+pub struct ItemUniqueCollection {
+    pub item_specs: ItemSpecs,
+    pub area_id: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]

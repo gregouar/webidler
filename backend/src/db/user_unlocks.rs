@@ -8,7 +8,7 @@ use shared::{
         realms::Realm,
         user::{UniquesCollection, UserCharacterId, UserId, UserUnlocks},
     },
-    http::server::RealmUniqueDiscovery,
+    http::server::{RealmUniqueDiscovery, RealmUniquesCollection},
 };
 
 use crate::{
@@ -198,27 +198,23 @@ pub async fn read_uniques_collection<'c>(
 
 pub async fn read_realm_uniques_collection(
     db_pool: &DbPool,
-    realm: Realm,
-) -> Result<HashMap<BaseItemId, RealmUniqueDiscovery>, sqlx::Error> {
-    let realm_id = realm.realm_id();
+) -> Result<RealmUniquesCollection, sqlx::Error> {
     Ok(sqlx::query!(
-        r#"SELECT r.item_id, c.character_name, r.unlocked_at AS "unlocked_at: UtcDateTime"
+        r#"SELECT r.realm_id, r.item_id, c.character_name, r.unlocked_at AS "unlocked_at: UtcDateTime"
          FROM realm_uniques_collection r
-         JOIN characters c ON c.character_id = r.character_id
-         WHERE r.realm_id = $1"#,
-        realm_id,
+         JOIN characters c ON c.character_id = r.character_id"#,
     )
     .fetch_all(db_pool)
     .await?
     .into_iter()
-    .map(|row| {
-        (
+    .fold(RealmUniquesCollection::new(), |mut collection, row| {
+        collection.entry(Realm::from(&row.realm_id)).or_default().insert(
             row.item_id.into(),
             RealmUniqueDiscovery {
                 character_name: row.character_name,
                 unlocked_at: row.unlocked_at.into(),
             },
-        )
-    })
-    .collect())
+        );
+        collection
+    }))
 }

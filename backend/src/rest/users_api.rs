@@ -25,19 +25,17 @@ use shared::{
         },
         server::{
             DeleteAccountResponse, ForgotPasswordResponse, GetAccountUserUnlocksResponse,
-            GetDiscordInviteResponse, GetUniquesCollectionResponse, GetUserDetailsResponse,
-            ResetPasswordResponse, SignInResponse, SignUpResponse, UniqueDiscovery,
-            UpdateAccountResponse,
+            GetDiscordInviteResponse, GetUserDetailsResponse, ResetPasswordResponse,
+            SignInResponse, SignUpResponse, UpdateAccountResponse,
         },
     },
 };
 
 use crate::{
-    app_state::{AppSettings, AppState, MasterStore},
+    app_state::{AppSettings, AppState},
     auth::{self, User},
     db::{self, users::UserUpdate},
     email::EmailService,
-    game::systems::loot_generator,
     integration::discord::DiscordIntegration,
 };
 
@@ -47,10 +45,6 @@ pub fn routes(app_state: AppState) -> Router<AppState> {
     let auth_routes = Router::new()
         .route("/account/me", get(get_me))
         .route("/account/user-unlocks", get(get_account_user_unlocks))
-        .route(
-            "/account/uniques-collection/{realm}",
-            get(get_uniques_collection),
-        )
         .route("/account/update", post(post_update_account))
         .route("/account/{user_id}", delete(delete_account))
         .route("/discord", get(get_discord_invite))
@@ -76,36 +70,6 @@ async fn get_account_user_unlocks(
     Ok(Json(GetAccountUserUnlocksResponse {
         user_unlocks: db::user_unlocks::load_user_unlocks(&db_pool, &user.user_id).await?,
     }))
-}
-
-async fn get_uniques_collection(
-    State(db_pool): State<db::DbPool>,
-    State(master_store): State<MasterStore>,
-    Extension(user): Extension<User>,
-    Path(realm): Path<Realm>,
-) -> Result<Json<GetUniquesCollectionResponse>, AppError> {
-    let (mut realm_discoveries, mut personal_collection) = tokio::try_join!(
-        db::user_unlocks::read_realm_uniques_collection(&db_pool, realm),
-        db::user_unlocks::read_uniques_collection(&db_pool, &user.user_id),
-    )?;
-    let mut discoveries = Vec::new();
-    for (item_id, _) in personal_collection.remove(&realm).unwrap_or_default() {
-        let realm_first = realm_discoveries.remove(&item_id);
-        let item_specs = loot_generator::perfect_roll(&master_store.items_store, &item_id);
-        discoveries.push(UniqueDiscovery {
-            item_id,
-            realm_first,
-            item_specs,
-        });
-    }
-    discoveries.extend(realm_discoveries.into_iter().map(|(item_id, realm_first)| {
-        UniqueDiscovery {
-            item_id,
-            realm_first: Some(realm_first),
-            item_specs: None,
-        }
-    }));
-    Ok(Json(GetUniquesCollectionResponse { discoveries }))
 }
 
 async fn post_sign_up(

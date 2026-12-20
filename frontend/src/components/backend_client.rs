@@ -31,10 +31,10 @@ use shared::{
             ForgeSacrificeResponse, ForgeTemperResponse, ForgeUpgradeResponse,
             ForgotPasswordResponse, GambleItemResponse, GetAccountUserUnlocksResponse,
             GetCharacterDetailsResponse, GetDiscordInviteResponse, GetMarketStashItemsResponse,
-            GetMasterDataResponse, GetStashItemsResponse, GetUniquesCollectionResponse,
-            GetUserCharactersResponse, GetUserDetailsResponse, InventoryDeleteResponse,
-            InventoryEquipResponse, InventorySortResponse, InventoryUnequipResponse,
-            LeaderboardResponse, NewsResponse, PlayersCountResponse, ReconcileAchievementsResponse,
+            GetMasterDataResponse, GetStashItemsResponse, GetUserCharactersResponse,
+            GetUserDetailsResponse, InventoryDeleteResponse, InventoryEquipResponse,
+            InventorySortResponse, InventoryUnequipResponse, LeaderboardResponse, NewsResponse,
+            PlayersCountResponse, RealmUniquesCollection, ReconcileAchievementsResponse,
             RejectMarketItemResponse, ResetPasswordResponse, SaveFavoriteSkillsResponse,
             SavePassivesResponse, SaveSkillMasteryUpgradesResponse, SellMarketItemResponse,
             SignInResponse, SignUpResponse, SocketPassiveResponse, StoreStashItemResponse,
@@ -255,12 +255,10 @@ impl BackendClient {
         self.get_auth("account/user-unlocks").await
     }
 
-    pub async fn get_uniques_collection(
+    pub async fn get_realm_uniques_collection(
         &self,
-        realm: Realm,
-    ) -> Result<GetUniquesCollectionResponse, BackendError> {
-        self.get_auth(&format!("account/uniques-collection/{}", realm.realm_id()))
-            .await
+    ) -> Result<RealmUniquesCollection, BackendError> {
+        self.get_auth("game/realm-uniques-collection").await
     }
 
     pub async fn post_reconcile_achievements(

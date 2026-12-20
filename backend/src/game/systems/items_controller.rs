@@ -1,8 +1,13 @@
+use std::collections::HashMap;
+
 use shared::{
     constants::{MAX_POWER_SHARD_LEVEL_BASE, POWER_SHARD_LEVELS_NEEDED},
     data::{
         area::AreaLevel,
-        item::{ArmorSpecs, ItemBase, ItemModifiers, ItemRarity, ItemSpecs, MapSpecs, WeaponSpecs},
+        item::{
+            ArmorSpecs, BaseItemId, ItemBase, ItemModifiers, ItemRarity, ItemSpecs, MapSpecs,
+            WeaponSpecs,
+        },
         item_affix::{AffixEffect, AffixEffectScope, AffixType, ItemAffix, aggregate_effects},
         modifier::Modifier,
         skill::SkillType,
@@ -12,9 +17,16 @@ use shared::{
         },
         values::NonNegative,
     },
+    http::server::ItemUniqueCollection,
 };
 
-use crate::game::data::items_store::ItemsStore;
+use crate::game::{
+    data::{
+        items_store::{self, ItemsStore},
+        master_store::{AreaBlueprintStore, LootTablesStore},
+    },
+    systems::loot_generator::perfect_roll,
+};
 
 pub fn init_item_specs_from_store(
     items_store: &ItemsStore,
@@ -328,4 +340,29 @@ fn compute_upgrade_affix(base: &ItemBase, item_modifiers: &ItemModifiers) -> Opt
             .copied()
             .unwrap_or_default(),
     })
+}
+
+pub fn generate_uniques_collection(
+    items_store: &ItemsStore,
+    loot_tables_store: &LootTablesStore,
+    area_blueprints_store: &AreaBlueprintStore,
+) -> HashMap<BaseItemId, ItemUniqueCollection> {
+    items_store
+        .items
+        .iter()
+        .filter(|(_, item_specs)| item_specs.rarity == ItemRarity::Unique)
+        .filter_map(|(item_id, item_specs)| {
+            let mut area_id = None;
+            for (area_id, area_specs) in area_blueprints_store.iter() {}
+            perfect_roll(items_store, item_id).map(|item_specs| {
+                (
+                    item_id.clone(),
+                    ItemUniqueCollection {
+                        item_specs,
+                        area_id,
+                    },
+                )
+            })
+        })
+        .collect()
 }

@@ -1,18 +1,18 @@
-use std::{collections::HashMap, sync::Arc};
+use std::sync::Arc;
 
 use leptos::{html::*, prelude::*};
 use shared::{
     data::{
-        area::AreaLevel,
-        item::{BaseItemId, ItemBase, ItemCategory, ItemRarity},
+        item::{BaseItemId, ItemCategory, ItemRarity, ItemSpecs},
         realms::Realm,
+        user::UserUnlocks,
     },
-    http::server::UniqueDiscovery,
+    http::server::{ItemUniqueCollection, RealmUniqueDiscovery, RealmUniquesCollection},
 };
 use strum::IntoEnumIterator;
 
 use crate::components::{
-    backend_client::BackendClient,
+    backend_client::{BackendClient, BackendError},
     data_context::DataContext,
     shared::{
         inventory::loot_filter_category_to_str,
@@ -53,42 +53,40 @@ pub fn AlmanacPanel(
             .map(|category| (category, loot_filter_category_to_str(category).to_owned()))
             .collect(),
     );
-    let collection = LocalResource::new(move || {
+    let collection_unlocks = LocalResource::new(move || {
         let is_open = open.get();
-        let realm = active_realm.get();
         async move {
             if !is_open {
                 return None;
             }
             let response = async {
                 data_context.load_data(backend).await?;
-                backend.get_uniques_collection(realm).await
+                let account = backend.get_account_user_unlocks().await?;
+                let realm_discoveries = backend.get_realm_uniques_collection().await?;
+                Ok::<_, BackendError>((Arc::new(account.user_unlocks), Arc::new(realm_discoveries)))
             }
             .await;
-            Some((realm, response))
+            Some(response)
         }
     });
     let progress = Memo::new(move |_| {
-        let response = collection.read();
-        let Some(Some((realm, Ok(response)))) = &*response else {
+        let response = collection_unlocks.read();
+        let Some(Some(Ok((user_unlocks, _)))) = &*response else {
             return None;
         };
-        if *realm != active_realm.get() {
-            return None;
-        }
-        let bases = data_context.item_bases.read();
-        let total = bases.values().filter(|base| is_almanac_item(base)).count();
-        let unlocked = response
-            .discoveries
-            .iter()
-            .filter(|entry| {
-                entry.item_specs.is_some()
-                    && bases
-                        .get(&entry.item_id)
-                        .is_some_and(|base| is_almanac_item(base))
-            })
-            .count();
-        Some((unlocked, total))
+        let realm = active_realm.get();
+        let personal = user_unlocks.uniques_collection.get(&realm);
+        Some(
+            data_context
+                .item_uniques_collection
+                .read()
+                .iter()
+                .filter(|(_, item)| is_almanac_item(item))
+                .fold((0, 0), |(unlocked, total), (id, _)| {
+                    let discovered = personal.is_some_and(|items| items.contains_key(id));
+                    (unlocked + usize::from(discovered), total + 1)
+                }),
+        )
     });
 
     view! {
@@ -128,14 +126,14 @@ pub fn AlmanacPanel(
                         view! { <p role="status">"Loading the Almanac…"</p> }
                     }>
                         {move || Suspend::new(async move {
-                            match collection.await {
-                                Some((_, Ok(response))) => {
+                            match collection_unlocks.await {
+                                Some(Ok((user_unlocks, realm_discoveries))) => {
                                     view! {
-                                        <AlmanacEntries discoveries=response.discoveries category />
+                                        <AlmanacEntries user_unlocks realm_discoveries realm=active_realm category />
                                     }
                                         .into_any()
                                 }
-                                Some((_, Err(_))) => {
+                                Some(Err(_)) => {
                                     view! {
                                         <p role="alert">
                                             "The Almanac could not be loaded. Close and reopen it to try again."
@@ -155,38 +153,34 @@ pub fn AlmanacPanel(
 
 #[component]
 fn AlmanacEntries(
-    discoveries: Vec<UniqueDiscovery>,
+    user_unlocks: Arc<UserUnlocks>,
+    realm_discoveries: Arc<RealmUniquesCollection>,
+    realm: Signal<Realm>,
     category: RwSignal<Option<ItemCategory>>,
 ) -> impl IntoView {
     let data_context = expect_context::<DataContext>();
-    let discoveries = StoredValue::new(
-        discoveries
-            .into_iter()
-            .map(|entry| (entry.item_id.clone(), entry))
-            .collect::<HashMap<_, _>>(),
-    );
+    let unlocks = StoredValue::new((user_unlocks, realm_discoveries));
     let items = Memo::new(move |_| {
         let category = category.get();
         let mut items: Vec<_> = data_context
-            .item_bases
+            .item_uniques_collection
             .read()
             .iter()
-            .filter(|(_, base)| {
-                is_almanac_item(base)
-                    && category.is_none_or(|category| base.categories.contains(category))
+            .filter(|(_, item)| {
+                is_almanac_item(item)
+                    && category.is_none_or(|category| item.item_specs.categories.contains(category))
             })
-            .map(|(id, base)| (id.clone(), Arc::clone(base)))
+            .map(|(id, item)| (id.clone(), Arc::clone(item)))
             .collect();
-        discoveries.with_value(|entries| {
-            items.sort_unstable_by(|(left_id, left), (right_id, right)| {
-                entry_category(left)
-                    .cmp(&entry_category(right))
-                    .then_with(|| {
-                        entry_required_level(left, entries.get(left_id))
-                            .cmp(&entry_required_level(right, entries.get(right_id)))
-                    })
-                    .then_with(|| left_id.cmp(right_id))
-            });
+        items.sort_unstable_by(|(left_id, left), (right_id, right)| {
+            entry_category(&left.item_specs)
+                .cmp(&entry_category(&right.item_specs))
+                .then_with(|| {
+                    left.item_specs
+                        .required_level
+                        .cmp(&right.item_specs.required_level)
+                })
+                .then_with(|| left_id.cmp(right_id))
         });
         items
     });
@@ -197,11 +191,20 @@ fn AlmanacEntries(
         </Show>
         <div class="grid grid-cols-1 items-stretch gap-2 md:grid-cols-2 xl:gap-3">
             <For
-                each=move || items.get()
-                key=|(id, _): &(BaseItemId, Arc<ItemBase>)| id.clone()
-                children=move |(id, base)| {
-                    let discovery = discoveries.with_value(|entries| entries.get(&id).cloned());
-                    view! { <AlmanacEntry base discovery /> }
+                each=move || {
+                    let realm = realm.get();
+                    items.get().into_iter().map(move |(id, item)| (realm, id, item))
+                }
+                key=|(realm, id, _): &(Realm, BaseItemId, Arc<ItemUniqueCollection>)| (*realm, id.clone())
+                children=move |(realm, id, item)| {
+                    let (personally_unlocked, realm_first) = unlocks.with_value(|(user_unlocks, realm_discoveries)| {
+                        let personally_unlocked = user_unlocks.uniques_collection
+                            .get(&realm).is_some_and(|items| items.contains_key(&id));
+                        let realm_first = realm_discoveries
+                            .get(&realm).and_then(|items| items.get(&id)).cloned();
+                        (personally_unlocked, realm_first)
+                    });
+                    view! { <AlmanacEntry item personally_unlocked realm_first /> }
                 }
             />
         </div>
@@ -215,27 +218,27 @@ fn excluded_category(category: ItemCategory) -> bool {
     )
 }
 
-fn is_almanac_item(base: &ItemBase) -> bool {
-    base.rarity == ItemRarity::Unique && !base.categories.iter().any(excluded_category)
+fn is_almanac_item(item: &ItemUniqueCollection) -> bool {
+    !item.item_specs.categories.iter().any(excluded_category)
 }
 
-fn entry_category(base: &ItemBase) -> Option<ItemCategory> {
-    base.categories.iter().next_back()
-}
-
-fn entry_required_level(base: &ItemBase, discovery: Option<&UniqueDiscovery>) -> AreaLevel {
-    discovery
-        .and_then(|entry| entry.item_specs.as_ref())
-        .map_or(base.min_area_level, |item| item.required_level)
+fn entry_category(item_specs: &ItemSpecs) -> Option<ItemCategory> {
+    item_specs.categories.iter().next_back()
 }
 
 #[component]
-fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl IntoView {
-    let category = entry_category(&base);
-    let required_level = entry_required_level(&base, discovery.as_ref());
-    let is_revealed = discovery.is_some();
+fn AlmanacEntry(
+    item: Arc<ItemUniqueCollection>,
+    personally_unlocked: bool,
+    realm_first: Option<RealmUniqueDiscovery>,
+) -> impl IntoView {
+    let data_context = expect_context::<DataContext>();
+    let category = entry_category(&item.item_specs);
+    let required_level = item.item_specs.required_level;
+    let found_in_realm = realm_first.is_some();
+    let is_revealed = found_in_realm || personally_unlocked;
     let title = if is_revealed {
-        base.name.clone()
+        item.item_specs.modifiers.name.clone()
     } else {
         "???".into()
     };
@@ -244,10 +247,7 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
     } else {
         "text-zinc-400"
     };
-    let realm_first = discovery
-        .as_ref()
-        .and_then(|entry| entry.realm_first.as_ref());
-    let found_in_realm = realm_first.is_some();
+    let realm_first = realm_first.as_ref();
     let finder = realm_first.map(|first| first.character_name.clone());
     let discovered_at = realm_first.map(|first| {
         let date = format_datetime(first.unlocked_at);
@@ -258,13 +258,17 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
             </time>
         }
     });
-    let location = if found_in_realm {
-        "Placeholder Area"
-    } else {
-        "Unknown"
-    };
-    let personal_item = discovery.and_then(|entry| entry.item_specs);
-    let personally_unlocked = personal_item.is_some();
+    let location = item
+        .area_id
+        .as_ref()
+        .filter(|_| is_revealed)
+        .and_then(|area_id| {
+            data_context
+                .areas_specs
+                .with_untracked(|areas| areas.get(area_id).map(|area| area.name.clone()))
+        })
+        .unwrap_or_else(|| "Unknown".into());
+    let personal_item = personally_unlocked.then(|| Arc::new(item.item_specs.clone()));
 
     view! {
         <MenuListRow class="h-full min-h-32 min-w-0" class:brightness-50=!found_in_realm>
@@ -272,7 +276,7 @@ fn AlmanacEntry(base: Arc<ItemBase>, discovery: Option<UniqueDiscovery>) -> impl
                 <div class="w-16 shrink-0 self-start xl:w-24">
                     {match personal_item {
                         Some(item) => {
-                            view! { <ItemCard item_specs=Arc::new(item) keyboard_focus=true /> }
+                            view! { <ItemCard item_specs=item keyboard_focus=true /> }
                                 .into_any()
                         }
                         None => {
