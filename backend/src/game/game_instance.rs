@@ -6,7 +6,7 @@ use shared::{
     computations,
     constants::{self, RUSH_MODE_SPEED_MULTIPLIER},
     data::{
-        item::{ItemRarity, ItemSpecs},
+        item::{ItemCategory, ItemRarity, ItemSpecs},
         realms::Realm,
         user::{UserCharacterId, UserId, UserUnlocks},
     },
@@ -620,6 +620,7 @@ async fn update_uniques_collection_impl(
             &item_specs.modifiers.base_item_id,
         )
         .await?
+            && !item_specs.categories.contains(ItemCategory::Eldritch)
         {
             chat.broadcast_new_unique(&character_name, realm, &item_specs)
                 .await;
