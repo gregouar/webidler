@@ -353,20 +353,23 @@ pub fn generate_uniques_collection(
         .iter()
         .filter(|(_, item_base)| item_base.rarity == ItemRarity::Unique)
         .filter_map(|(item_id, _)| {
-            let (area_id, unique_area) = area_blueprints_store
+            let (area_id, unique_area, boss_only) = area_blueprints_store
                 .iter()
                 .filter_map(|(area_id, area)| {
                     compute_loot_score(loot_tables_store, items_store, area_id, area, item_id)
-                        .map(|score| (area_id, area, score))
+                        .map(|score| (area_id, score))
                 })
-                .max_by(|(left_id, _, left_score), (right_id, _, right_score)| {
+                .max_by(|(left_id, left_score), (right_id, right_score)| {
                     left_score
                         .cmp(right_score)
                         .then_with(|| right_id.cmp(left_id))
                 })
-                .map_or((None, false), |(area_id, area, _)| {
-                    (Some(area_id.clone()), area.specs.hidden)
-                });
+                .map_or(
+                    (None, false, false),
+                    |(area_id, (not_unique, not_boss_only, _))| {
+                        (Some(area_id.clone()), !not_unique, !not_boss_only)
+                    },
+                );
 
             perfect_roll(items_store, item_id).map(|item_specs| {
                 (
@@ -374,7 +377,7 @@ pub fn generate_uniques_collection(
                     ItemUniqueCollection {
                         item_specs,
                         area_id,
-                        boss_only: false,
+                        boss_only,
                         unique_area,
                     },
                 )
@@ -389,14 +392,20 @@ fn compute_loot_score(
     area_id: &String,
     area_blueprint: &AreaBlueprint,
     item_id: &BaseItemId,
-) -> Option<(bool, u64)> {
+) -> Option<(bool, bool, u64)> {
+    let mut boss_only = false;
     let mut score = area_blueprint
         .loot_table
         .entries
         .iter()
         .chain(area_blueprint.loot_table_area.entries.iter())
         .filter(|loot_entry| loot_entry.item_id == *item_id)
-        .map(|loot_entry| loot_entry.weight)
+        .map(|loot_entry| {
+            if loot_entry.boss_only {
+                boss_only = true;
+            }
+            loot_entry.weight
+        })
         .sum();
 
     // This is highly inefficient, but it's only once then cached so who cares
@@ -424,5 +433,5 @@ fn compute_loot_score(
             .sum::<u64>();
     }
 
-    (score > 0).then_some((!area_blueprint.specs.hidden, score))
+    (score > 0).then_some((!area_blueprint.specs.hidden, !boss_only, score))
 }

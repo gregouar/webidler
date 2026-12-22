@@ -130,12 +130,14 @@ pub fn AlmanacPanel(
                             chosen_option=category
                             width_class="min-w-0 w-28 sm:w-48"
                         />
-                        {move || view! {
-                            <SearchableDropdownMenu
-                                options=name_options.get()
-                                chosen_option=item_name
-                                width_class="min-w-0 w-32 sm:w-56"
-                            />
+                        {move || {
+                            view! {
+                                <SearchableDropdownMenu
+                                    options=name_options.get()
+                                    chosen_option=item_name
+                                    width_class="min-w-0 w-32 sm:w-56"
+                                />
+                            }
                         }}
                     </div>
                     <div class="shrink-0 whitespace-nowrap text-xs font-medium tabular-nums text-zinc-400 text-shadow-md shadow-gray-950 xl:text-base">
@@ -328,6 +330,7 @@ fn AlmanacEntry(
         });
     let (location_type, location) = match location {
         Some(location) if item.unique_area => ("Unique Edict:", location),
+        Some(location) if item.boss_only => ("Boss Drop:", location),
         Some(location) => ("Favorite Grind:", location),
         None => ("Location:", "Unknown".into()),
     };
