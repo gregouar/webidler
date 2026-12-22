@@ -284,7 +284,11 @@ fn matches_almanac_category(item: &ItemUniqueCollection, category: Option<ItemCa
 }
 
 fn entry_category(item_specs: &ItemSpecs) -> Option<ItemCategory> {
-    item_specs.categories.iter().next_back()
+    item_specs
+        .categories
+        .iter()
+        .filter(|category| *category != ItemCategory::Cloak)
+        .next_back()
 }
 
 #[component]
