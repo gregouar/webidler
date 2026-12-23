@@ -57,6 +57,9 @@ fn handle_client_message(
 ) -> Option<ErrorMessage> {
     match msg {
         ClientMessage::Heartbeat => {}
+        ClientMessage::PauseGrind => {
+            grind_controller::pause_grind(game_data);
+        }
         ClientMessage::EndGrind => {
             grind_controller::end_grind(master_store, game_data);
         }

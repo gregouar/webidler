@@ -74,6 +74,8 @@ pub fn GameInstance() -> impl IntoView {
         move |_| {
             if conn.connected.get() {
                 connect.run(());
+            } else {
+                game_context.opening_town_portal.set(false);
             }
         }
     });
@@ -94,7 +96,13 @@ pub fn GameInstance() -> impl IntoView {
     });
 
     view! {
-        <main class="my-0 mx-auto w-full text-center overflow-x-hidden flex flex-col min-h-screen">
+        <div class="sr-only" role="status">
+            {move || game_context.opening_town_portal.get().then_some("Opening Town Portal…")}
+        </div>
+        <main
+            class="my-0 mx-auto w-full text-center overflow-x-hidden flex flex-col min-h-screen"
+            inert=move || game_context.opening_town_portal.get()
+        >
             <Show
                 when=move || game_context.started.get()
                 fallback=move || {
@@ -183,6 +191,7 @@ fn handle_message(
             );
         }
         ServerMessage::Error(error_message) => {
+            game_context.opening_town_portal.set(false);
             let toaster = expect_context::<Toasts>();
             show_toast(
                 toaster,

@@ -30,12 +30,10 @@ pub async fn purge_sessions(db_pool: db::DbPool, sessions_store: SessionsStore) 
         }
 
         for (character_id, session) in dropped_sessions {
-            if let Err(e) = db::game_instances::save_game_instance_data(
-                &db_pool,
-                &session.character_id,
-                *session.game_data,
-            )
-            .await
+            if let Err(e) = session
+                .game_data
+                .auto_save(db_pool.clone(), session.character_id)
+                .await
             {
                 tracing::error!(
                     "failed to save game instance from session '{}': {}",

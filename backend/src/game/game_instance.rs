@@ -1,6 +1,7 @@
 use anyhow::Result;
 use chrono::Utc;
 use std::collections::HashMap;
+use tokio::task::JoinHandle;
 
 use shared::{
     computations,
@@ -10,7 +11,7 @@ use shared::{
         realms::Realm,
         user::{UserCharacterId, UserId, UserUnlocks},
     },
-    messages::server::{AchievementsUnlockedMessage, ErrorMessage, ErrorType, ServerMessage},
+    messages::server::{AchievementsUnlockedMessage, ErrorMessage, ErrorType},
 };
 
 use crate::{
@@ -37,6 +38,7 @@ pub struct GameInstance<'a> {
     character_id: &'a UserCharacterId,
     game_data: &'a mut GameInstanceData,
     events_queue: EventsQueue,
+    pending_autosave: Option<JoinHandle<()>>,
 }
 
 impl<'a> GameInstance<'a> {
@@ -62,6 +64,7 @@ impl<'a> GameInstance<'a> {
             game_data,
 
             events_queue: EventsQueue::new(),
+            pending_autosave: None,
         }
     }
 
@@ -121,7 +124,7 @@ impl<'a> GameInstance<'a> {
                 break;
             }
 
-            if self.game_data.terminate_grind {
+            if self.game_data.terminate_grind || self.game_data.pause_grind {
                 break;
             }
 
@@ -170,6 +173,9 @@ impl<'a> GameInstance<'a> {
                 .remove(self.character_id)
                 .is_some()
             {
+                if let Some(pending_autosave) = self.pending_autosave {
+                    pending_autosave.await?;
+                }
                 self.client_conn
                     .send(
                         &ErrorMessage {
@@ -190,34 +196,49 @@ impl<'a> GameInstance<'a> {
 
         if self.game_data.terminate_grind {
             self.terminate_grind().await?;
+        } else {
+            if let Some(pending_autosave) = self.pending_autosave {
+                pending_autosave.await?;
+            }
+            self.game_data
+                .clone()
+                .auto_save(self.db_pool.clone(), *self.character_id)
+                .await?;
         }
-
-        self.client_conn
-            .send(&ServerMessage::Disconnect)
-            .await
-            .unwrap_or_else(|_| tracing::warn!("failed to send disconnection message"));
 
         tracing::debug!("game session '{}' ended ", self.character_id);
         Ok(())
     }
 
-    fn auto_save(&self) {
+    fn auto_save(&mut self) {
         let (db_pool, character_id, game_data) = (
             self.db_pool.clone(),
             *self.character_id,
             self.game_data.clone(), // TODO: Do something else, like only copy the necessary data
         );
-        tokio::spawn(async move {
-            auto_save_impl(db_pool, character_id, game_data)
-                .await
-                .unwrap_or_else(|e| {
-                    tracing::error!(
-                        "failed to save character progress '{}': {}",
-                        character_id,
-                        e
-                    )
-                });
-        });
+
+        if self
+            .pending_autosave
+            .as_ref()
+            .is_some_and(|pending_autosave| pending_autosave.is_finished())
+        {
+            self.pending_autosave = None;
+        }
+
+        if self.pending_autosave.is_none() {
+            self.pending_autosave = Some(tokio::spawn(async move {
+                game_data
+                    .auto_save(db_pool.clone(), character_id)
+                    .await
+                    .unwrap_or_else(|e| {
+                        tracing::error!(
+                            "failed to save character progress '{}': {}",
+                            character_id,
+                            e
+                        )
+                    });
+            }));
+        }
     }
 
     async fn check_achievements(&mut self) -> Result<()> {
@@ -566,26 +587,28 @@ impl<'a> GameInstance<'a> {
     }
 }
 
-async fn auto_save_impl(
-    db_pool: DbPool,
-    character_id: UserCharacterId,
-    game_data: GameInstanceData,
-) -> Result<()> {
-    let mut tx = db_pool.begin().await?;
+// async fn auto_save_impl(
+//     db_pool: DbPool,
+//     character_id: UserCharacterId,
+//     game_data: GameInstanceData,
+// ) -> Result<()> {
+//     let mut tx = db_pool.begin().await?;
 
-    // db::characters::update_character_progress(
-    //     &mut tx,
-    //     &character_id,
-    //     &game_data.area_id,
-    //     game_data.area_state.read().max_area_level_completed as i32,
-    // )
-    // .await?;
-    db::game_instances::save_game_instance_data(&mut *tx, &character_id, game_data).await?;
+//     if !game_data.area_specs.training {
+//         db::characters_data::save_character_inventory(
+//             &mut *tx,
+//             &character_id,
+//             game_data.player_inventory.read(),
+//         )
+//         .await?;
+//     }
 
-    tx.commit().await?;
+//     db::game_instances::save_game_instance_data(&mut *tx, &character_id, game_data).await?;
 
-    Ok(())
-}
+//     tx.commit().await?;
+
+//     Ok(())
+// }
 
 async fn update_achievements_impl(
     db_pool: DbPool,

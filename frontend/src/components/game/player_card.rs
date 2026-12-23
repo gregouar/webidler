@@ -28,6 +28,7 @@ use crate::{
         },
         icons::battle_scene::AutoUseIcon,
         shared::{
+            portal::PortalVisual,
             skills::{SKILL_PROGRESS_RING_COLOR, SkillProgressBar},
             tooltips::SkillTooltip,
         },
@@ -319,7 +320,7 @@ pub fn PlayerCard() -> impl IntoView {
                     />
                 </StaticTooltip>
                 <div class="flex flex-col gap-1">
-                    <div class="flex-1 min-h-0">
+                    <div class="relative flex-1 min-h-0">
                         <CharacterPortrait
                             image_uri=game_context
                                 .player_base_specs
@@ -336,6 +337,16 @@ pub fn PlayerCard() -> impl IntoView {
                             statuses=statuses
                             character_triggers
                         />
+                        <Show when=move || game_context.opening_town_portal.get()>
+                            <div
+                                class="pointer-events-none absolute inset-0 z-30 grid place-items-center overflow-hidden bg-slate-950/60 p-1 xl:p-2"
+                                aria-hidden="true"
+                            >
+                                <span class="aspect-square h-[95%] max-w-full">
+                                    <PortalVisual opening=true />
+                                </span>
+                            </div>
+                        </Show>
                     </div>
 
                     <div class="flex items-center gap-1 xl:gap-2 xl:px-2 w-full">

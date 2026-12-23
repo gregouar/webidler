@@ -366,8 +366,8 @@ pub async fn post_gamble(
     )
     .ok_or(AppError::NotFound)?;
 
-    if item_specs.modifiers.rarity == ItemRarity::Unique {
-        let realm = Realm::from(&character.realm_id);
+    let realm = Realm::from(&character.realm_id);
+    let new_unique = if item_specs.modifiers.rarity == ItemRarity::Unique {
         db::character_achievements::increase_counter(
             &mut tx,
             &payload.character_id,
@@ -375,7 +375,7 @@ pub async fn post_gamble(
             1,
         )
         .await?;
-        if db::user_unlocks::unlock_realm_unique_item(
+        db::user_unlocks::unlock_realm_unique_item(
             &mut tx,
             &user.user_id,
             &character.character_id,
@@ -383,18 +383,21 @@ pub async fn post_gamble(
             &item_specs.modifiers.base_item_id,
         )
         .await?
-        {
-            chat_integration
-                .broadcast_new_unique(&character.character_name, realm, &item_specs)
-                .await;
-        }
-    }
+    } else {
+        false
+    };
     inventory_controller::store_item_to_bag(&mut inventory, item_specs)?;
 
     db::characters_data::save_character_inventory(&mut *tx, &payload.character_id, &inventory)
         .await?;
 
     tx.commit().await?;
+
+    if new_unique && let Some(item_specs) = inventory.bag.last() {
+        chat_integration
+            .broadcast_new_unique(&character.character_name, realm, item_specs)
+            .await;
+    }
 
     Ok(Json(GambleItemResponse {
         resource_gems,

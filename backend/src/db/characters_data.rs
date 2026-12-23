@@ -1,13 +1,17 @@
-use sqlx::FromRow;
+use sqlx::{FromRow, Transaction};
 
 use shared::data::{
-    passive::PassivesTreeAscension, pets::PlayerPets, player::PlayerInventory,
-    skill_mastery::PlayerSkillMasteries, temple::PlayerBenedictions, user::UserCharacterId,
+    passive::PassivesTreeAscension,
+    pets::PlayerPets,
+    player::PlayerInventory,
+    skill_mastery::PlayerSkillMasteries,
+    temple::PlayerBenedictions,
+    user::{UserCharacterId, UserId},
 };
 
 use crate::{
     constants::DATA_VERSION,
-    db::pool::DbExecutor,
+    db::pool::{Database, DbExecutor},
     game::data::{inventory_data::InventoryData, passives::PassivesTreeAscensionData},
 };
 
@@ -27,6 +31,25 @@ pub struct CharacterDataEntry {
 
     pub created_at: UtcDateTime,
     pub updated_at: UtcDateTime,
+}
+
+/// Run as the first statement in a transaction. Database locks the existing row.
+pub async fn lock_character_data(
+    tx: &mut Transaction<'_, Database>,
+    character_id: &UserCharacterId,
+    user_id: &UserId, // Needed to ensure locking only authorized character
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE characters_data SET updated_at = updated_at
+         WHERE character_id = $1 AND EXISTS (
+             SELECT 1 FROM characters WHERE character_id = $1 AND user_id = $2
+         )",
+        character_id,
+        user_id,
+    )
+    .execute(&mut **tx)
+    .await?;
+    Ok(())
 }
 
 pub async fn save_character_pets<'c>(
@@ -84,14 +107,9 @@ pub async fn save_character_inventory<'c>(
         max_bag_size: inventory.max_bag_size,
     };
 
-    Ok(
-        upsert_character_inventory_data(
-            executor,
-            character_id,
-            rmp_serde::to_vec(&inventory_data)?,
-        )
-        .await?,
-    )
+    upsert_character_inventory_data(executor, character_id, rmp_serde::to_vec(&inventory_data)?)
+        .await?;
+    Ok(())
 }
 
 pub(in crate::db) async fn upsert_character_inventory_data<'c>(
@@ -175,7 +193,7 @@ pub(in crate::db) async fn upsert_character_passives_data<'c>(
         WHERE character_id = $1",
         character_id,
         DATA_VERSION,
-        passives_data
+        passives_data,
     )
     .execute(executor)
     .await?;

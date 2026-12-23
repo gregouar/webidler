@@ -13,6 +13,7 @@ pub mod news;
 pub mod passives;
 pub mod pets;
 pub mod player_count;
+pub mod portal;
 pub mod realm_tabs;
 pub mod resources;
 pub mod settings;

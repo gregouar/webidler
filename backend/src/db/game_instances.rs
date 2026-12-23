@@ -10,8 +10,11 @@ use shared::data::{
 use crate::{
     app_state::MasterStore,
     constants::DATA_VERSION,
-    db::{character_achievements, characters, utc_datetime::UtcDateTime},
-    game::{data::master_store, game_data::GameInstanceData},
+    db::{character_achievements, characters, characters_data, utc_datetime::UtcDateTime},
+    game::{
+        data::{inventory_data, master_store},
+        game_data::GameInstanceData,
+    },
 };
 
 use super::pool::{DbExecutor, DbPool};
@@ -51,14 +54,14 @@ async fn upsert_saved_game_instance<'c>(
     game_data: Vec<u8>,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "INSERT INTO saved_game_instances 
-            (character_id, area_id, area_level, data_version, game_data) 
+        "INSERT INTO saved_game_instances
+            (character_id, area_id, area_level, data_version, game_data)
             VALUES ($1, $2, $3, $4, $5)
-         ON CONFLICT(character_id) DO UPDATE SET 
-            area_id = EXCLUDED.area_id, 
-            area_level = EXCLUDED.area_level, 
-            game_data = EXCLUDED.game_data, 
-            data_version = EXCLUDED.data_version, 
+         ON CONFLICT(character_id) DO UPDATE SET
+            area_id = EXCLUDED.area_id,
+            area_level = EXCLUDED.area_level,
+            game_data = EXCLUDED.game_data,
+            data_version = EXCLUDED.data_version,
             saved_at = CURRENT_TIMESTAMP",
         character_id,
         area_id,
@@ -77,25 +80,34 @@ pub async fn load_game_instance_data(
     master_store: &master_store::MasterStore,
     character_id: &UserCharacterId,
 ) -> anyhow::Result<Option<(GameInstanceData, DateTime<Utc>)>> {
-    let saved_game_instance = load_saved_game_instance(db_pool, character_id).await?;
+    let Some(saved_game_instance) = load_saved_game_instance(db_pool, character_id).await? else {
+        return Ok(None);
+    };
     let achievements_counters =
         character_achievements::read_counters(db_pool, character_id).await?;
     let achievements = character_achievements::read_achievements(db_pool, character_id).await?;
-    let area_statistics = characters::read_character_areas_completed(db_pool, character_id).await?;
-    if let Some(instance) = saved_game_instance {
-        Ok(Some((
-            GameInstanceData::from_bytes(
-                master_store,
-                &instance.game_data,
-                area_statistics,
-                achievements_counters,
-                achievements,
-            )?,
-            instance.saved_at.into(),
-        )))
-    } else {
-        Ok(None)
-    }
+    let old_areas_statistics =
+        characters::read_character_areas_completed(db_pool, character_id).await?;
+    let Some(player_inventory_data) =
+        characters_data::load_inventory_data(db_pool, character_id).await?
+    else {
+        return Ok(None);
+    };
+    let player_inventory = inventory_data::inventory_data_to_player_inventory(
+        &master_store.items_store,
+        player_inventory_data,
+    );
+    Ok(Some((
+        GameInstanceData::from_bytes(
+            master_store,
+            &saved_game_instance.game_data,
+            old_areas_statistics,
+            player_inventory,
+            achievements_counters,
+            achievements,
+        )?,
+        saved_game_instance.saved_at.into(),
+    )))
 }
 
 async fn load_saved_game_instance<'c>(
@@ -104,14 +116,14 @@ async fn load_saved_game_instance<'c>(
 ) -> Result<Option<SavedGameInstance>, sqlx::Error> {
     let instance = sqlx::query_as!(
         SavedGameInstance,
-        r#"SELECT 
-                character_id as "character_id: UserCharacterId", 
-                area_id, 
-                area_level as "area_level: i32", 
-                saved_at, 
-                data_version, 
-                game_data 
-            FROM saved_game_instances 
+        r#"SELECT
+                character_id as "character_id: UserCharacterId",
+                area_id,
+                area_level as "area_level: i32",
+                saved_at,
+                data_version,
+                game_data
+            FROM saved_game_instances
             WHERE character_id = $1"#,
         character_id
     )

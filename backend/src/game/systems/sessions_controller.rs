@@ -18,11 +18,13 @@ use shared::{
 };
 
 use crate::{
-    db::{self, characters::CharacterEntry},
+    db::{self, characters::CharacterEntry, characters_data},
     game::{
         data::{
-            DataInit, inventory_data::inventory_data_to_player_inventory,
-            master_store::MasterStore, passives::ascension_data_to_passives_tree_ascension,
+            DataInit,
+            inventory_data::{self, inventory_data_to_player_inventory},
+            master_store::MasterStore,
+            passives::ascension_data_to_passives_tree_ascension,
         },
         game_data::GameInstanceData,
         sessions::{Session, SessionsStore},
@@ -51,9 +53,13 @@ pub async fn create_session(
     let mut first_try = true;
     let mut session_id = None;
     for _ in 0..50 {
-        session_id =
-            db::game_sessions::create_session(db_pool, &character_id, allow_parallel_characters)
-                .await?;
+        session_id = db::game_sessions::create_session(
+            db_pool,
+            &character_id,
+            &user_id,
+            allow_parallel_characters,
+        )
+        .await?;
         match session_id {
             Some(_) => break,
             None => {
@@ -70,7 +76,18 @@ pub async fn create_session(
     }
 
     // First try to get session from memory
-    if let Some((_, session)) = sessions_store.sessions.remove(&character_id) {
+    if let Some((_, mut session)) = sessions_store.sessions.remove(&character_id) {
+        // In case inventory was altered in Town while disconnected
+        if let Ok(Some(player_inventory_data)) =
+            characters_data::load_inventory_data(db_pool, &session.character_id).await
+        {
+            *(session.game_data.player_inventory.mutate()) =
+                inventory_data::inventory_data_to_player_inventory(
+                    &master_store.items_store,
+                    player_inventory_data,
+                );
+        };
+
         return Ok(session);
     }
 
@@ -347,12 +364,10 @@ pub async fn save_all_sessions(db_pool: &db::DbPool, sessions_store: &SessionsSt
     let futures = sessions.into_iter().map(|session| {
         let db_pool = db_pool.clone();
         tokio::spawn(async move {
-            db::game_instances::save_game_instance_data(
-                &db_pool,
-                &session.character_id,
-                *session.game_data,
-            )
-            .await
+            session
+                .game_data
+                .auto_save(db_pool, session.character_id)
+                .await
         })
     });
 

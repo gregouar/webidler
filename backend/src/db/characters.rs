@@ -43,6 +43,7 @@ pub struct CharacterEntry {
     // Joined
     pub area_id: Option<String>,
     pub area_level: Option<i32>,
+    pub in_session: bool,
 }
 
 #[derive(Debug, FromRow)]
@@ -169,14 +170,18 @@ pub async fn read_character<'c>(
             resource_gold,
             resource_stamina,
             played_time_seconds,
-            created_at,
+            characters.created_at,
             updated_at,
             deleted_at as "deleted_at?: UtcDateTime",
             saved_game_instances.area_id as "area_id?",
-            saved_game_instances.area_level as "area_level?: i32"
+            saved_game_instances.area_level as "area_level?: i32",
+            game_sessions.session_id IS NOT NULL as "in_session!: bool"
         FROM characters
         LEFT OUTER JOIN saved_game_instances
         ON characters.character_id = saved_game_instances.character_id
+        LEFT OUTER JOIN game_sessions
+        ON characters.character_id = game_sessions.character_id
+        AND game_sessions.ended_at = '9999-01-01 23:59:59'
         WHERE characters.character_id = $1
         "#,
         character_id
@@ -291,16 +296,20 @@ pub async fn read_all_user_characters<'c>(
             resource_gold,
             resource_stamina,
             played_time_seconds,
-            created_at,
+            characters.created_at,
             updated_at,
             deleted_at as "deleted_at: UtcDateTime",
             saved_game_instances.area_id as "area_id?",
-            saved_game_instances.area_level as "area_level?: i32"
+            saved_game_instances.area_level as "area_level?: i32",
+            game_sessions.session_id IS NOT NULL as "in_session!: bool"
         FROM characters
         LEFT OUTER JOIN saved_game_instances
         ON characters.character_id = saved_game_instances.character_id
+        LEFT OUTER JOIN game_sessions
+        ON characters.character_id = game_sessions.character_id
+        AND game_sessions.ended_at = '9999-01-01 23:59:59'
         WHERE user_id = $1 AND deleted_at IS NULL
-        ORDER BY created_at ASC
+        ORDER BY characters.created_at ASC
         "#,
         user_id
     )

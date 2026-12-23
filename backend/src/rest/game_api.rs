@@ -27,16 +27,15 @@ use crate::{
     auth::{self, User},
     db,
     game::{
-        data::{
-            inventory_data::inventory_data_to_player_inventory,
-            passives::ascension_data_to_passives_tree_ascension,
-        },
+        data::passives::ascension_data_to_passives_tree_ascension,
         systems::{
             benedictions_controller, inventory_controller, items_controller, passives_controller,
             skill_masteries_controller, skills_updater,
         },
     },
-    rest::utils::{MsgPack, verify_character_in_town, verify_character_user},
+    rest::utils::{
+        MsgPack, load_player_town_inventory, verify_character_not_in_area, verify_character_user,
+    },
 };
 
 use super::AppError;
@@ -121,16 +120,17 @@ pub async fn post_ascend_passives(
     Json(payload): Json<AscendPassivesRequest>,
 ) -> Result<Json<AscendPassivesResponse>, AppError> {
     let mut tx = db_pool.begin().await?;
+    db::characters_data::lock_character_data(&mut tx, &payload.character_id, &user.user_id).await?;
 
     let character = db::characters::read_character(&mut *tx, &payload.character_id)
         .await?
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_area(&character)?;
 
     let (_, ascension_data, _, _) =
-        db::characters_data::load_character_data(&db_pool, &payload.character_id)
+        db::characters_data::load_character_data(&mut *tx, &payload.character_id)
             .await?
             .ok_or(AppError::NotFound)?;
 
@@ -175,20 +175,14 @@ pub async fn post_socket_passive(
 ) -> Result<Json<SocketPassiveResponse>, AppError> {
     let mut tx = db_pool.begin().await?;
 
-    let character = db::characters::read_character(&mut *tx, &payload.character_id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let (character, mut inventory) =
+        load_player_town_inventory(&mut tx, &master_store, &user, &payload.character_id).await?;
+    verify_character_not_in_area(&character)?;
 
-    verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
-
-    let (inventory_data, ascension_data, _, _) =
-        db::characters_data::load_character_data(&db_pool, &payload.character_id)
+    let (_, ascension_data, _, _) =
+        db::characters_data::load_character_data(&mut *tx, &payload.character_id)
             .await?
             .ok_or(AppError::NotFound)?;
-
-    let mut inventory =
-        inventory_data_to_player_inventory(&master_store.items_store, inventory_data);
 
     let mut ascension =
         ascension_data_to_passives_tree_ascension(&master_store.items_store, ascension_data);
@@ -209,9 +203,9 @@ pub async fn post_socket_passive(
         inventory_controller::store_item_to_bag(&mut inventory, item_specs)?;
     }
 
-    db::characters_data::save_character_passives(&mut *tx, &payload.character_id, &ascension)
-        .await?;
     db::characters_data::save_character_inventory(&mut *tx, &payload.character_id, &inventory)
+        .await?;
+    db::characters_data::save_character_passives(&mut *tx, &payload.character_id, &ascension)
         .await?;
 
     tx.commit().await?;
@@ -258,13 +252,14 @@ pub async fn post_buy_benedictions(
     Json(payload): Json<BuyBenedictionsRequest>,
 ) -> Result<Json<BuyBenedictionsResponse>, AppError> {
     let mut tx = db_pool.begin().await?;
+    db::characters_data::lock_character_data(&mut tx, &payload.character_id, &user.user_id).await?;
 
     let character = db::characters::read_character(&mut *tx, &payload.character_id)
         .await?
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_area(&character)?;
 
     benedictions_controller::update_benedictions(
         &mut tx,
@@ -302,7 +297,7 @@ pub async fn post_save_favorite_skills(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_area(&character)?;
 
     skill_masteries_controller::update_favorite_skills(
         &mut tx,
@@ -331,7 +326,7 @@ pub async fn post_save_skill_mastery_upgrades(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_area(&character)?;
 
     skill_masteries_controller::update_skill_mastery_upgrades(
         &mut tx,

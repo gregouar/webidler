@@ -11,7 +11,7 @@ use shared::data::{
     skill_mastery::PlayerSkillMasteries,
     stash::{Stash, StashType},
     temple::PlayerBenedictions,
-    user::{UserCharacter, UserGrindArea, UserUnlocks},
+    user::{UserCharacter, UserCharacterActivity, UserGrindArea, UserUnlocks},
 };
 
 use crate::components::shared::inventory::InventoryEquipFilter;
@@ -111,6 +111,13 @@ impl Default for TownContext {
 }
 
 impl TownContext {
+    // TODO: Signal?
+    pub fn character_in_area(&self) -> bool {
+        matches!(
+            self.character.read_untracked().activity,
+            UserCharacterActivity::Grinding(_, _)
+        )
+    }
     pub fn inventory_busy(self) -> Signal<bool> {
         self.inventory_busy.read_only().into()
     }

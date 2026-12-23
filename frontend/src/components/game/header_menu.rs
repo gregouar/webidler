@@ -5,7 +5,7 @@ use crate::components::{
     events::{EventsContext, Key},
     game::websocket::WebsocketContext,
     icons::header_icons::{
-        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon,
+        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, PortalIcon, StatsIcon,
     },
     shared::{
         achievements::are_rewards_available,
@@ -93,17 +93,11 @@ pub fn HeaderMenu() -> impl IntoView {
     });
 
     let switch_panel = move |open_signal: RwSignal<bool>| {
+        if game_context.opening_town_portal.get_untracked() {
+            return;
+        }
         let open_value = !open_signal.get_untracked();
-
-        game_context.open_inventory.set(false);
-        game_context.open_passives.set(false);
-        game_context.open_statistics.set(false);
-        game_context.open_skills.set(false);
-        game_context.open_end_grind.set(false);
-        game_context.open_achievements.set(false);
-        game_context.open_almanac.set(false);
-        game_context.open_pets.set(false);
-
+        game_context.close_panels();
         open_signal.set(open_value);
     };
 
@@ -194,6 +188,20 @@ pub fn HeaderMenu() -> impl IntoView {
         switch_panel(game_context.open_achievements);
     };
 
+    let town_portal = {
+        let conn: WebsocketContext = expect_context();
+        move || {
+            if game_context.opening_town_portal.get_untracked() || !conn.connected.get_untracked() {
+                return;
+            }
+
+            game_context.opening_town_portal.set(true);
+            game_context.close_panels();
+
+            conn.send(&ClientMessage::PauseGrind);
+        }
+    };
+
     view! {
         <BaseHeaderMenu>
             <div class="flex justify-start space-x-1 xl:space-x-2">
@@ -279,6 +287,16 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     <PetsIcon />
                 </MenuButton>
+                <MenuButton
+                    on:click=move |_| { town_portal() }
+                    disabled=move || {
+                        game_context.area_specs.read().training
+                            || game_context.opening_town_portal.get()
+                    }
+                    title="Town Portal"
+                >
+                    <PortalIcon />
+                </MenuButton>
                 <TutorialPopup
                     show=power_shard_tip_triggered
                     position=TutorialPopupPosition::BelowRight
@@ -286,7 +304,9 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     <MenuButtonRed on:click=stop_grind>"End"</MenuButtonRed>
                 </TutorialPopup>
-                <MenuButton on:click=quit>"Back"</MenuButton>
+                <MenuButton on:click=quit class:hidden class:xl:inline>
+                    "Back"
+                </MenuButton>
             </div>
         </BaseHeaderMenu>
     }

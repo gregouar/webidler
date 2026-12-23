@@ -59,6 +59,8 @@ pub struct UserCharacter {
     pub resource_stamina: Duration,
 
     pub activity: UserCharacterActivity,
+    pub in_session: bool,
+
     pub played_time: Duration,
 
     pub updated_at: DateTime<Utc>,

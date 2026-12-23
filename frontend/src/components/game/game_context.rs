@@ -31,6 +31,7 @@ use crate::{
 #[derive(Clone, Copy)]
 pub struct GameContext {
     pub started: RwSignal<bool>,
+    pub opening_town_portal: RwSignal<bool>,
 
     pub character_id: RwSignal<UserCharacterId>,
     pub character_cosmetics: RwSignal<CharacterCosmetics>,
@@ -97,6 +98,7 @@ impl GameContext {
     pub fn new() -> Self {
         GameContext {
             started: RwSignal::new(false),
+            opening_town_portal: RwSignal::new(false),
             character_id: Default::default(),
             character_cosmetics: Default::default(),
             user_unlocks: Default::default(),
@@ -149,6 +151,17 @@ impl GameContext {
 
             loot_filter: Default::default(),
         }
+    }
+
+    pub fn close_panels(&self) {
+        self.open_inventory.set(false);
+        self.open_passives.set(false);
+        self.open_statistics.set(false);
+        self.open_skills.set(false);
+        self.open_end_grind.set(false);
+        self.open_achievements.set(false);
+        self.open_almanac.set(false);
+        self.open_pets.set(false);
     }
 }
 

@@ -201,7 +201,8 @@
               },
               "crit_damage": 100.0,
               "unblockable": true,
-              "armor_penetration": 0.0
+              "armor_penetration": 0.0,
+              "block_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -217,6 +218,8 @@
           "status_id": null,
           "damage_type": "Any",
           "debuff": null,
+          "status_tag": null,
+          "is_permanent": null,
           "is_triggered": null,
           "is_evaded": false,
           "is_max_stacks": null,
@@ -252,7 +255,8 @@
               },
               "crit_damage": 100.0,
               "unblockable": false,
-              "armor_penetration": 0.0
+              "armor_penetration": 0.0,
+              "block_bypass": 0.0
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
@@ -284,6 +288,8 @@
             "status_id": "poison_coating",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -336,6 +342,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
@@ -477,6 +484,7 @@
               "crit_damage": 100.0,
               "unblockable": false,
               "armor_penetration": 0.0,
+              "block_bypass": 0.0,
               "item_slot": "Shield"
             },
             "ignore_stat_effects": [],
@@ -499,6 +507,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
@@ -789,6 +798,8 @@
             "status_id": "pyroclastic_infusion",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -806,6 +817,8 @@
             "status_id": "pyroclastic_infusion_fire",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -823,6 +836,8 @@
             "status_id": "pyroclastic_infusion_storm",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -875,6 +890,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
@@ -1100,7 +1116,7 @@
             8
           ],
           "target": "Any",
-          "repeat_cooldown": 0.3
+          "repeat_cooldown": 0.2
         },
         "effects": [
           {
@@ -1163,6 +1179,8 @@
             "status_id": "blast_charge",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -1220,6 +1238,8 @@
                 "status_id": "blast_charge",
                 "damage_type": null,
                 "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
                 "skill_type": null,
                 "skill_id": null,
                 "min_max": null
@@ -1282,6 +1302,8 @@
               "status_id": "blast_charge",
               "damage_type": null,
               "debuff": null,
+              "status_tag": null,
+              "is_permanent": null,
               "value": 100.0,
               "modifier": "Percent"
             },
@@ -1308,6 +1330,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
@@ -1562,6 +1585,7 @@
               "crit_damage": 100.0,
               "unblockable": false,
               "armor_penetration": 0.0,
+              "block_bypass": 0.0,
               "item_slot": "Shield"
             },
             "ignore_stat_effects": [],
@@ -1584,6 +1608,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
@@ -1617,6 +1642,8 @@
             "status_id": "sharpen_weapon",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -1669,6 +1696,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": true
             },
             "ignore_stat_effects": [],
@@ -1709,6 +1737,8 @@
             "status_id": "taunt",
             "damage_type": null,
             "debuff": null,
+            "status_tag": null,
+            "is_permanent": null,
             "skill_type": null,
             "skill_id": null,
             "min_max": null
@@ -1778,6 +1808,7 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
+              "evade_bypass": 0.0,
               "replace_on_value_only": false
             },
             "ignore_stat_effects": [],

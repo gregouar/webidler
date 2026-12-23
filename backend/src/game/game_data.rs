@@ -16,10 +16,11 @@ use shared::data::{
     player::{PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs, PlayerState},
     realms::{Realm, RealmId},
     skill::{SkillId, SkillSpecs},
+    user::UserCharacterId,
 };
 
 use crate::{
-    db::characters::CharacterAreaEntry,
+    db::{self, DbPool, characters::CharacterAreaEntry},
     game::{
         data::{DataInit, area::AreaBlueprint, master_store},
         game_sync::MonsterSpecsPatchMasks,
@@ -74,6 +75,7 @@ pub struct GameInstanceData {
     pub achievements_counters: HashMap<AchievementCounter, u64>,
     pub achievements: HashMap<String, DateTime<Utc>>,
 
+    pub pause_grind: bool,
     pub end_grind: bool, // Initiate end, generate rewards
     pub grind_rewards: LazySyncer<Option<GrindRewards>>,
     pub terminate_grind: bool, // Actually close the grind
@@ -106,7 +108,6 @@ pub struct SavedGameData {
     pub passives_tree_state: PassivesTreeState,
     pub player_resources: PlayerResources,
     pub player_base_specs: PlayerBaseSpecs,
-    pub player_inventory: PlayerInventory,
     pub player_controller: PlayerController,
     pub queued_loot: Vec<QueuedLoot>,
     pub game_stats: GameStats,
@@ -267,6 +268,7 @@ impl GameInstanceData {
             achievements_counters,
             achievements,
 
+            pause_grind: false,
             end_grind: false,
             grind_rewards: LazySyncer::new(None),
             terminate_grind: false,
@@ -289,7 +291,6 @@ impl GameInstanceData {
             passives_tree_state: self.passives_tree_state.unwrap(),
             player_resources: self.player_resources.unwrap(),
             player_base_specs: self.player_base_specs.unwrap(),
-            player_inventory: self.player_inventory.unwrap(),
             player_stamina: self.player_stamina,
             player_controller: self.player_controller,
             queued_loot: self.queued_loot.unwrap(),
@@ -308,6 +309,7 @@ impl GameInstanceData {
         master_store: &master_store::MasterStore,
         bytes: &[u8],
         old_areas_statistics: Vec<CharacterAreaEntry>,
+        player_inventory: PlayerInventory,
         achievements_counters: HashMap<AchievementCounter, u64>,
         achievements: HashMap<String, DateTime<Utc>>,
     ) -> Result<Self> {
@@ -323,7 +325,6 @@ impl GameInstanceData {
             passives_tree_state,
             player_resources,
             mut player_base_specs,
-            player_inventory,
             player_stamina,
             player_controller,
             queued_loot,
@@ -406,5 +407,24 @@ impl GameInstanceData {
                 .get(index)
                 .map(|monster_specs| &monster_specs.character_specs),
         }
+    }
+
+    pub async fn auto_save(self, db_pool: DbPool, character_id: UserCharacterId) -> Result<()> {
+        let mut tx = db_pool.begin().await?;
+
+        if !self.area_specs.training {
+            db::characters_data::save_character_inventory(
+                &mut *tx,
+                &character_id,
+                self.player_inventory.read(),
+            )
+            .await?;
+        }
+
+        db::game_instances::save_game_instance_data(&mut *tx, &character_id, self).await?;
+
+        tx.commit().await?;
+
+        Ok(())
     }
 }
