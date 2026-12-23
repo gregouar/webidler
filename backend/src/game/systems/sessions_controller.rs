@@ -78,8 +78,8 @@ pub async fn create_session(
     // First try to get session from memory
     if let Some((_, mut session)) = sessions_store.sessions.remove(&character_id) {
         // In case inventory was altered in Town while disconnected
-        if let Some(player_inventory_data) =
-            characters_data::load_inventory_data(db_pool, &session.character_id).await?
+        if let Ok(Some(player_inventory_data)) =
+            characters_data::load_inventory_data(db_pool, &session.character_id).await
         {
             *(session.game_data.player_inventory.mutate()) =
                 inventory_data::inventory_data_to_player_inventory(
