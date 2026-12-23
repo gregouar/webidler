@@ -36,7 +36,7 @@ use crate::{
             skill_masteries_controller, skills_updater,
         },
     },
-    rest::utils::{MsgPack, verify_character_not_in_game, verify_character_user},
+    rest::utils::{MsgPack, verify_character_not_in_area, verify_character_user},
 };
 
 use super::AppError;
@@ -127,7 +127,7 @@ pub async fn post_ascend_passives(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     let (_, ascension_data, _, _) =
         db::characters_data::load_character_data(&db_pool, &payload.character_id)
@@ -180,7 +180,7 @@ pub async fn post_socket_passive(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     let (inventory_data, ascension_data, _, _) =
         db::characters_data::load_character_data(&db_pool, &payload.character_id)
@@ -264,7 +264,7 @@ pub async fn post_buy_benedictions(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     benedictions_controller::update_benedictions(
         &mut tx,
@@ -302,7 +302,7 @@ pub async fn post_save_favorite_skills(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     skill_masteries_controller::update_favorite_skills(
         &mut tx,
@@ -331,7 +331,7 @@ pub async fn post_save_skill_mastery_upgrades(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     skill_masteries_controller::update_skill_mastery_upgrades(
         &mut tx,

@@ -36,7 +36,8 @@ use crate::{
     },
     integration::chat::ChatIntegration,
     rest::utils::{
-        MsgPack, buy_with_gems, verify_character_not_in_game, verify_character_user, verify_not_ssf,
+        MsgPack, buy_with_gems, load_player_town_inventory, verify_character_not_in_area,
+        verify_character_user, verify_not_ssf,
     },
 };
 
@@ -92,13 +93,10 @@ pub async fn post_buy_market_item(
 ) -> Result<Json<BuyMarketItemResponse>, AppError> {
     let mut tx = db_pool.begin().await?;
 
-    let character = db::characters::read_character(&mut *tx, &payload.character_id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let (character, mut inventory) =
+        load_player_town_inventory(&mut tx, &master_store, &user, &payload.character_id).await?;
 
     verify_not_ssf(&character)?;
-    verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
 
     let market_buy_entry = db::market::buy_item(
         &mut tx,
@@ -133,14 +131,6 @@ pub async fn post_buy_market_item(
     let resource_gems = buy_with_gems(&mut tx, &payload.character_id, price).await?;
 
     db::stashes::update_stash_gems(&mut *tx, &item_bought.stash_id, price.get()).await?;
-
-    let (inventory_data, _, _, _) =
-        db::characters_data::load_character_data(&mut *tx, &payload.character_id)
-            .await?
-            .ok_or(anyhow!("inventory not found"))?;
-
-    let mut inventory =
-        inventory_data_to_player_inventory(&master_store.items_store, inventory_data);
 
     if character.user_id != item_bought.user_id
         && let Err(err) = chat_integration
@@ -198,26 +188,15 @@ pub async fn post_sell_market_item(
 ) -> Result<Json<SellMarketItemResponse>, AppError> {
     let mut tx = db_pool.begin().await?;
 
-    let character = db::characters::read_character(&mut *tx, &payload.character_id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let (character, mut inventory) =
+        load_player_town_inventory(&mut tx, &master_store, &user, &payload.character_id).await?;
 
     verify_not_ssf(&character)?;
-    verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
 
     let mut stash =
         db::stashes::get_character_stash_by_type(&mut *tx, &character, StashType::Market)
             .await?
             .ok_or(AppError::NotFound)?;
-
-    let (inventory_data, _, _, _) =
-        db::characters_data::load_character_data(&mut *tx, &payload.character_id)
-            .await?
-            .ok_or(anyhow!("inventory not found"))?;
-
-    let mut inventory =
-        inventory_data_to_player_inventory(&master_store.items_store, inventory_data);
 
     let item_specs = (payload.item_index < inventory.bag.len())
         .then(|| inventory.bag.remove(payload.item_index))
@@ -286,7 +265,7 @@ pub async fn post_edit_market_item(
 
     verify_not_ssf(&character)?;
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     let market_item = db::market::buy_item(
         &mut tx,

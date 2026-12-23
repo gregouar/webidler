@@ -31,21 +31,21 @@ pub fn verify_character_not_deleted(character: &CharacterEntry) -> Result<(), Ap
     Ok(())
 }
 
-pub fn verify_character_not_in_game(character: &CharacterEntry) -> Result<(), AppError> {
+pub fn verify_character_not_in_session(character: &CharacterEntry) -> Result<(), AppError> {
     verify_character_not_deleted(character)?;
-    if character.area_id.is_some() {
+    if character.in_session {
         return Err(AppError::UserError("character is grinding".to_string()));
     }
     Ok(())
 }
 
-// pub fn verify_character_in_town(character: &CharacterEntry) -> Result<(), AppError> {
-//     verify_character_not_deleted(character)?;
-//     if character.area_id.is_some() {
-//         return Err(AppError::UserError("character is grinding".to_string()));
-//     }
-//     Ok(())
-// }
+pub fn verify_character_not_in_area(character: &CharacterEntry) -> Result<(), AppError> {
+    verify_character_not_in_session(character)?;
+    if character.area_id.is_some() {
+        return Err(AppError::UserError("character is grinding".to_string()));
+    }
+    Ok(())
+}
 
 pub fn verify_not_ssf(character: &CharacterEntry) -> Result<(), AppError> {
     if character.is_ssf {
@@ -67,7 +67,7 @@ pub async fn load_player_town_inventory(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_session(&character)?;
 
     let inventory_data = db::characters_data::load_inventory_data(&mut **tx, character_id)
         .await?

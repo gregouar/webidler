@@ -52,6 +52,14 @@ pub struct LeaderboardEntry {
     pub comments: String,
 }
 
+pub type RealmUniquesCollection = HashMap<Realm, HashMap<BaseItemId, RealmUniqueDiscovery>>;
+
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct RealmUniqueDiscovery {
+    pub character_name: String,
+    pub unlocked_at: DateTime<Utc>,
+}
+
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct NewsEntry {
     pub content: String,
@@ -74,14 +82,6 @@ pub struct NewsResponse {
 }
 
 // Users
-
-pub type RealmUniquesCollection = HashMap<Realm, HashMap<BaseItemId, RealmUniqueDiscovery>>;
-
-#[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct RealmUniqueDiscovery {
-    pub character_name: String,
-    pub unlocked_at: DateTime<Utc>,
-}
 
 #[derive(Serialize, Deserialize, Debug, Clone, Default)]
 pub struct SignUpResponse {}
@@ -150,7 +150,6 @@ pub struct GetCharacterDetailsResponse {
     pub user_stash: Option<Stash>,
     pub market_stash: Option<Stash>,
 
-    #[serde(default)]
     pub achievements_progress: HashMap<String, u64>,
 }
 

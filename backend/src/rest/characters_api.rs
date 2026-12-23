@@ -41,7 +41,7 @@ use crate::{
         },
     },
     rest::utils::{
-        MsgPack, verify_character_not_deleted, verify_character_not_in_game, verify_character_user,
+        MsgPack, verify_character_not_deleted, verify_character_not_in_area, verify_character_user,
     },
 };
 
@@ -306,7 +306,7 @@ async fn post_reconcile_achievements(
         .await?
         .ok_or(AppError::NotFound)?;
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     let counters = db::character_achievements::read_counters(&mut *tx, &character_id).await?;
     let areas = db::characters::read_character_areas_completed(&mut *tx, &character_id).await?;
@@ -522,7 +522,7 @@ async fn delete_character(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_not_in_game(&character)?;
+    verify_character_not_in_area(&character)?;
 
     db::characters::delete_character(&db_pool, &character_id).await?;
     Ok(Json(DeleteCharacterResponse {}))
@@ -552,6 +552,7 @@ impl From<db::characters::CharacterEntry> for UserCharacter {
             } else {
                 UserCharacterActivity::Rusting
             },
+            in_session: val.in_session,
             updated_at: val.updated_at.into(),
         }
     }
