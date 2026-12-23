@@ -51,9 +51,13 @@ pub async fn create_session(
     let mut first_try = true;
     let mut session_id = None;
     for _ in 0..50 {
-        session_id =
-            db::game_sessions::create_session(db_pool, &character_id, allow_parallel_characters)
-                .await?;
+        session_id = db::game_sessions::create_session(
+            db_pool,
+            &character_id,
+            &user_id,
+            allow_parallel_characters,
+        )
+        .await?;
         match session_id {
             Some(_) => break,
             None => {

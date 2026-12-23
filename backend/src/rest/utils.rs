@@ -62,6 +62,8 @@ pub async fn load_player_town_inventory(
     user: &User,
     character_id: &UserCharacterId,
 ) -> Result<(CharacterEntry, PlayerInventory), AppError> {
+    db::characters_data::lock_character_data(tx, character_id, &user.user_id).await?;
+
     let character = db::characters::read_character(&mut **tx, character_id)
         .await?
         .ok_or(AppError::NotFound)?;

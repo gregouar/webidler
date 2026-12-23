@@ -130,18 +130,6 @@ pub async fn post_buy_market_item(
     db::stashes::update_stash_gems(&mut *tx, &item_bought.stash_id, price.get()).await?;
 
     if character.user_id != item_bought.user_id
-        && let Err(err) = chat_integration
-            .send_private_message(
-                item_bought.user_id,
-                format!("Sold to {} for {:.0} Gems.", user.username, price.get()),
-                Some(&item_bought.item_specs),
-            )
-            .await
-    {
-        tracing::warn!("failed to send chat message: {err}");
-    }
-
-    if character.user_id != item_bought.user_id
         && item_bought.item_specs.modifiers.rarity == ItemRarity::Unique
     {
         db::user_unlocks::unlock_user_unique_collection(
@@ -158,6 +146,18 @@ pub async fn post_buy_market_item(
         .await?;
 
     tx.commit().await?;
+
+    if character.user_id != item_bought.user_id
+        && let Err(err) = chat_integration
+            .send_private_message(
+                item_bought.user_id,
+                format!("Sold to {} for {:.0} Gems.", user.username, price.get()),
+                inventory.bag.last(),
+            )
+            .await
+    {
+        tracing::warn!("failed to send chat message: {err}");
+    }
 
     Ok(Json(BuyMarketItemResponse {
         resource_gems,

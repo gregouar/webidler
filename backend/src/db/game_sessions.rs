@@ -5,7 +5,7 @@ use shared::data::{
     user::{UserCharacterId, UserId},
 };
 
-use super::{pool::DbPool, utc_datetime::UtcDateTime};
+use super::{characters_data, pool::DbPool, utc_datetime::UtcDateTime};
 
 pub type SessionId = i64;
 
@@ -37,8 +37,12 @@ pub struct SessionGlimpse {
 pub async fn create_session(
     db_pool: &DbPool,
     character_id: &UserCharacterId,
+    user_id: &UserId,
     allow_parallel_characters: bool,
 ) -> Result<Option<SessionId>, sqlx::Error> {
+    let mut tx = db_pool.begin().await?;
+    characters_data::lock_character_data(&mut tx, character_id, user_id).await?;
+
     let res = sqlx::query_scalar!(
         r#"
         WITH target_character AS (
@@ -63,13 +67,18 @@ pub async fn create_session(
         character_id,
         allow_parallel_characters,
     )
-    .fetch_optional(db_pool)
+    .fetch_optional(&mut *tx)
     .await;
 
     match res {
-        Ok(Some(session_id)) => Ok(Some(session_id)),
-        Ok(None) => Ok(None),
-        Err(sqlx::Error::Database(db_err)) if db_err.is_unique_violation() => Ok(None),
+        Ok(session_id) => {
+            tx.commit().await?;
+            Ok(session_id)
+        }
+        Err(sqlx::Error::Database(db_err)) if db_err.is_unique_violation() => {
+            tx.rollback().await?;
+            Ok(None)
+        }
         Err(e) => Err(e),
     }
 }
