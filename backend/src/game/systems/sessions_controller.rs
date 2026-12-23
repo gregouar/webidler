@@ -351,12 +351,10 @@ pub async fn save_all_sessions(db_pool: &db::DbPool, sessions_store: &SessionsSt
     let futures = sessions.into_iter().map(|session| {
         let db_pool = db_pool.clone();
         tokio::spawn(async move {
-            db::game_instances::save_game_instance_data(
-                &db_pool,
-                &session.character_id,
-                *session.game_data,
-            )
-            .await
+            session
+                .game_data
+                .auto_save(db_pool, session.character_id)
+                .await
         })
     });
 

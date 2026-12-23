@@ -16,10 +16,11 @@ use shared::data::{
     player::{PlayerBaseSpecs, PlayerInventory, PlayerResources, PlayerSpecs, PlayerState},
     realms::{Realm, RealmId},
     skill::{SkillId, SkillSpecs},
+    user::UserCharacterId,
 };
 
 use crate::{
-    db::characters::CharacterAreaEntry,
+    db::{self, DbPool, characters::CharacterAreaEntry},
     game::{
         data::{DataInit, area::AreaBlueprint, master_store},
         game_sync::MonsterSpecsPatchMasks,
@@ -74,6 +75,7 @@ pub struct GameInstanceData {
     pub achievements_counters: HashMap<AchievementCounter, u64>,
     pub achievements: HashMap<String, DateTime<Utc>>,
 
+    pub pause_grind: bool,
     pub end_grind: bool, // Initiate end, generate rewards
     pub grind_rewards: LazySyncer<Option<GrindRewards>>,
     pub terminate_grind: bool, // Actually close the grind
@@ -266,6 +268,7 @@ impl GameInstanceData {
             achievements_counters,
             achievements,
 
+            pause_grind: false,
             end_grind: false,
             grind_rewards: LazySyncer::new(None),
             terminate_grind: false,
@@ -404,5 +407,24 @@ impl GameInstanceData {
                 .get(index)
                 .map(|monster_specs| &monster_specs.character_specs),
         }
+    }
+
+    pub async fn auto_save(self, db_pool: DbPool, character_id: UserCharacterId) -> Result<()> {
+        let mut tx = db_pool.begin().await?;
+
+        if !self.area_specs.training {
+            db::characters_data::save_character_inventory(
+                &mut *tx,
+                &character_id,
+                self.player_inventory.read(),
+            )
+            .await?;
+        }
+
+        db::game_instances::save_game_instance_data(&mut *tx, &character_id, self).await?;
+
+        tx.commit().await?;
+
+        Ok(())
     }
 }

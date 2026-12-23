@@ -18,6 +18,7 @@ impl_into_message! {
         Connect(ClientConnectMessage),
 
         EndGrind,
+        PauseGrind,
         TerminateGrind(TerminateGrindMessage),
 
         UseSkill(UseSkillMessage),

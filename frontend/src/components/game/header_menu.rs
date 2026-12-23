@@ -194,6 +194,13 @@ pub fn HeaderMenu() -> impl IntoView {
         switch_panel(game_context.open_achievements);
     };
 
+    let town_portal = {
+        let conn: WebsocketContext = expect_context();
+        move || {
+            conn.send(&ClientMessage::PauseGrind);
+        }
+    };
+
     view! {
         <BaseHeaderMenu>
             <div class="flex justify-start space-x-1 xl:space-x-2">
@@ -280,7 +287,7 @@ pub fn HeaderMenu() -> impl IntoView {
                     <PetsIcon />
                 </MenuButton>
                 <MenuButton
-                    on:click=move |_| { open_pets() }
+                    on:click=move |_| { town_portal() }
                     disabled=move || game_context.area_specs.read().training
                     title="Town Portal"
                 >

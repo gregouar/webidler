@@ -22,7 +22,7 @@ use shared::{
     data::realms::Realm,
     messages::{
         client::{ClientConnectMessage, ClientMessage},
-        server::{ConnectMessage, ErrorMessage, ErrorType, ServerDownMessage},
+        server::{ConnectMessage, ErrorMessage, ErrorType, ServerDownMessage, ServerMessage},
     },
 };
 
@@ -159,6 +159,10 @@ async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState)
         .await
         .unwrap_or_else(|e| tracing::error!("error ending session for '{character_id}': {e}"));
 
+    conn.send(&ServerMessage::Disconnect)
+        .await
+        .unwrap_or_else(|_| tracing::warn!("failed to send disconnection message"));
+
     // returning from the handler closes the websocket connection
     tracing::info!("websocket context '{addr}' destroyed");
 }
@@ -263,7 +267,7 @@ async fn handle_connect(
 async fn handle_disconnect(sessions_store: &SessionsStore, mut session: Session) -> Result<()> {
     session.last_active = Instant::now();
 
-    if !session.game_data.terminate_grind {
+    if !session.game_data.terminate_grind && !session.game_data.pause_grind {
         sessions_store
             .sessions
             .insert(session.character_id, session);

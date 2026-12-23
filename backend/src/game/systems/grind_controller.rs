@@ -24,6 +24,10 @@ use crate::{
     rest::AppError,
 };
 
+pub fn pause_grind(game_data: &mut GameInstanceData) {
+    game_data.pause_grind = true;
+}
+
 pub fn end_grind(master_store: &MasterStore, game_data: &mut GameInstanceData) {
     if !game_data.end_grind {
         game_data.end_grind = true;

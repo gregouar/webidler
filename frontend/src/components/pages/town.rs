@@ -5,10 +5,7 @@ use leptos_router::hooks::use_navigate;
 use leptos_use_storage::use_session_storage;
 use leptos_use_watch_debounce_throttle::watch_debounced;
 
-use shared::{
-    data::user::{UserCharacterActivity, UserCharacterId},
-    http::server::GetCharacterDetailsResponse,
-};
+use shared::{data::user::UserCharacterId, http::server::GetCharacterDetailsResponse};
 
 use crate::components::{
     backend_client::{BackendClient, BackendError},
@@ -141,7 +138,7 @@ pub fn TownPage() -> impl IntoView {
                     achievements_progress,
                     pets,
                 }) => {
-                    if let UserCharacterActivity::Grinding(_, _) = character.activity {
+                    if character.in_session {
                         use_navigate()("/game", Default::default())
                     }
                     town_context
@@ -196,13 +193,22 @@ pub fn TownPage() -> impl IntoView {
                     view! {
                         <HeaderMenu />
                         <div class="relative flex-1">
-                            <TownScene />
-                            <TemplePanel open=town_context.open_temple />
-                            <SkillMasteriesPanel open=town_context.open_skill_masteries />
-                            <SkillMasteryDetailsModal />
+                            <TownScene view_only=town_context.character_in_area() />
+                            <TemplePanel
+                                open=town_context.open_temple
+                                view_only=town_context.character_in_area()
+                            />
+                            <SkillMasteriesPanel
+                                open=town_context.open_skill_masteries
+                                view_only=town_context.character_in_area()
+                            />
+                            <SkillMasteryDetailsModal view_only=town_context.character_in_area() />
                             <MarketPanel open=town_context.open_market />
                             <StashPanel open=town_context.open_stash />
-                            <PassivesPanel open=town_context.open_ascend />
+                            <PassivesPanel
+                                open=town_context.open_ascend
+                                view_only=town_context.character_in_area()
+                            />
                             <ForgePanel open=town_context.open_forge />
                             <TownInventoryPanel open=town_context.open_inventory />
                             <SettingsModal open=town_context.open_settings />
