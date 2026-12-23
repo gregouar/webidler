@@ -12,7 +12,7 @@ use shared::{
         grind::QuestSpecs,
         item::{ItemCategory, ItemSpecs},
         pets::PetButton,
-        user::UserGrindArea,
+        user::{UserCharacterActivity, UserGrindArea},
     },
     http::client::UpdateCharacterRequest,
     types::Username,
@@ -33,6 +33,7 @@ use crate::{
             character_editor::CharacterEditor,
             inventory::InventoryEquipFilter,
             pets::PetSprite,
+            portal::PortalVisual,
             skills::{SkillMasteryCard, skill_specs_with_mastery},
         },
         town::{TownContext, items_browser::ItemDetailsPanel},
@@ -48,7 +49,10 @@ use crate::{
 };
 
 #[component]
-pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
+pub fn TownScene(
+    #[prop(default = false)] view_only: bool,
+    #[prop(default = false)] resume_grind: bool,
+) -> impl IntoView {
     let town_context: TownContext = expect_context();
     let data_context: DataContext = expect_context();
 
@@ -184,8 +188,11 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
                         </span>
                     </div>
 
-                    <CardInset class="min-h-0 flex-1">
-                        <div class="grid grid-cols-3 xl:grid-cols-4 gap-1 xl:gap-2 place-content-start">
+                    <CardInset class="relative min-h-0 flex-1" scrollable=!resume_grind>
+                        <div
+                            class="grid grid-cols-3 xl:grid-cols-4 gap-1 xl:gap-2 place-content-start"
+                            inert=resume_grind
+                        >
                             <For
                                 each=move || {
                                     let mut areas = town_context.areas.get();
@@ -226,11 +233,49 @@ pub fn TownScene(#[prop(default = false)] view_only: bool) -> impl IntoView {
                             />
                         </div>
                         <div class="flex-1"></div>
+                        {resume_grind.then(|| view! { <ResumeGrindPortal /> })}
                     </CardInset>
                 </Card>
 
             </div>
         </div>
+    }
+}
+
+#[component]
+fn ResumeGrindPortal() -> impl IntoView {
+    let settings = expect_context::<SettingsContext>();
+    let town_context = expect_context::<TownContext>();
+    let data_context = expect_context::<DataContext>();
+    let navigate = use_navigate();
+    let (_, set_area_config, _) =
+        use_session_storage::<Option<StartAreaConfig>, JsonSerdeCodec>("area_config");
+
+    view! {
+        <button
+            type="button"
+            class="group absolute inset-0 z-10 flex cursor-pointer flex-col items-center justify-center gap-1 overflow-hidden bg-slate-950/75 p-2 text-sky-100 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-300 xl:gap-2 xl:p-4"
+            class:backdrop-blur-sm=move || settings.uses_surface_effects()
+            on:click=move |_| {
+                set_area_config.set(None);
+                navigate("/game", Default::default());
+            }
+        >
+            <span class="aspect-square min-h-0 h-[62%] max-h-[clamp(4.5rem,16vw,6rem)] max-w-[78%] transition-transform duration-150 ease-out group-hover:scale-105 group-focus-visible:scale-105 xl:max-h-28">
+                <PortalVisual />
+            </span>
+            <span class="max-w-full shrink-0 text-balance font-display text-sm text-blue-300 text-shadow-md shadow-slate-950 xl:text-lg">
+                {move || {
+                    let character = town_context.character.read();
+                    if let UserCharacterActivity::Grinding(area_id, _) = &character.activity
+                        && let Some(area) = data_context.areas_specs.read().get(area_id)
+                    {
+                        return format!("Return to {}", area.name);
+                    }
+                    "Return to current grind".to_owned()
+                }}
+            </span>
+        </button>
     }
 }
 

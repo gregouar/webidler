@@ -93,17 +93,11 @@ pub fn HeaderMenu() -> impl IntoView {
     });
 
     let switch_panel = move |open_signal: RwSignal<bool>| {
+        if game_context.opening_town_portal.get_untracked() {
+            return;
+        }
         let open_value = !open_signal.get_untracked();
-
-        game_context.open_inventory.set(false);
-        game_context.open_passives.set(false);
-        game_context.open_statistics.set(false);
-        game_context.open_skills.set(false);
-        game_context.open_end_grind.set(false);
-        game_context.open_achievements.set(false);
-        game_context.open_almanac.set(false);
-        game_context.open_pets.set(false);
-
+        game_context.close_panels();
         open_signal.set(open_value);
     };
 
@@ -197,6 +191,13 @@ pub fn HeaderMenu() -> impl IntoView {
     let town_portal = {
         let conn: WebsocketContext = expect_context();
         move || {
+            if game_context.opening_town_portal.get_untracked() || !conn.connected.get_untracked() {
+                return;
+            }
+
+            game_context.opening_town_portal.set(true);
+            game_context.close_panels();
+
             conn.send(&ClientMessage::PauseGrind);
         }
     };
@@ -288,7 +289,10 @@ pub fn HeaderMenu() -> impl IntoView {
                 </MenuButton>
                 <MenuButton
                     on:click=move |_| { town_portal() }
-                    disabled=move || game_context.area_specs.read().training
+                    disabled=move || {
+                        game_context.area_specs.read().training
+                            || game_context.opening_town_portal.get()
+                    }
                     title="Town Portal"
                 >
                     <PortalIcon />

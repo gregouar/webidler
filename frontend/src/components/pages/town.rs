@@ -193,7 +193,10 @@ pub fn TownPage() -> impl IntoView {
                     view! {
                         <HeaderMenu />
                         <div class="relative flex-1">
-                            <TownScene view_only=town_context.character_in_area() />
+                            <TownScene
+                                view_only=town_context.character_in_area()
+                                resume_grind=town_context.character_in_area()
+                            />
                             <TemplePanel
                                 open=town_context.open_temple
                                 view_only=town_context.character_in_area()
