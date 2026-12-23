@@ -18,11 +18,13 @@ use shared::{
 };
 
 use crate::{
-    db::{self, characters::CharacterEntry},
+    db::{self, characters::CharacterEntry, characters_data},
     game::{
         data::{
-            DataInit, inventory_data::inventory_data_to_player_inventory,
-            master_store::MasterStore, passives::ascension_data_to_passives_tree_ascension,
+            DataInit,
+            inventory_data::{self, inventory_data_to_player_inventory},
+            master_store::MasterStore,
+            passives::ascension_data_to_passives_tree_ascension,
         },
         game_data::GameInstanceData,
         sessions::{Session, SessionsStore},
@@ -74,7 +76,18 @@ pub async fn create_session(
     }
 
     // First try to get session from memory
-    if let Some((_, session)) = sessions_store.sessions.remove(&character_id) {
+    if let Some((_, mut session)) = sessions_store.sessions.remove(&character_id) {
+        // In case inventory was altered in Town while disconnected
+        if let Some(player_inventory_data) =
+            characters_data::load_inventory_data(db_pool, &session.character_id).await?
+        {
+            *(session.game_data.player_inventory.mutate()) =
+                inventory_data::inventory_data_to_player_inventory(
+                    &master_store.items_store,
+                    player_inventory_data,
+                );
+        };
+
         return Ok(session);
     }
 
