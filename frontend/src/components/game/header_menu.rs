@@ -5,7 +5,7 @@ use crate::components::{
     events::{EventsContext, Key},
     game::websocket::WebsocketContext,
     icons::header_icons::{
-        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, StatsIcon,
+        AchievementsIcon, AlmanacIcon, InventoryIcon, PassivesIcon, PetsIcon, PortalIcon, StatsIcon,
     },
     shared::{
         achievements::are_rewards_available,
@@ -278,6 +278,13 @@ pub fn HeaderMenu() -> impl IntoView {
                     title="Pets"
                 >
                     <PetsIcon />
+                </MenuButton>
+                <MenuButton
+                    on:click=move |_| { open_pets() }
+                    disabled=move || game_context.area_specs.read().training
+                    title="Town Portal"
+                >
+                    <PortalIcon />
                 </MenuButton>
                 <TutorialPopup
                     show=power_shard_tip_triggered
