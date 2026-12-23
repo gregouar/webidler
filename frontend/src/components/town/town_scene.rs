@@ -261,7 +261,11 @@ fn ResumeGrindPortal() -> impl IntoView {
                 navigate("/game", Default::default());
             }
         >
-            <span class="aspect-square min-h-0 h-[62%] max-h-[clamp(4.5rem,16vw,6rem)] max-w-[78%] transition-transform duration-150 ease-out group-hover:scale-105 group-focus-visible:scale-105 xl:max-h-28">
+            <span class="aspect-square min-h-0 h-[62%] max-h-[clamp(4.5rem,16vw,6rem)] max-w-[78%]
+            transition-transform duration-150 ease-out
+            group-hover:scale-105 group-focus-visible:scale-105
+            group-active:scale-95
+            xl:max-h-28">
                 <PortalVisual />
             </span>
             <span class="max-w-full shrink-0 text-balance font-display text-sm text-blue-300 text-shadow-md shadow-slate-950 xl:text-lg">
