@@ -293,7 +293,9 @@ pub fn HeaderMenu() -> impl IntoView {
                 >
                     <MenuButtonRed on:click=stop_grind>"End"</MenuButtonRed>
                 </TutorialPopup>
-                <MenuButton on:click=quit>"Back"</MenuButton>
+                <MenuButton on:click=quit class:hidden class:xl:inline>
+                    "Back"
+                </MenuButton>
             </div>
         </BaseHeaderMenu>
     }

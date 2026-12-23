@@ -28,7 +28,7 @@ use crate::{
     db::{self, characters::CharacterEntry, stashes::StashEntry},
     game::systems::{inventory_controller, stashes_controller},
     rest::utils::{
-        MsgPack, load_player_town_inventory, verify_character_in_town, verify_character_user,
+        MsgPack, load_player_town_inventory, verify_character_not_in_game, verify_character_user,
         verify_not_ssf,
     },
 };
@@ -94,7 +94,7 @@ pub async fn post_upgrade_stash(
     }
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let stash =
         match db::stashes::get_character_stash_by_type(&mut *tx, &character, payload.stash_type)
@@ -159,7 +159,7 @@ pub async fn post_exchange_gems(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let mut stash = db::stashes::get_stash(&db_pool, &stash_id)
         .await?

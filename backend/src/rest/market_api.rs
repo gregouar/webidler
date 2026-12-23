@@ -36,7 +36,7 @@ use crate::{
     },
     integration::chat::ChatIntegration,
     rest::utils::{
-        MsgPack, buy_with_gems, verify_character_in_town, verify_character_user, verify_not_ssf,
+        MsgPack, buy_with_gems, verify_character_not_in_game, verify_character_user, verify_not_ssf,
     },
 };
 
@@ -98,7 +98,7 @@ pub async fn post_buy_market_item(
 
     verify_not_ssf(&character)?;
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let market_buy_entry = db::market::buy_item(
         &mut tx,
@@ -204,7 +204,7 @@ pub async fn post_sell_market_item(
 
     verify_not_ssf(&character)?;
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let mut stash =
         db::stashes::get_character_stash_by_type(&mut *tx, &character, StashType::Market)
@@ -286,7 +286,7 @@ pub async fn post_edit_market_item(
 
     verify_not_ssf(&character)?;
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let market_item = db::market::buy_item(
         &mut tx,

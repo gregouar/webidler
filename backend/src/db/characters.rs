@@ -43,6 +43,7 @@ pub struct CharacterEntry {
     // Joined
     pub area_id: Option<String>,
     pub area_level: Option<i32>,
+    // pub in_game: bool,
 }
 
 #[derive(Debug, FromRow)]

@@ -151,7 +151,8 @@ async fn migrate_data(db_pool: &db::DbPool, master_store: &MasterStore) -> anyho
     // db::migrations::migration_0_3_00_to_0_4_00::migrate(db_pool, master_store).await?;
     // db::migrations::migration_0_4_00_to_0_4_01::migrate(db_pool).await?;
     // db::migrations::migration_0_4_02_to_0_4_03::migrate(db_pool).await?;
-    db::migrations::migration_0_4_03_to_0_4_04::migrate(db_pool).await?;
+    // db::migrations::migration_0_4_03_to_0_4_04::migrate(db_pool).await?;
+    db::migrations::migration_0_4_04_to_0_4_05::migrate(db_pool).await?;
     Ok(())
 }
 

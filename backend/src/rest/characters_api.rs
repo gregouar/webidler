@@ -41,7 +41,7 @@ use crate::{
         },
     },
     rest::utils::{
-        MsgPack, verify_character_in_town, verify_character_not_deleted, verify_character_user,
+        MsgPack, verify_character_not_deleted, verify_character_not_in_game, verify_character_user,
     },
 };
 
@@ -305,9 +305,8 @@ async fn post_reconcile_achievements(
     let character = db::characters::read_character(&mut *tx, &character_id)
         .await?
         .ok_or(AppError::NotFound)?;
-    verify_character_not_deleted(&character)?;
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     let counters = db::character_achievements::read_counters(&mut *tx, &character_id).await?;
     let areas = db::characters::read_character_areas_completed(&mut *tx, &character_id).await?;
@@ -523,7 +522,7 @@ async fn delete_character(
         .ok_or(AppError::NotFound)?;
 
     verify_character_user(&character, &user)?;
-    verify_character_in_town(&character)?;
+    verify_character_not_in_game(&character)?;
 
     db::characters::delete_character(&db_pool, &character_id).await?;
     Ok(Json(DeleteCharacterResponse {}))
