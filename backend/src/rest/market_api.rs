@@ -1,4 +1,4 @@
-use anyhow::{Result, anyhow};
+use anyhow::Result;
 
 use axum::{
     Extension, Json, Router,
@@ -30,10 +30,7 @@ use crate::{
     app_state::{AppState, MasterStore},
     auth::{self, User},
     db::{self, market::MarketEntry, stash_items::flatten_stats},
-    game::{
-        data::inventory_data::inventory_data_to_player_inventory,
-        systems::{inventory_controller, items_controller, stashes_controller},
-    },
+    game::systems::{inventory_controller, items_controller, stashes_controller},
     integration::chat::ChatIntegration,
     rest::utils::{
         MsgPack, buy_with_gems, load_player_town_inventory, verify_character_not_in_area,
