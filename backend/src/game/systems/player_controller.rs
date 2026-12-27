@@ -185,7 +185,7 @@ pub fn reward_player(
 ) -> (NonNegative, NonNegative) {
     let gold_reward = if area_specs.can_reward_gold() {
         let mut gold_reward = monster_specs.gold_reward;
-        gold_reward.base_mut(|gold| gold * player_specs.gold_find.get() * 0.1);
+        gold_reward.base_mut(|gold| gold * player_specs.gold_find.get() * 0.01);
         *gold_reward
     } else {
         Default::default()
