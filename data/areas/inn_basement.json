@@ -17,8 +17,8 @@
   ],
   "bosses"     : [
     {
-      "level"   : 11,
-      "interval":  1,
+      "level"   : 50,
+      "interval": 50,
       "spawns"  : [
         {"monster": "haunted_wine_bottle.json", "quantity": 2},
         {"monster": "haunted_wine_rack.json",   "quantity": 1}

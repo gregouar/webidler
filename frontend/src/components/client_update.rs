@@ -23,7 +23,7 @@ enum UpdateStatus {
 }
 
 impl ClientUpdate {
-    pub(crate) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             status: RwSignal::new(None),
             entry_path: StoredValue::new(restore_route()),
