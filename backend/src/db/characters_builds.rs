@@ -1,8 +1,11 @@
 use sqlx::FromRow;
 
-use shared::data::{passive::PurchasedNodes, user::UserCharacterId};
+use shared::{
+    constants::DATA_VERSION,
+    data::{passive::PurchasedNodes, user::UserCharacterId},
+};
 
-use crate::{constants::DATA_VERSION, db::pool::DbExecutor};
+use crate::db::pool::DbExecutor;
 
 use super::utc_datetime::UtcDateTime;
 
@@ -41,9 +44,9 @@ pub(in crate::db) async fn upsert_character_passives_build_data<'c>(
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "INSERT INTO characters_builds (character_id, title, data_version, passives_data) VALUES ($1, $2, $3, $4)
-         ON CONFLICT(character_id, title) DO UPDATE SET 
+         ON CONFLICT(character_id, title) DO UPDATE SET
             data_version = $2,
-            passives_data = EXCLUDED.passives_data, 
+            passives_data = EXCLUDED.passives_data,
             updated_at = CURRENT_TIMESTAMP",
         character_id,
         title,

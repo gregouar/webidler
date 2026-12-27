@@ -1,14 +1,14 @@
-use shared::data::{
-    realms::RealmId,
-    stash::{StashId, StashType},
-    user::UserId,
+use shared::{
+    constants::DATA_VERSION,
+    data::{
+        realms::RealmId,
+        stash::{StashId, StashType},
+        user::UserId,
+    },
 };
 use sqlx::{FromRow, types::Json};
 
-use crate::{
-    constants::DATA_VERSION,
-    db::{characters::CharacterEntry, pool::DbExecutor},
-};
+use crate::db::{characters::CharacterEntry, pool::DbExecutor};
 
 // pub type DbStashType
 
@@ -97,9 +97,9 @@ pub async fn get_stash<'c>(
                 AND stash_items.stash_id = stashes.stash_id
             ) as "items_amount!: i64"
         FROM stashes
-        WHERE 
-            stash_id = $1 
-            AND deleted_at IS NULL 
+        WHERE
+            stash_id = $1
+            AND deleted_at IS NULL
         "#,
         stash_id
     )
@@ -137,7 +137,7 @@ pub async fn get_character_stash_by_type<'c>(
                 AND stash_items.stash_id = stashes.stash_id
             ) as "items_amount!: i64"
         FROM stashes
-        WHERE 
+        WHERE
             owner_id = $1
             AND stash_type = $2
             AND realm_id = $3
@@ -161,10 +161,10 @@ pub async fn update_stash_size<'c>(
     sqlx::query!(
         r#"
         UPDATE stashes
-        SET 
+        SET
             max_items =  $2,
             data_version = $3,
-            updated_at = CURRENT_TIMESTAMP 
+            updated_at = CURRENT_TIMESTAMP
         WHERE stash_id = $1
         "#,
         stash_id,
@@ -184,12 +184,12 @@ pub async fn update_stash_gems<'c>(
     sqlx::query_scalar!(
         r#"
         UPDATE stashes
-        SET 
+        SET
             resource_gems = resource_gems + $2,
             data_version = $3,
-            updated_at = CURRENT_TIMESTAMP 
+            updated_at = CURRENT_TIMESTAMP
         WHERE stash_id = $1
-        RETURNING 
+        RETURNING
             resource_gems
         "#,
         stash_id,

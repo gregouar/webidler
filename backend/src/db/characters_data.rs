@@ -1,16 +1,18 @@
 use sqlx::{FromRow, Transaction};
 
-use shared::data::{
-    passive::PassivesTreeAscension,
-    pets::PlayerPets,
-    player::PlayerInventory,
-    skill_mastery::PlayerSkillMasteries,
-    temple::PlayerBenedictions,
-    user::{UserCharacterId, UserId},
+use shared::{
+    constants::DATA_VERSION,
+    data::{
+        passive::PassivesTreeAscension,
+        pets::PlayerPets,
+        player::PlayerInventory,
+        skill_mastery::PlayerSkillMasteries,
+        temple::PlayerBenedictions,
+        user::{UserCharacterId, UserId},
+    },
 };
 
 use crate::{
-    constants::DATA_VERSION,
     db::pool::{Database, DbExecutor},
     game::data::{inventory_data::InventoryData, passives::PassivesTreeAscensionData},
 };

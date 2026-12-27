@@ -2,14 +2,14 @@ use chrono::{DateTime, Utc};
 use sqlx::Transaction;
 use std::collections::HashMap;
 
-use shared::data::{achievements::AchievementCounter, user::UserCharacterId};
-
-use crate::{
+use shared::{
     constants::DATA_VERSION,
-    db::{
-        pool::{Database, DbExecutor},
-        utc_datetime::UtcDateTime,
-    },
+    data::{achievements::AchievementCounter, user::UserCharacterId},
+};
+
+use crate::db::{
+    pool::{Database, DbExecutor},
+    utc_datetime::UtcDateTime,
 };
 
 pub async fn read_achievements<'c>(

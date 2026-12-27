@@ -5,17 +5,19 @@ use axum::{
     routing::{any, get},
 };
 use http::{
-    HeaderValue, Method,
+    HeaderName, HeaderValue, Method,
     header::{AUTHORIZATION, CONTENT_TYPE},
 };
 use tokio::signal;
 use tower_http::{
     cors::CorsLayer,
+    set_header::SetResponseHeaderLayer,
     trace::{DefaultMakeSpan, TraceLayer},
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use backend_shared::{profanities_checker::ProfanitiesChecker, signature};
+use shared::constants::{DATA_VERSION, DATA_VERSION_HEADER};
 
 use backend::{
     app_state::{AppSettings, AppState},
@@ -87,6 +89,7 @@ async fn main() {
         .allow_origin(cors_origins)
         .allow_methods([Method::GET, Method::POST, Method::DELETE])
         .allow_headers([CONTENT_TYPE, AUTHORIZATION])
+        .expose_headers([HeaderName::from_static(DATA_VERSION_HEADER)])
         .allow_credentials(true);
 
     let sessions_store = SessionsStore::new();
@@ -119,7 +122,11 @@ async fn main() {
         .route("/ws", any(websocket::handler))
         .with_state(app_state.clone())
         .layer(tracer_layer)
-        .layer(cors_layer);
+        .layer(cors_layer)
+        .layer(SetResponseHeaderLayer::overriding(
+            HeaderName::from_static(DATA_VERSION_HEADER),
+            HeaderValue::from_static(DATA_VERSION),
+        ));
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:4200").await.unwrap();
     tracing::debug!("listening on {}", listener.local_addr().unwrap());
