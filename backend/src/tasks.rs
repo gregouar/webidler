@@ -1,10 +1,19 @@
 use std::time::{Duration, Instant};
+use tokio_util::sync::CancellationToken;
 
 use crate::{db, game::sessions::SessionsStore};
 
-pub async fn purge_sessions(db_pool: db::DbPool, sessions_store: SessionsStore) {
+pub async fn purge_sessions(
+    db_pool: db::DbPool,
+    sessions_store: SessionsStore,
+    shutdown: CancellationToken,
+) {
     loop {
-        tokio::time::sleep(Duration::from_secs(60)).await;
+        tokio::select! {
+            biased;
+            _ = shutdown.cancelled() => return,
+            _ = tokio::time::sleep(Duration::from_secs(60)) => {}
+        }
         let purge_before = Instant::now() - Duration::from_secs(300);
 
         let mut dropped_sessions = Vec::new();

@@ -20,6 +20,7 @@ futures-util = { version = "0.3.34", default-features = false, features = [
     "std",
 ] }
 tokio = { version = "1.54.1", features = ["full"] }
+tokio-util = { version = "0.7.20", features = ["rt"] }
 
 http = "1.5.0"
 headers = "0.4.2"

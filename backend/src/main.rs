@@ -9,6 +9,7 @@ use http::{
     header::{AUTHORIZATION, CONTENT_TYPE},
 };
 use tokio::signal;
+use tokio_util::{sync::CancellationToken, task::TaskTracker};
 use tower_http::{
     cors::CorsLayer,
     set_header::SetResponseHeaderLayer,
@@ -93,10 +94,13 @@ async fn main() {
         .allow_credentials(true);
 
     let sessions_store = SessionsStore::new();
+    let shutdown = CancellationToken::new();
+    let game_tasks = TaskTracker::new();
 
     let purge_sessions_handle = tokio::spawn(tasks::purge_sessions(
         db_pool.clone(),
         sessions_store.clone(),
+        shutdown.clone(),
     ));
 
     let app_state = AppState {
@@ -105,6 +109,7 @@ async fn main() {
         email_service: EmailService::from_env(),
         master_store,
         sessions_store: sessions_store.clone(),
+        game_tasks: game_tasks.clone(),
         discord_integration: DiscordIntegration::from_env(),
         chat_integration: ChatIntegration::from_env(),
         profanities_checker: Arc::new(
@@ -114,6 +119,7 @@ async fn main() {
             )
             .expect("failed to load profanities"),
         ),
+        shutdown: shutdown.clone(),
     };
 
     let app = Router::new()
@@ -130,26 +136,55 @@ async fn main() {
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:4200").await.unwrap();
     tracing::debug!("listening on {}", listener.local_addr().unwrap());
-    let server = axum::serve(
+    let shutdown_signal = shutdown.clone();
+    let server_result = axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
-    );
-
-    tokio::select! {
-        _ = server => {},
-        _ = signal::ctrl_c() => {
-            println!("Received shutdown signal");
-        }
+    )
+    .with_graceful_shutdown(async move {
+        wait_for_shutdown_signal().await;
+        tracing::info!("shutdown requested, draining game sessions");
+        shutdown_signal.cancel();
+    })
+    .await;
+    shutdown.cancel();
+    if let Err(e) = server_result {
+        tracing::error!("HTTP server failed: {e}");
     }
 
-    purge_sessions_handle.abort();
+    // HTTP handlers have drained, so all WebSocket upgrades are already tracked.
+    game_tasks.close();
+    game_tasks.wait().await;
+    if let Err(e) = purge_sessions_handle.await {
+        tracing::error!("session purge task failed: {e}");
+    }
 
-    // Note that this only save the sessions that were not active but in the store...
     if let Err(e) = sessions_controller::save_all_sessions(&db_pool, &sessions_store).await {
         tracing::error!("failed to save all sessions: {}", e);
     }
 
-    tracing::debug!("server has been shut down");
+    tracing::info!("server shutdown complete");
+}
+
+async fn wait_for_shutdown_signal() {
+    #[cfg(unix)]
+    let terminate = async {
+        signal::unix::signal(signal::unix::SignalKind::terminate())
+            .expect("failed to register SIGTERM handler")
+            .recv()
+            .await;
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        result = signal::ctrl_c() => {
+            if let Err(e) = result {
+                tracing::error!("failed to listen for Ctrl+C: {e}");
+            }
+        }
+        _ = terminate => {}
+    }
 }
 
 async fn migrate_data(db_pool: &db::DbPool, master_store: &MasterStore) -> anyhow::Result<()> {

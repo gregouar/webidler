@@ -15,6 +15,7 @@ use serde::Serialize;
 use std::ops::ControlFlow;
 use std::{net::SocketAddr, time::Duration};
 use tokio::task::JoinHandle;
+use tokio_util::sync::CancellationToken;
 
 use shared::messages::{client::ClientMessage, compression, server::ServerMessage};
 
@@ -30,12 +31,16 @@ pub struct WebSocketConnection {
 
 impl WebSocketConnection {
     /// Establish a connection on the socket, starting a listening job in background
-    pub fn establish(socket: WebSocket, addr: SocketAddr, timeout: Duration) -> Self {
+    pub fn establish(
+        socket: WebSocket,
+        addr: SocketAddr,
+        timeout: Duration,
+        shutdown: CancellationToken,
+    ) -> Self {
         let (ws_sender, mut ws_receiver) = socket.split();
         let (receiver_tx, receiver_rx) = mpsc::channel(10);
 
-        // Start receiving task in background, posting new client messages on channel
-        tokio::spawn(async move {
+        let receive = async move {
             loop {
                 match time::timeout(timeout, ws_receiver.next()).await {
                     Ok(Some(Ok(m))) => match process_message(m, addr) {
@@ -59,7 +64,9 @@ impl WebSocketConnection {
                     }
                 }
             }
-        });
+        };
+        // Dropping the reader closes the channel and wakes handlers waiting for client input.
+        tokio::spawn(shutdown.run_until_cancelled_owned(receive));
 
         WebSocketConnection {
             receiver_rx,

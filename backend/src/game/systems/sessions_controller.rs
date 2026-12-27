@@ -359,8 +359,6 @@ pub async fn save_all_sessions(db_pool: &db::DbPool, sessions_store: &SessionsSt
         .iter()
         .map(|entry| entry.value().clone())
         .collect::<Vec<_>>();
-
-    // TODO: Trace errors
     let futures = sessions.into_iter().map(|session| {
         let db_pool = db_pool.clone();
         tokio::spawn(async move {
@@ -383,19 +381,5 @@ pub async fn save_all_sessions(db_pool: &db::DbPool, sessions_store: &SessionsSt
             }
         }
     }
-
-    // futures::future::join_all(sessions.into_iter().map(|session| {
-    //     let db_pool = db_pool.clone();
-    //     tokio::spawn(async move {
-    //         db::game_instances::save_game_instance_data(
-    //             &db_pool,
-    //             &session.character_id,
-    //             *session.game_data,
-    //         )
-    //         .await
-    //     })
-    // }))
-    // .await;
-
     Ok(())
 }

@@ -2,6 +2,7 @@ use anyhow::Result;
 use chrono::Utc;
 use std::collections::HashMap;
 use tokio::task::JoinHandle;
+use tokio_util::sync::CancellationToken;
 
 use shared::{
     computations,
@@ -41,6 +42,11 @@ pub struct GameInstance<'a> {
     pending_autosave: Option<JoinHandle<()>>,
 }
 
+enum GameExit {
+    Save,
+    Replaced,
+}
+
 impl<'a> GameInstance<'a> {
     #[allow(clippy::too_many_arguments)]
     pub fn new(
@@ -68,7 +74,33 @@ impl<'a> GameInstance<'a> {
         }
     }
 
-    pub async fn run(mut self) -> Result<()> {
+    pub async fn run(mut self, shutdown: &CancellationToken) -> Result<()> {
+        match self.run_until_exit(shutdown).await {
+            Ok(GameExit::Replaced) => return Ok(()),
+            Ok(GameExit::Save) => {}
+            Err(e) => return Err(e),
+        }
+
+        if let Some(pending_autosave) = self.pending_autosave.take()
+            && let Err(e) = pending_autosave.await
+        {
+            tracing::warn!(character_id = %self.character_id, "previous autosave task failed: {e}");
+        }
+
+        if self.game_data.terminate_grind {
+            self.terminate_grind().await?;
+        } else {
+            self.game_data
+                .clone()
+                .auto_save(self.db_pool.clone(), *self.character_id)
+                .await?;
+        }
+
+        tracing::debug!("game session '{}' ended ", self.character_id);
+        Ok(())
+    }
+
+    async fn run_until_exit(&mut self, shutdown: &CancellationToken) -> Result<GameExit> {
         let passives_tree_build =
             db::characters_builds::load_character_build(&self.db_pool, self.character_id)
                 .await
@@ -108,7 +140,7 @@ impl<'a> GameInstance<'a> {
         .await?;
 
         let mut game_timer = GameTimer::new();
-        loop {
+        while !shutdown.is_cancelled() {
             if !self.game_data.end_grind {
                 game_orchestrator::reset_entities(self.game_data).await;
             }
@@ -173,7 +205,7 @@ impl<'a> GameInstance<'a> {
                 .remove(self.character_id)
                 .is_some()
             {
-                if let Some(pending_autosave) = self.pending_autosave {
+                if let Some(pending_autosave) = self.pending_autosave.take() {
                     pending_autosave.await?;
                 }
                 self.client_conn
@@ -188,26 +220,13 @@ impl<'a> GameInstance<'a> {
                     .await
                     .unwrap_or_else(|_| tracing::warn!("failed to send disconnection message"));
                 tracing::debug!("game session '{}' stolen ", self.character_id);
-                return Ok(());
+                return Ok(GameExit::Replaced);
             }
 
             game_timer.wait_tick().await;
         }
 
-        if self.game_data.terminate_grind {
-            self.terminate_grind().await?;
-        } else {
-            if let Some(pending_autosave) = self.pending_autosave {
-                pending_autosave.await?;
-            }
-            self.game_data
-                .clone()
-                .auto_save(self.db_pool.clone(), *self.character_id)
-                .await?;
-        }
-
-        tracing::debug!("game session '{}' ended ", self.character_id);
-        Ok(())
+        Ok(GameExit::Save)
     }
 
     fn auto_save(&mut self) {
