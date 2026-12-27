@@ -1165,6 +1165,10 @@ fn AscendNode(
     let refund = {
         let character_id = town_context.character.read_untracked().character_id;
         move || {
+            if view_only {
+                return;
+            }
+
             if let PassivesTab::Build = active_tab.get() {
             } else if passives_tree_ascension
                 .read_untracked()
