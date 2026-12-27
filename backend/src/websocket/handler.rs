@@ -2,14 +2,16 @@ use anyhow::Result;
 
 use axum::{
     extract::{
-        State,
+        Query, State,
         connect_info::ConnectInfo,
-        ws::{WebSocket, WebSocketUpgrade},
+        ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
     },
-    response::IntoResponse,
+    http::StatusCode,
+    response::{IntoResponse, Response},
 };
 use axum_extra::TypedHeader;
 use chrono::{DateTime, Utc};
+use serde::Deserialize;
 use tokio::time::timeout;
 
 use std::ops::ControlFlow;
@@ -19,6 +21,7 @@ use std::{
 };
 
 use shared::{
+    constants::{DATA_VERSION, DATA_VERSION_MISMATCH_CLOSE_CODE},
     data::realms::Realm,
     messages::{
         client::{ClientConnectMessage, ClientMessage},
@@ -44,12 +47,22 @@ use crate::{
 
 const CLIENT_INACTIVITY_TIMEOUT: Duration = Duration::from_secs(60);
 
+#[derive(Deserialize)]
+pub struct GameHandshake {
+    data_version: Option<String>,
+}
+
 pub async fn handler(
     ws: WebSocketUpgrade,
+    Query(handshake): Query<GameHandshake>,
     user_agent: Option<TypedHeader<headers::UserAgent>>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     State(app_state): State<AppState>,
-) -> impl IntoResponse {
+) -> Response {
+    if app_state.shutdown.is_cancelled() {
+        return StatusCode::SERVICE_UNAVAILABLE.into_response();
+    }
+
     let user_agent = if let Some(TypedHeader(user_agent)) = user_agent {
         user_agent.to_string()
     } else {
@@ -57,13 +70,52 @@ pub async fn handler(
     };
     tracing::info!("`{user_agent}` at {addr} connected.");
 
+    let task = app_state.game_tasks.token();
     ws.max_frame_size(8192)
         .max_message_size(8192)
-        .on_upgrade(move |socket| handle_socket(socket, addr, app_state))
+        .on_upgrade(move |socket| async move {
+            let _task = task;
+            handle_socket(socket, addr, app_state, handshake).await;
+        })
 }
 
-async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState) {
-    let mut conn = WebSocketConnection::establish(socket, addr, CLIENT_INACTIVITY_TIMEOUT);
+async fn handle_socket(
+    mut socket: WebSocket,
+    addr: SocketAddr,
+    app_state: AppState,
+    handshake: GameHandshake,
+) {
+    if handshake
+        .data_version
+        .as_deref()
+        .is_some_and(|version| version != DATA_VERSION)
+    {
+        let close = Message::Close(Some(CloseFrame {
+            code: DATA_VERSION_MISMATCH_CLOSE_CODE,
+            reason: DATA_VERSION.into(),
+        }));
+        let result = timeout(Duration::from_secs(2), async {
+            socket.send(close).await?;
+            while let Some(message) = socket.recv().await {
+                if matches!(message?, Message::Close(_)) {
+                    break;
+                }
+            }
+            Ok::<_, axum::Error>(())
+        })
+        .await;
+        if !matches!(&result, Ok(Ok(()))) {
+            tracing::debug!(%addr, ?result, "data version mismatch close did not complete");
+        }
+        return;
+    }
+
+    let mut conn = WebSocketConnection::establish(
+        socket,
+        addr,
+        CLIENT_INACTIVITY_TIMEOUT,
+        app_state.shutdown.clone(),
+    );
     let mut pending_connect = None;
 
     if let Some(start_at) = app_state.app_settings.game_start_at_utc
@@ -117,19 +169,21 @@ async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState)
         }
         Ok(Err(e)) => {
             tracing::error!("unable to connect: {}", e);
-            conn.send(
-                &ErrorMessage {
-                    error_type: ErrorType::Server,
-                    message: e.to_string(),
-                    must_disconnect: true,
-                }
-                .into(),
-            )
-            .await
-            .unwrap_or_else(|e| tracing::error!("failed to send error message: {}", e));
+            if !conn.is_disconnected() {
+                conn.send(
+                    &ErrorMessage {
+                        error_type: ErrorType::Server,
+                        message: e.to_string(),
+                        must_disconnect: true,
+                    }
+                    .into(),
+                )
+                .await
+                .unwrap_or_else(|e| tracing::error!("failed to send error message: {}", e));
+            }
             return;
         }
-        Ok(Ok(p)) => p,
+        Ok(Ok(session)) => session,
     };
     tracing::debug!("client connected");
 
@@ -146,12 +200,15 @@ async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState)
 
     let character_id = session.character_id;
 
-    match game.run().await {
-        Ok(()) => {
+    let result = game.run(&app_state.shutdown).await;
+    let shutting_down = app_state.shutdown.is_cancelled();
+    match result {
+        Ok(()) if !shutting_down => {
             if let Err(e) = handle_disconnect(&app_state.sessions_store, session).await {
                 tracing::error!("error handling disconnect for '{addr}': {e}")
             }
         }
+        Ok(()) => {}
         Err(e) => tracing::error!("error running game: {e}"),
     }
 
@@ -159,9 +216,11 @@ async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState)
         .await
         .unwrap_or_else(|e| tracing::error!("error ending session for '{character_id}': {e}"));
 
-    conn.send(&ServerMessage::Disconnect)
-        .await
-        .unwrap_or_else(|_| tracing::warn!("failed to send disconnection message"));
+    if !shutting_down {
+        conn.send(&ServerMessage::Disconnect)
+            .await
+            .unwrap_or_else(|_| tracing::warn!("failed to send disconnection message"));
+    }
 
     // returning from the handler closes the websocket connection
     tracing::info!("websocket context '{addr}' destroyed");

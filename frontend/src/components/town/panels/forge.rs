@@ -1305,6 +1305,7 @@ pub fn ImbueDetails(
     let busy = town_context.inventory_busy();
     let toaster: Toasts = expect_context();
     let data_context: DataContext = expect_context();
+    let confirm_context: ConfirmContext = expect_context();
 
     let compatible = move || {
         selected_item.with(|selected_item| {
@@ -1383,20 +1384,30 @@ pub fn ImbueDetails(
         }
     };
 
-    // let try_imbue = move || {
-    //     let replacing = selected_item.with(|selected| match selected {
-    //         SelectedItem::InMarket(item) => {
-    //             item.item_specs.modifiers.count_affixes(AffixType::Soul) > 0
-    //         }
-    //         _ => false,
-    //     });
-    //     let message = if replacing {
-    //         "Imbuing consumes the selected Soul and replaces the existing Soul affix. Continue?"
-    //     } else {
-    //         "Imbuing consumes the selected Soul. Continue?"
-    //     };
-    //     (confirm_context.confirm)(message.into(), Arc::new(do_imbue));
-    // };
+    let try_imbue = move || {
+        let replacing = selected_item.with(|selected| match selected {
+            SelectedItem::InMarket(item) => {
+                item.item_specs.modifiers.count_affixes(AffixType::Soul) > 0
+            }
+            _ => false,
+        });
+
+        if replacing {
+            (confirm_context.confirm)(
+                "Imbuing will replace the current Soul Affix with the new one. Continue?".into(),
+                Arc::new(do_imbue),
+            );
+        } else {
+            do_imbue();
+        }
+
+        // let message = if replacing {
+        //     "Imbuing consumes the selected Soul and replaces the existing Soul affix. Continue?"
+        // } else {
+        //     "Imbuing consumes the selected Soul. Continue?"
+        // };
+        // (confirm_context.confirm)(message.into(), Arc::new(do_imbue));
+    };
 
     view! {
         <div class="flex h-full w-full min-h-0 flex-col justify-between gap-2">
@@ -1411,7 +1422,7 @@ pub fn ImbueDetails(
                 <ItemDetails selected_item=selected_soul show_affixes=true compact=true />
             </div>
             <MenuButton
-                on:click=move |_| do_imbue()
+                on:click=move |_| try_imbue()
                 disabled=Signal::derive(move || busy.get() || !compatible())
             >
                 {move || {

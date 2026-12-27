@@ -1,6 +1,7 @@
 use frontend::components::{
     accessibility::provide_accessibility_context,
     backend_client::BackendClient,
+    client_update::ClientUpdate,
     data_context::provide_data_context,
     events::provide_events_context,
     settings::provide_settings_context,
@@ -23,9 +24,12 @@ use crate::pages;
 pub fn App() -> impl IntoView {
     provide_meta_context();
 
+    let client_update = ClientUpdate::new();
+    provide_context(client_update);
     provide_context(BackendClient::new(
         option_env!("BACKEND_HTTP_URL").unwrap_or("http://localhost:4200"),
         option_env!("BACKEND_WS_URL").unwrap_or("ws://localhost:4200"),
+        client_update,
     ));
 
     provide_accessibility_context();

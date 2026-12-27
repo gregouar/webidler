@@ -2,14 +2,16 @@ use anyhow;
 use chrono::{DateTime, Utc};
 use sqlx::FromRow;
 
-use shared::data::{
-    realms::RealmId,
-    user::{UserCharacterId, UserId},
+use shared::{
+    constants::DATA_VERSION,
+    data::{
+        realms::RealmId,
+        user::{UserCharacterId, UserId},
+    },
 };
 
 use crate::{
     app_state::MasterStore,
-    constants::DATA_VERSION,
     db::{character_achievements, characters, characters_data, utc_datetime::UtcDateTime},
     game::{
         data::{inventory_data, master_store},

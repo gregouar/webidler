@@ -1,6 +1,8 @@
 use std::{
+    cell::OnceCell,
     collections::HashMap,
     f64::consts::{FRAC_1_SQRT_2, FRAC_PI_2, TAU},
+    rc::Rc,
     sync::Arc,
 };
 
@@ -9,7 +11,8 @@ use leptos::{
     prelude::*,
     task::spawn_local,
     web_sys::{
-        CanvasRenderingContext2d as Context, HtmlCanvasElement, HtmlImageElement, ImageData,
+        CanvasRenderingContext2d as Context, HtmlCanvasElement, HtmlImageElement, ImageBitmap,
+        ImageData,
         wasm_bindgen::{Clamped, JsCast},
     },
 };
@@ -409,7 +412,7 @@ impl Sprite {
 
 #[derive(Default)]
 struct Icon {
-    source: Option<HtmlImageElement>,
+    source: Rc<OnceCell<(HtmlImageElement, Point)>>,
     sprites: HashMap<IconStyle, Sprite>,
 }
 
@@ -516,22 +519,20 @@ impl Painter {
 
             if !node.specs.icon.is_empty() {
                 if !self.icons.contains_key(&node.specs.icon) {
-                    let source = HtmlImageElement::new().ok();
-                    if let Some(image) = &source {
+                    let icon = Icon::default();
+                    if let Ok(image) = HtmlImageElement::new() {
                         image.set_src(&img_asset(&node.specs.icon));
-                        let decoded = image.decode();
+                        let source = Rc::clone(&icon.source);
+                        let svg = node.specs.icon.ends_with(".svg");
                         spawn_local(async move {
-                            let _ = JsFuture::from(decoded).await;
-                            redraw.try_run(());
+                            if JsFuture::from(image.decode()).await.is_ok() {
+                                let size = icon_source_size(&image, svg).await;
+                                let _ = source.set((image, size));
+                                redraw.try_run(());
+                            }
                         });
                     }
-                    self.icons.insert(
-                        node.specs.icon.clone(),
-                        Icon {
-                            source,
-                            sprites: HashMap::new(),
-                        },
-                    );
+                    self.icons.insert(node.specs.icon.clone(), icon);
                 }
                 let icon = self.icons.get_mut(&node.specs.icon).expect("icon cached");
                 let style = IconStyle {
@@ -540,10 +541,9 @@ impl Painter {
                     tone: body.status.into(),
                 };
                 if !icon.sprites.contains_key(&style)
-                    && let Some(image) = &icon.source
-                    && image.complete()
-                    && image.natural_width() > 0
-                    && let Some(sprite) = paint_icon(image, style, self.sprite_scale, quality)
+                    && let Some((image, size)) = icon.source.get()
+                    && let Some(sprite) =
+                        paint_icon(image, *size, style, self.sprite_scale, quality)
                 {
                     icon.sprites.insert(style, sprite);
                 }
@@ -904,8 +904,27 @@ fn paint_upgrade_counter(context: &Context, (x, y): Point, size: u8, level: u8, 
     context.restore();
 }
 
+async fn icon_source_size(image: &HtmlImageElement, svg: bool) -> Point {
+    // Firefox can rasterize a viewBox-only SVG at a different aspect ratio
+    // from the one reported by naturalWidth and naturalHeight.
+    if svg
+        && let Ok(promise) = window().create_image_bitmap_with_html_image_element(image)
+        && let Ok(value) = JsFuture::from(promise).await
+        && let Ok(bitmap) = value.dyn_into::<ImageBitmap>()
+    {
+        let size = (f64::from(bitmap.width()), f64::from(bitmap.height()));
+        bitmap.close();
+        return size;
+    }
+    (
+        f64::from(image.natural_width()),
+        f64::from(image.natural_height()),
+    )
+}
+
 fn paint_icon(
     image: &HtmlImageElement,
+    (width, height): Point,
     style: IconStyle,
     scale: f64,
     quality: GraphicsQuality,
@@ -917,12 +936,11 @@ fn paint_icon(
         // Fit the passive icon's square inside the circular face.
         (node_radius - 5.0) * FRAC_1_SQRT_2
     };
+    if width == 0.0 || height == 0.0 {
+        return None;
+    }
     let (sprite, context) = Sprite::new(r, scale)?;
-    let width = f64::from(image.natural_width());
-    let height = f64::from(image.natural_height());
-    // ViewBox-only SVGs can report a fallback intrinsic size that differs
-    // from their raster source. Scale the full image and let the sprite's
-    // square backing store crop it around the center.
+    // The square backing store crops the scaled image around its center.
     let cover = 2.0 * r / width.min(height);
     let width = width * cover;
     let height = height * cover;

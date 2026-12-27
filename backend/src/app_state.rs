@@ -4,6 +4,7 @@ use base64::prelude::*;
 use chrono::{DateTime, Utc};
 use jsonwebtoken::{DecodingKey, EncodingKey};
 use std::{env, sync::Arc};
+use tokio_util::{sync::CancellationToken, task::TaskTracker};
 
 use backend_shared::profanities_checker::ProfanitiesChecker;
 
@@ -22,9 +23,12 @@ pub struct AppState {
     pub email_service: EmailService,
     pub master_store: MasterStore,
     pub sessions_store: SessionsStore,
+    pub game_tasks: TaskTracker,
     pub discord_integration: DiscordIntegration,
     pub chat_integration: ChatIntegration,
     pub profanities_checker: Arc<ProfanitiesChecker>,
+
+    pub shutdown: CancellationToken,
 }
 
 #[derive(Clone)]

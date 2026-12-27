@@ -1,6 +1,6 @@
 {
   "name"              : "Vintorus, the Corkscrewed Warden",
-  "portrait"          : "monsters/inn/haunted_wine_rack.webp",
+  "portrait"          : "monsters/inn/haunted_wine_rack_gdca.webp",
   "rarity"            : "Boss",
   "max_life"          : 200,
   "size"              : "Huge",

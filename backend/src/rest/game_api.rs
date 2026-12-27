@@ -2,12 +2,16 @@ use anyhow::Result;
 
 use axum::{
     Extension, Json, Router,
-    extract::{DefaultBodyLimit, State},
+    extract::{DefaultBodyLimit, Query, State},
+    http::{HeaderName, header::CACHE_CONTROL},
     middleware,
+    response::{IntoResponse, Response},
     routing::{get, post},
 };
+use serde::Deserialize;
 
 use shared::{
+    constants::DATA_VERSION,
     data::area::AreaLevel,
     http::{
         client::{
@@ -69,10 +73,28 @@ pub fn routes(app_state: AppState) -> Router<AppState> {
         .merge(auth_routes)
 }
 
-pub async fn get_master_data(
+#[derive(Deserialize)]
+struct MasterDataQuery {
+    data_version: Option<String>,
+}
+
+async fn get_master_data(
     State(master_store): State<MasterStore>,
-) -> Result<MsgPack<GetMasterDataResponse>, AppError> {
-    Ok(MsgPack(GetMasterDataResponse {
+    Query(query): Query<MasterDataQuery>,
+) -> Response {
+    let cache_control = match query.data_version.as_deref() {
+        Some(DATA_VERSION) => "public, max-age=31536000, immutable",
+        Some(_) => {
+            return (
+                [(CACHE_CONTROL, "no-store")],
+                AppError::UserError("The requested data version is unavailable".into()),
+            )
+                .into_response();
+        }
+        None => "no-cache",
+    };
+
+    let master_data = GetMasterDataResponse {
         areas: master_store
             .area_blueprints_store
             .iter()
@@ -102,7 +124,17 @@ pub async fn get_master_data(
             &master_store.items_store,
             &master_store.area_blueprints_store,
         ),
-    }))
+    };
+
+    (
+        [
+            (CACHE_CONTROL, cache_control),
+            // The deployment recreates Nginx and clears this upstream cache.
+            (HeaderName::from_static("x-accel-expires"), "31536000"),
+        ],
+        MsgPack(master_data),
+    )
+        .into_response()
 }
 
 async fn get_realm_uniques_collection(

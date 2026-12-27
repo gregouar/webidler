@@ -3,6 +3,7 @@ use sqlx::Transaction;
 use std::collections::{HashMap, HashSet};
 
 use shared::{
+    constants::DATA_VERSION,
     data::{
         item::BaseItemId,
         realms::Realm,
@@ -11,12 +12,9 @@ use shared::{
     http::server::{RealmUniqueDiscovery, RealmUniquesCollection},
 };
 
-use crate::{
-    constants::DATA_VERSION,
-    db::{
-        pool::{Database, DbExecutor, DbPool},
-        utc_datetime::UtcDateTime,
-    },
+use crate::db::{
+    pool::{Database, DbExecutor, DbPool},
+    utc_datetime::UtcDateTime,
 };
 
 pub async fn load_user_unlocks(

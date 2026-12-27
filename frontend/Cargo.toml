@@ -26,7 +26,7 @@ leptos-use-watch-debounce-throttle = "0.20.0"
 leptos-use-websocket = "0.20.2"
 web-sys = { version = "0.3.107", features = [
     "CanvasGradient", "CanvasRenderingContext2d", "Element", "File", "FileList", "HtmlCanvasElement",
-    "HtmlImageElement", "ImageData", "Performance", "Selection", "Storage", "ValidityState",
+    "HtmlImageElement", "ImageBitmap", "ImageData", "Performance", "Selection", "Storage", "ValidityState",
 ] }
 js-sys = "0.3.107"
 

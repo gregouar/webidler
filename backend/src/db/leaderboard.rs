@@ -1,11 +1,12 @@
 use sqlx::FromRow;
 
-use shared::data::{
-    realms::RealmId,
-    user::{UserCharacterId, UserId},
+use shared::{
+    constants::DATA_VERSION,
+    data::{
+        realms::RealmId,
+        user::{UserCharacterId, UserId},
+    },
 };
-
-use crate::constants::DATA_VERSION;
 
 use super::{
     pool::{Database, DbPool},

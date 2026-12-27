@@ -2,9 +2,12 @@ use anyhow;
 
 use sqlx::types::JsonValue;
 
-use shared::data::{realms::RealmId, user::UserCharacterId};
+use shared::{
+    constants::DATA_VERSION,
+    data::{realms::RealmId, user::UserCharacterId},
+};
 
-use crate::{constants::DATA_VERSION, game::game_data::GameInstanceData};
+use crate::game::game_data::GameInstanceData;
 
 use super::pool::DbExecutor;
 

@@ -1,7 +1,7 @@
 {
     "human_male_1"   : { "Portrait": {"image": "adventurers/human_male_1_gdca.webp"} },
     "human_female_1" : { "Portrait": {"image": "adventurers/human_female_1.webp"   } },
-    "human_male_2"   : { "Portrait": {"image": "adventurers/human_male_2.webp"     } },
+    "human_male_2"   : { "Portrait": {"image": "adventurers/human_male_2_gdca.webp"} },
     "human_female_2" : { "Portrait": {"image": "adventurers/human_female_2.webp"   } },
     "human_male_3"   : { "Portrait": {"image": "adventurers/human_male_3.webp"     } },
     "human_female_3" : { "Portrait": {"image": "adventurers/human_female_3.webp"   } },

@@ -132,8 +132,9 @@ jobs:
             MAX_BACKUPS=10
             ls -1t $BACKUP_DIR/db_backup_*.sql | tail -n +$((MAX_BACKUPS + 1)) | xargs -r rm -f
 
-            # Reset nginx for cache
-            docker compose -f /webidler/tmp/docker-compose.yml up -d --force-recreate backend nginx
+            # Give the old backend up to three seconds to save sessions before replacing it.
+            # Recreate nginx to clear its cache.
+            docker compose -f /webidler/tmp/docker-compose.yml up -d --force-recreate --timeout 3 backend nginx
 
             # docker compose -f /webidler/tmp/docker-compose.yml stop
             # docker compose -f /webidler/tmp/docker-compose.yml down

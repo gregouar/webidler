@@ -2,6 +2,10 @@ use std::{f64::consts::LOG10_2, time::Duration};
 
 use crate::data::{area::AreaLevel, item::ItemCategory, stash::StashPrice, values::NonNegative};
 
+pub const DATA_VERSION: &str = "0.4.05";
+pub const DATA_VERSION_HEADER: &str = "x-data-version";
+pub const DATA_VERSION_MISMATCH_CLOSE_CODE: u16 = 4001;
+
 // TODO: put in some game config file
 pub const DEFAULT_MAX_CHARACTERS: u8 = 5;
 pub const DEFAULT_PLAYER_MOVEMENT_COOLDOWN: f64 = 30.0;
