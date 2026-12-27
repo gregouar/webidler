@@ -22,6 +22,12 @@ enum UpdateStatus {
     RetryRequired,
 }
 
+impl Default for ClientUpdate {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl ClientUpdate {
     pub fn new() -> Self {
         Self {
