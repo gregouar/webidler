@@ -3,6 +3,7 @@ pub mod auth;
 pub mod backend_client;
 pub mod captcha;
 pub mod chat;
+pub mod client_update;
 pub mod data_context;
 pub mod events;
 pub mod game;

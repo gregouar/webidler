@@ -10,6 +10,7 @@ use crate::components::{
     accessibility::provide_accessibility_context,
     backend_client::BackendClient,
     chat::chat_context::ChatProvider,
+    client_update::{ClientUpdate, ClientUpdateScreen},
     data_context::provide_data_context,
     events::provide_events_context,
     pages,
@@ -35,11 +36,14 @@ pub fn App() -> impl IntoView {
         .map(|url| url.path().to_string())
         .unwrap_or_default();
 
-    let base_uri = router_base_from_base_uri(base_uri);
+    let base_uri = StoredValue::new(router_base_from_base_uri(base_uri));
 
+    let client_update = ClientUpdate::new();
+    provide_context(client_update);
     provide_context(BackendClient::new(
         option_env!("BACKEND_HTTP_URL").unwrap_or("http://127.0.0.1:4200"),
         option_env!("BACKEND_WS_URL").unwrap_or("ws://127.0.0.1:4200"),
+        client_update,
     ));
 
     provide_accessibility_context();
@@ -52,29 +56,34 @@ pub fn App() -> impl IntoView {
     provide_menu_panel_context(confirm_state);
 
     view! {
-        <Toaster position=ToasterPosition::BottomRight></Toaster>
-        <ConfirmationModal state=confirm_state />
-        <DynamicTooltip />
-        <ChatProvider url=option_env!("BACKEND_CHAT_WS_URL")
-            .unwrap_or("ws://127.0.0.1:4242/chatws")
-            .into()>
-            <Router base=base_uri>
-                <Routes fallback=|| "Page not found.">
-                    <Route path=path!("/") view=pages::MainMenuPage />
-                    <Route path=path!("/terms") view=pages::terms::TermsPage />
-                    <Route path=path!("/privacy") view=pages::privacy::PrivacyPage />
-                    <Route path=path!("/game") view=pages::GamePage />
-                    <Route path=path!("/signup") view=pages::SignUpPage />
-                    <Route path=path!("/user-dashboard") view=pages::UserDashboardPage />
-                    <Route path=path!("/reset-password") view=pages::ResetPasswordPage />
-                    <Route path=path!("/town") view=pages::TownPage />
-                    <Route
-                        path=path!("/view-character/:character_name")
-                        view=pages::ViewCharacterPage
-                    />
-                </Routes>
-            </Router>
-        </ChatProvider>
+        <Show
+            when=move || !client_update.pending()
+            fallback=move || view! { <ClientUpdateScreen client_update /> }
+        >
+            <Toaster position=ToasterPosition::BottomRight></Toaster>
+            <ConfirmationModal state=confirm_state />
+            <DynamicTooltip />
+            <ChatProvider url=option_env!("BACKEND_CHAT_WS_URL")
+                .unwrap_or("ws://127.0.0.1:4242/chatws")
+                .into()>
+                <Router base=base_uri.get_value()>
+                    <Routes fallback=|| "Page not found.">
+                        <Route path=path!("/") view=pages::MainMenuPage />
+                        <Route path=path!("/terms") view=pages::terms::TermsPage />
+                        <Route path=path!("/privacy") view=pages::privacy::PrivacyPage />
+                        <Route path=path!("/game") view=pages::GamePage />
+                        <Route path=path!("/signup") view=pages::SignUpPage />
+                        <Route path=path!("/user-dashboard") view=pages::UserDashboardPage />
+                        <Route path=path!("/reset-password") view=pages::ResetPasswordPage />
+                        <Route path=path!("/town") view=pages::TownPage />
+                        <Route
+                            path=path!("/view-character/:character_name")
+                            view=pages::ViewCharacterPage
+                        />
+                    </Routes>
+                </Router>
+            </ChatProvider>
+        </Show>
     }
 }
 

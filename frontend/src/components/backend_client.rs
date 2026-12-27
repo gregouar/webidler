@@ -4,6 +4,7 @@ use reqwest::StatusCode;
 use std::time::Duration;
 
 use shared::{
+    constants::{DATA_VERSION, DATA_VERSION_HEADER},
     data::{
         realms::Realm,
         stash::StashId,
@@ -44,7 +45,7 @@ use shared::{
     },
 };
 
-use crate::components::auth::AuthState;
+use crate::components::{auth::AuthState, client_update::ClientUpdate};
 
 #[derive(Clone)]
 pub enum BackendError {
@@ -54,6 +55,7 @@ pub enum BackendError {
     UserError(String),
     ServerError(String),
     ServerNotResponding,
+    UpdateRequired,
     OtherError,
 }
 
@@ -66,6 +68,7 @@ impl std::fmt::Display for BackendError {
             BackendError::UserError(reason) => write!(f, "{reason}"),
             BackendError::ServerError(reason) => write!(f, "Server error: {reason}"),
             BackendError::ServerNotResponding => write!(f, "Server not responding"),
+            BackendError::UpdateRequired => write!(f, "Game client update required"),
             BackendError::OtherError => write!(f, "Unknown error"),
         }
     }
@@ -76,14 +79,16 @@ pub struct BackendClient {
     http_url: &'static str,
     ws_url: &'static str,
     auth: AuthState,
+    client_update: ClientUpdate,
 }
 
 impl BackendClient {
-    pub fn new(http_url: &'static str, ws_url: &'static str) -> Self {
+    pub fn new(http_url: &'static str, ws_url: &'static str, client_update: ClientUpdate) -> Self {
         BackendClient {
             http_url: http_url.trim_end_matches('/'),
             ws_url: ws_url.trim_end_matches('/'),
             auth: AuthState::new(),
+            client_update,
         }
     }
 
@@ -105,7 +110,7 @@ impl BackendClient {
     // Game
 
     pub fn get_game_ws_url(&self) -> String {
-        format!("{}/ws", self.ws_url)
+        format!("{}/ws?data_version={DATA_VERSION}", self.ws_url)
     }
 
     pub async fn get_players_count(&self) -> Result<PlayersCountResponse, BackendError> {
@@ -122,7 +127,8 @@ impl BackendClient {
     }
 
     pub async fn get_master_data(&self) -> Result<GetMasterDataResponse, BackendError> {
-        self.get("game/master-data").await
+        self.get(&format!("game/master-data?data_version={DATA_VERSION}"))
+            .await
     }
 
     pub async fn post_ascend_passives(
@@ -506,7 +512,11 @@ impl BackendClient {
     where
         T: serde::de::DeserializeOwned,
     {
-        deserialize_response(reqwest::get(format!("{}/{}", self.http_url, endpoint)).await).await
+        deserialize_response(
+            reqwest::get(format!("{}/{}", self.http_url, endpoint)).await,
+            self.client_update,
+        )
+        .await
     }
 
     async fn get_auth<T>(&self, endpoint: &str) -> Result<T, BackendError>
@@ -521,6 +531,7 @@ impl BackendClient {
                 .bearer_auth(&token)
                 .send()
                 .await,
+            self.client_update,
         )
         .await
     }
@@ -538,6 +549,7 @@ impl BackendClient {
                 .with_credentials()
                 .send()
                 .await,
+            self.client_update,
         )
         .await
     }
@@ -556,6 +568,7 @@ impl BackendClient {
                 .json(payload)
                 .send()
                 .await,
+            self.client_update,
         )
         .await
     }
@@ -572,6 +585,7 @@ impl BackendClient {
                 .bearer_auth(&token)
                 .send()
                 .await,
+            self.client_update,
         )
         .await
     }
@@ -595,6 +609,7 @@ impl RequestBuilderCredentialsExt for reqwest::RequestBuilder {
 
 async fn deserialize_response<T>(
     response: reqwest::Result<reqwest::Response>,
+    client_update: ClientUpdate,
 ) -> Result<T, BackendError>
 where
     T: serde::de::DeserializeOwned,
@@ -602,6 +617,15 @@ where
     let Ok(response) = response else {
         return Err(BackendError::ServerNotResponding);
     };
+
+    if let Some(server_version) = response
+        .headers()
+        .get(DATA_VERSION_HEADER)
+        .and_then(|value| value.to_str().ok())
+        && !client_update.check(server_version)
+    {
+        return Err(BackendError::UpdateRequired);
+    }
 
     let status = response.status();
     if status != StatusCode::OK {

@@ -2,14 +2,15 @@ use anyhow::Result;
 
 use axum::{
     extract::{
-        State,
+        Query, State,
         connect_info::ConnectInfo,
-        ws::{WebSocket, WebSocketUpgrade},
+        ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade},
     },
     response::IntoResponse,
 };
 use axum_extra::TypedHeader;
 use chrono::{DateTime, Utc};
+use serde::Deserialize;
 use tokio::time::timeout;
 
 use std::ops::ControlFlow;
@@ -19,6 +20,7 @@ use std::{
 };
 
 use shared::{
+    constants::{DATA_VERSION, DATA_VERSION_MISMATCH_CLOSE_CODE},
     data::realms::Realm,
     messages::{
         client::{ClientConnectMessage, ClientMessage},
@@ -44,8 +46,14 @@ use crate::{
 
 const CLIENT_INACTIVITY_TIMEOUT: Duration = Duration::from_secs(60);
 
+#[derive(Deserialize)]
+pub struct GameHandshake {
+    data_version: Option<String>,
+}
+
 pub async fn handler(
     ws: WebSocketUpgrade,
+    Query(handshake): Query<GameHandshake>,
     user_agent: Option<TypedHeader<headers::UserAgent>>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     State(app_state): State<AppState>,
@@ -59,10 +67,40 @@ pub async fn handler(
 
     ws.max_frame_size(8192)
         .max_message_size(8192)
-        .on_upgrade(move |socket| handle_socket(socket, addr, app_state))
+        .on_upgrade(move |socket| handle_socket(socket, addr, app_state, handshake))
 }
 
-async fn handle_socket(socket: WebSocket, addr: SocketAddr, app_state: AppState) {
+async fn handle_socket(
+    mut socket: WebSocket,
+    addr: SocketAddr,
+    app_state: AppState,
+    handshake: GameHandshake,
+) {
+    if handshake
+        .data_version
+        .as_deref()
+        .is_some_and(|version| version != DATA_VERSION)
+    {
+        let close = Message::Close(Some(CloseFrame {
+            code: DATA_VERSION_MISMATCH_CLOSE_CODE,
+            reason: DATA_VERSION.into(),
+        }));
+        let result = timeout(Duration::from_secs(2), async {
+            socket.send(close).await?;
+            while let Some(message) = socket.recv().await {
+                if matches!(message?, Message::Close(_)) {
+                    break;
+                }
+            }
+            Ok::<_, axum::Error>(())
+        })
+        .await;
+        if !matches!(&result, Ok(Ok(()))) {
+            tracing::debug!(%addr, ?result, "data version mismatch close did not complete");
+        }
+        return;
+    }
+
     let mut conn = WebSocketConnection::establish(socket, addr, CLIENT_INACTIVITY_TIMEOUT);
     let mut pending_connect = None;
 

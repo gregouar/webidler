@@ -10,9 +10,12 @@ use leptos_use_websocket::{
 use codee::{Decoder, Encoder, binary::MsgpackSerdeCodec};
 use serde::{Serialize, de::DeserializeOwned};
 
-use shared::messages::{client::ClientMessage, compression, server::ServerMessage};
+use shared::{
+    constants::DATA_VERSION_MISMATCH_CLOSE_CODE,
+    messages::{client::ClientMessage, compression, server::ServerMessage},
+};
 
-use crate::components::ui::toast::*;
+use crate::components::{client_update::ClientUpdate, ui::toast::*};
 
 const HEARTBEAT_PERIOD: u64 = 10_000;
 
@@ -64,6 +67,7 @@ impl WebsocketContext {
 
 #[component]
 pub fn Websocket(url: String, children: Children) -> impl IntoView {
+    let client_update = expect_context::<ClientUpdate>();
     let on_error_callback = {
         let toaster = expect_context::<Toasts>();
         move |e: UseWebSocketError<_, _>| {
@@ -78,6 +82,10 @@ pub fn Websocket(url: String, children: Children) -> impl IntoView {
     let on_close_callback = {
         let toaster = expect_context::<Toasts>();
         move |e: CloseEvent| {
+            if e.code() == DATA_VERSION_MISMATCH_CLOSE_CODE {
+                client_update.check(&e.reason());
+                return;
+            }
             // TODO: if debug
             if !e.was_clean() {
                 show_toast(
