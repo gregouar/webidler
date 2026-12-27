@@ -759,7 +759,7 @@
         "target": "Me",
         "modifiers": [],
         "trigger_propagate": false,
-        "skill_type": "Other",
+        "skill_type": "Spell",
         "skill_range": "Melee",
         "skill_shape": "Single",
         "skill_repeat": {
@@ -1226,8 +1226,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
