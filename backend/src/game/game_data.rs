@@ -293,7 +293,12 @@ impl GameInstanceData {
             player_base_specs: self.player_base_specs.unwrap(),
             player_stamina: self.player_stamina,
             player_controller: self.player_controller,
-            queued_loot: self.queued_loot.unwrap(),
+            queued_loot: self
+                .queued_loot
+                .unwrap()
+                .into_iter()
+                .filter(|loot| !loot.state.has_disappeared())
+                .collect(),
             game_stats: self.game_stats,
             last_incense_drop: self.area_state.read().last_incense_drop,
             demonic_incense: self.area_state.read().demonic_incense,
