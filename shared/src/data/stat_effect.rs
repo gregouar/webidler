@@ -347,6 +347,7 @@ pub enum StatType {
         #[serde(default)]
         conditions: Vec<Condition>,
     },
+    DamageChaining(StatDamageChaining),
     SkillConditionalModifier {
         stat: Box<StatType>,
         #[serde(flatten)]
@@ -786,6 +787,19 @@ impl Matchable for LuckyRollType {
             _ => false,
         }
     }
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
+
+pub struct StatDamageChaining {
+    pub source_damage_type: DamageType,
+    pub target_damage_type: DamageType,
+    #[serde(flatten)]
+    pub skill_filter: StatSkillFilter,
+    #[serde(default)]
+    pub item_slot: Option<ItemSlot>,
+    #[serde(default)]
+    pub conditions: Vec<Condition>,
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]

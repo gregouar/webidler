@@ -19,8 +19,8 @@ use shared::{
         },
         skill_mastery::PlayerSkillMasteries,
         stat_effect::{
-            DamageType, EffectsMap, StatConverterSource, StatConverterSpecs, StatEffect,
-            StatSkillFilter, StatType, StatusOnHitValueType,
+            DamageType, EffectsMap, StatConverterSource, StatConverterSpecs, StatDamageChaining,
+            StatEffect, StatSkillFilter, StatType, StatusOnHitValueType,
         },
         trigger::{
             EventTrigger, HitTrigger, TriggerEffect, TriggerEffectModifier,
@@ -305,6 +305,7 @@ fn compute_player_specs(
         movement_cooldown,
         gold_find,
         threat_gain,
+        damage_chaining,
         restore_on_hit,
         status_on_hit,
         extra_triggers,
@@ -314,6 +315,7 @@ fn compute_player_specs(
             movement_cooldown: player_specs.movement_cooldown.into(),
             gold_find: player_specs.gold_find.into(),
             threat_gain: player_specs.threat_gain.into(),
+            damage_chaining: Default::default(),
             restore_on_hit: Default::default(),
             status_on_hit: Default::default(),
             extra_triggers: Default::default(),
@@ -334,10 +336,90 @@ fn compute_player_specs(
         );
     }
 
+    for (damage_chaining, value) in damage_chaining {
+        player_specs.character_specs.triggers.push(
+            EventTrigger::OnHit(HitTrigger {
+                skill_filter: damage_chaining.skill_filter.clone(),
+                range: None,
+                is_crit: None,
+                is_blocked: None,
+                is_hurt: Some(true),
+                is_triggered: Some(false),
+                damage_type: Some(damage_chaining.source_damage_type),
+                item_slot: damage_chaining.item_slot,
+                conditions: damage_chaining.conditions.clone(),
+            }),
+            TriggerEffect {
+                trigger_id: format!("damage_chaining_{:?}", damage_chaining).into(),
+                target: TriggerTarget::SameTarget,
+                modifiers: vec![
+                    TriggerEffectModifier {
+                        stat: StatType::Damage {
+                            skill_filter: Default::default(),
+                            damage_type: Some(damage_chaining.target_damage_type.into()),
+                            min_max: None,
+                            is_hit: None,
+                        },
+                        modifier: Modifier::Flat,
+                        factor: value.get() * 0.01,
+                        source: TriggerEffectModifierSource::HitDamage(Some(
+                            damage_chaining.source_damage_type,
+                        )),
+                        hidden: false,
+                    },
+                    TriggerEffectModifier {
+                        stat: StatType::CritChance(Default::default()),
+                        modifier: Modifier::Flat,
+                        factor: 1000.0,
+                        source: TriggerEffectModifierSource::HitCrit,
+                        hidden: true,
+                    },
+                ],
+                trigger_propagate: false,
+                skill_type: SkillType::Other, // TODO: Inherit?
+                skill_range: SkillRange::Any, // TODO: Inherit?
+                skill_shape: SkillShape::Single,
+                skill_repeat: Default::default(),
+                effects: vec![SkillEffect {
+                    success_chance: Chance::new_sure(),
+                    effect_type: SkillEffectType::FlatDamage {
+                        damage: Default::default(),
+                        damage_factors: Default::default(),
+                        crit_chance: Default::default(),
+                        crit_damage: Default::default(),
+                        unblockable: true,
+                        armor_penetration: Default::default(),
+                        block_bypass: Default::default(),
+                        item_slot: Default::default(), // TODO: Inherit?
+                    },
+                    ignore_stat_effects: [
+                        StatType::Damage {
+                            skill_filter: Default::default(),
+                            damage_type: Some(damage_chaining.source_damage_type.into()),
+                            min_max: Default::default(),
+                            is_hit: Some(true),
+                        },
+                        StatType::CritChance(Default::default()),
+                        StatType::CritDamage(Default::default()),
+                    ]
+                    .into(),
+                    conditional_modifiers: Default::default(),
+                    independent_application: false,
+                    optional_application: false,
+                    description: None,
+                }],
+            },
+            Some(CharacterId::Player),
+        );
+    }
+
     for ((restore_type, skill_type), value) in restore_on_hit.into_iter() {
         player_specs.character_specs.triggers.push(
             EventTrigger::OnHit(HitTrigger {
-                skill_type: Some(skill_type),
+                skill_filter: StatSkillFilter {
+                    skill_type: Some(skill_type),
+                    skill_id: None,
+                },
                 is_hurt: Some(true),
                 is_triggered: Some(false),
                 ..Default::default()
@@ -407,7 +489,10 @@ fn compute_player_specs(
 
         player_specs.character_specs.triggers.push(
             EventTrigger::OnHit(HitTrigger {
-                skill_type,
+                skill_filter: StatSkillFilter {
+                    skill_type,
+                    skill_id: None,
+                },
                 is_hurt: Some(true),
                 is_triggered: Some(false),
                 item_slot,
@@ -519,6 +604,7 @@ struct ModifiablePlayerSpecs {
     gold_find: ModifiableValue<NonNegative>,
     threat_gain: ModifiableValue<NonNegative>,
 
+    damage_chaining: HashMap<StatDamageChaining, ModifiableValue<NonNegative>>,
     restore_on_hit: HashMap<(RestoreType, SkillType), ModifiableValue<NonNegative>>,
     status_on_hit: StatusOnHitMap,
     extra_triggers: Vec<TriggerSpecs>,
@@ -537,6 +623,9 @@ fn modify_player_specs(
             StatType::GoldFind => modifiable_player_specs.gold_find.apply_effect(effect),
             StatType::ThreatGain => modifiable_player_specs.threat_gain.apply_effect(effect),
             // TODO: Move to character specs
+            StatType::DamageChaining(damage_chaining) => {
+                modifiable_player_specs.damage_chaining.entry(damage_chaining.clone()).or_default().apply_effect(effect);
+            }
             StatType::RestoreOnHit {
                 restore_type,
                 skill_type,
@@ -577,14 +666,16 @@ fn modify_player_specs(
             } => {
                 modifiable_player_specs.extra_triggers.push(TriggerSpecs {
                     trigger: EventTrigger::OnHit(HitTrigger {
-                        skill_type: *skill_type,
+                        skill_filter: StatSkillFilter{
+                            skill_type: *skill_type,
+                            skill_id: None
+                        },
                         range: None,
                         is_crit: None,
                         is_blocked: None,
                         is_hurt: Some(true),
                         is_triggered: None,
                         damage_type: None,
-                        skill_id: None,
                         item_slot: None,
                         conditions: conditions.clone(),
                     }),

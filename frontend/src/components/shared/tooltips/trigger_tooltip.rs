@@ -506,6 +506,7 @@ fn format_hit_trigger(hit_trigger: &HitTrigger) -> String {
     let data_context: DataContext = expect_context();
 
     let skills_str = hit_trigger
+        .skill_filter
         .skill_id
         .as_ref()
         .map(|skill_id| format!(" with {}", data_context.skill_name(skill_id)));
@@ -520,7 +521,7 @@ fn format_hit_trigger(hit_trigger: &HitTrigger) -> String {
         blocked_str(hit_trigger.is_blocked),
         critical_str(hit_trigger.is_crit),
         range_str(hit_trigger.range),
-        skill_type_str(hit_trigger.skill_type),
+        skill_type_str(hit_trigger.skill_filter.skill_type),
         damage_type_str(hit_trigger.damage_type),
         skills_str.unwrap_or_default(),
         item_slot_str.unwrap_or_default(),
@@ -562,7 +563,7 @@ fn format_blocked_hit_trigger(hit_trigger: &HitTrigger) -> String {
         "{}{}{}{}",
         critical_str(hit_trigger.is_crit),
         range_str(hit_trigger.range),
-        skill_type_str(hit_trigger.skill_type),
+        skill_type_str(hit_trigger.skill_filter.skill_type),
         damage_type_str(hit_trigger.damage_type),
     )
 }

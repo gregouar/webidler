@@ -11,7 +11,7 @@ use crate::data::{
         RestoreType, SkillEffect, SkillId, SkillRange, SkillRepeat, SkillShape, SkillType,
         TargetType,
     },
-    stat_effect::{DamageType, StatStatusFilter, StatType},
+    stat_effect::{DamageType, StatSkillFilter, StatStatusFilter, StatType},
 };
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Default)]
@@ -117,8 +117,9 @@ pub struct DamageTrigger {
 // TODO: replace by simple tag system?
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq, Hash, Default, PartialOrd, Ord)]
 pub struct HitTrigger {
-    #[serde(default)]
-    pub skill_type: Option<SkillType>,
+    #[serde(flatten)]
+    pub skill_filter: StatSkillFilter,
+
     #[serde(default)]
     pub range: Option<SkillRange>,
     #[serde(default)]
@@ -131,8 +132,6 @@ pub struct HitTrigger {
     pub is_triggered: Option<bool>,
     #[serde(default)]
     pub damage_type: Option<DamageType>,
-    #[serde(default)]
-    pub skill_id: Option<SkillId>,
     #[serde(default)]
     pub item_slot: Option<ItemSlot>,
     #[serde(default)]

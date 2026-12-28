@@ -426,6 +426,7 @@ fn compute_character_specs(
             | StatType::EvadeBypass { .. }
             | StatType::BlockBypass { .. }
             | StatType::Damage { .. }
+            | StatType::DamageChaining { .. }
             | StatType::Restore { .. }
             | StatType::CritChance(_)
             | StatType::CritDamage(_)

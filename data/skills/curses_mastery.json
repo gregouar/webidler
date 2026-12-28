@@ -449,6 +449,44 @@
                         }
                     }
                 ]
+            },
+            "explosion"  : {
+                "title"       : "Explosive Mark",
+                "base_cost"   : 20,
+                "upgrade_cost": 0,
+                "max_level"   : 1,
+                "effects"     : [
+                    {
+                        "value"        : 50,
+                        "upgrade_value":  0,
+                        "StatEffect"   : {
+                            "stat"    : {
+                                "DamageChaining": {
+                                    "source_damage_type": "Fire",
+                                    "target_damage_type": "Physical",
+                                    "conditions"        : [
+                                        { "HasStatus": {"status_id": "curse_flammability"} }
+                                    ]
+                                }
+                            },
+                            "modifier": "Flat",
+                            "scope"   : "Global"
+                        }
+                    },
+                    {
+                        "value"        : -1e300,
+                        "upgrade_value":  0    ,
+                        "StatEffect"   : {
+                            "stat"    : {
+                                "SuccessChance": {
+                                    "effect_type": { "ApplyStatus": {"status_id": "burn"} }
+                                }
+                            },
+                            "modifier": "More",
+                            "scope"   : "Global"
+                        }
+                    }
+                ]
             }
         }
     },

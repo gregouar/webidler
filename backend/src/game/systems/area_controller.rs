@@ -7,7 +7,7 @@ use shared::{
         item_affix::{AffixEffectScope, aggregate_effects},
         modifier::{ModifiableValue, Modifier},
         skill::{SkillEffect, SkillEffectType, SkillRange, SkillShape, SkillType},
-        stat_effect::{EffectsMap, StatType, StatusOnHitValueType},
+        stat_effect::{EffectsMap, StatSkillFilter, StatType, StatusOnHitValueType},
         trigger::{
             EventTrigger, HitTrigger, TriggerEffect, TriggerEffectModifier,
             TriggerEffectModifierSource, TriggerTarget,
@@ -154,7 +154,10 @@ pub fn init_area_specs(
 
             area_specs.triggers.push(
                 EventTrigger::OnHit(HitTrigger {
-                    skill_type: *skill_type,
+                    skill_filter: StatSkillFilter {
+                        skill_type: *skill_type,
+                        skill_id: None,
+                    },
                     is_hurt: Some(true),
                     is_triggered: Some(false),
                     ..Default::default()

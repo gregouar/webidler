@@ -213,7 +213,9 @@ fn try_register_hit_trigger<'a>(
         return;
     };
 
-    if !compare_options(&hit_trigger.skill_type, &Some(hit_event.skill_type))
+    if !hit_trigger
+        .skill_filter
+        .is_match_with_skill(hit_event.skill_type, &hit_event.skill_id)
         || !compare_options(&hit_trigger.range, &Some(hit_event.range))
         || !compare_options(&hit_trigger.is_crit, &Some(hit_event.crit_damage.is_some()))
         || !compare_options(&hit_trigger.is_blocked, &Some(hit_event.is_blocked))
@@ -233,7 +235,6 @@ fn try_register_hit_trigger<'a>(
                     <= 0.0
             })
             .unwrap_or_default()
-        || !compare_options(&hit_trigger.skill_id.as_ref(), &Some(&hit_event.skill_id))
         || hit_trigger
             .item_slot
             .map(|item_slot| {

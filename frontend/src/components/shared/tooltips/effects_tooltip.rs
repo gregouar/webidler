@@ -11,9 +11,9 @@ use shared::data::{
     passive::PassiveNodeId,
     skill::{SkillRange, SkillRepeat, SkillType},
     stat_effect::{
-        DamageStatType, DamageType, LuckyRollType, MinMax, StatConverterSource, StatEffect,
-        StatSkillEffectType, StatSkillFilter, StatStatusFilter, StatType, StatusDamageType,
-        StatusOnHitValueType, ToDamageTypes,
+        DamageStatType, DamageType, LuckyRollType, MinMax, StatConverterSource, StatDamageChaining,
+        StatEffect, StatSkillEffectType, StatSkillFilter, StatStatusFilter, StatType,
+        StatusDamageType, StatusOnHitValueType, ToDamageTypes,
     },
 };
 
@@ -799,6 +799,19 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
             "Refreshed Cooldown{}",
             skill_filter_str(skill_filter, " with ", true)
         ),
+        StatType::DamageChaining(StatDamageChaining {
+            source_damage_type,
+            target_damage_type,
+            skill_filter,
+            item_slot,
+            conditions,
+        }) => {
+            format!(
+                "{}Damage dealt as {}Damage",
+                damage_type_str(Some(*source_damage_type)),
+                damage_type_str(Some(*target_damage_type))
+            )
+        }
         StatType::RestoreOnHit {
             restore_type,
             skill_type,
@@ -1262,6 +1275,27 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
                 skill_filter_str(skill_filter, " with ", true)
             )
         }
+        StatType::DamageChaining(StatDamageChaining {
+            source_damage_type,
+            target_damage_type,
+            skill_filter,
+            item_slot,
+            conditions,
+        }) => format!(
+            "Hits deal {}% of {}Damage as {}Damage{}",
+            format_flat_number(value, false),
+            damage_type_str(Some(*source_damage_type)),
+            damage_type_str(Some(*target_damage_type)),
+            if !conditions.is_empty() {
+                format!(
+                    " against {}Enemies{}",
+                    conditions_tooltip::format_skill_modifier_conditions_pre(conditions, ""),
+                    conditions_tooltip::format_skill_modifier_conditions_post(conditions, "", "")
+                )
+            } else {
+                "".to_string()
+            }
+        ),
         StatType::RestoreOnHit {
             restore_type,
             skill_type,
