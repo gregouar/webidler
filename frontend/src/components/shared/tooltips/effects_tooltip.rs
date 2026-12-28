@@ -278,8 +278,13 @@ pub fn status_filter_name(status_filter: &StatStatusFilter, plural: bool) -> Str
         let data_context: DataContext = expect_context();
         data_context.status_name(status_id)
     } else if let Some(tag) = status_filter.status_tag {
+        let buff_str = match status_filter.debuff {
+            Some(true) => "Debuff",
+            Some(false) => "Buff",
+            None => "Effect",
+        };
         format!(
-            "{} Effect{}",
+            "{} {buff_str}{}",
             status_tag_str(tag),
             if plural { "s" } else { "" }
         )
@@ -313,7 +318,12 @@ pub fn status_type_value_str(status_filter: &StatStatusFilter) -> String {
             }
         )
     } else if let Some(tag) = status_filter.status_tag {
-        format!("{} Effects", status_tag_str(tag))
+        let buff_str = match status_filter.debuff {
+            Some(true) => "Debuffs",
+            Some(false) => "Buffs",
+            None => "Effects",
+        };
+        format!("{} {buff_str}", status_tag_str(tag))
     } else if let Some(damage_type) = status_filter.damage_type {
         status_damage_type_str(damage_type).into()
     } else {

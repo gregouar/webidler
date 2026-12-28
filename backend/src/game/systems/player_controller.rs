@@ -113,37 +113,6 @@ impl PlayerController {
             monsters,
         );
 
-        let min_mana_needed = if player_specs
-            .character_specs
-            .character_attrs
-            .take_from_mana_before_life
-            .get()
-            > 0.0
-            || player_specs
-                .character_specs
-                .character_attrs
-                .take_from_life_before_mana
-                .get()
-                > 0.0
-        {
-            0.0
-        } else {
-            let max_skill_mana = player_specs
-                .character_specs
-                .skills_specs
-                .iter()
-                .take(player_base_specs.max_skills as usize)
-                .map(|s| s.mana_cost.get())
-                .max_by(|a, b| a.total_cmp(b))
-                .unwrap_or_default();
-            if max_skill_mana * 2.0 > (player_specs.character_specs.character_attrs.max_mana.get())
-            {
-                0.0
-            } else {
-                max_skill_mana
-            }
-        };
-
         for (i, (skill_specs, no_auto_use)) in player_specs
             .character_specs
             .skills_specs
@@ -156,7 +125,7 @@ impl PlayerController {
             if (!self.auto_skills.read().get(i).unwrap_or(&false)
                 || no_auto_use
                 || (skill_specs.mana_cost.get() > 0.0
-                    && mana_available.get() < min_mana_needed + skill_specs.mana_cost.get()))
+                    && mana_available.get() < skill_specs.mana_cost.get()))
                 && !self.use_skills.contains(&i)
             {
                 continue;

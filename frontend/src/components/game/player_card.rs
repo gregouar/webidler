@@ -87,29 +87,6 @@ pub fn PlayerCard() -> impl IntoView {
             .player_specs
             .with(|player_specs| player_specs.character_specs.character_attrs.max_mana.get())
     });
-    let reserved_mana = Memo::new(move |_| {
-        game_context.player_specs.with(|player_specs| {
-            let attrs = &player_specs.character_specs.character_attrs;
-            if attrs.take_from_mana_before_life.get() > 0.0
-                || attrs.take_from_life_before_mana.get() > 0.0
-            {
-                0.0
-            } else {
-                let max_skill_mana = player_specs
-                    .character_specs
-                    .skills_specs
-                    .iter()
-                    .map(|s| s.mana_cost.get())
-                    .max_by(|a, b| a.total_cmp(b))
-                    .unwrap_or_default();
-                if max_skill_mana * 2.0 > (attrs.max_mana.get()) {
-                    0.0
-                } else {
-                    max_skill_mana
-                }
-            }
-        })
-    });
     let mana = Signal::derive(move || game_context.player_state.read().character_state.mana.get());
 
     let mana_tooltip = move || {
@@ -125,14 +102,6 @@ pub fn PlayerCard() -> impl IntoView {
         let max_mana = max_mana.get();
         if max_mana > 0.0 {
             quantize_ratio(mana.get() / max_mana)
-        } else {
-            0.0
-        }
-    });
-    let reserved_mana_percent = Memo::new(move |_| {
-        let max_mana = max_mana.get();
-        if max_mana > 0.0 {
-            quantize_ratio(reserved_mana.get() / max_mana)
         } else {
             0.0
         }
@@ -407,37 +376,7 @@ pub fn PlayerCard() -> impl IntoView {
                         class="w-6 xl:w-8"
                         bar_color="bg-gradient-to-l from-[#224173] to-[#3f79c2]"
                         value=mana_percent
-                    >
-                        <div
-                            class="h-full w-full origin-bottom"
-                            style=move || {
-                                format!("transform: scaleY({});", reserved_mana_percent.get())
-                            }
-                        >
-                            <StaticTooltip
-                                position=StaticTooltipPosition::Bottom
-                                tooltip=move || {
-                                    view! {
-                                        <div class="flex flex-col xl:space-y-1 text-sm max-w-xs">
-                                            <span class="font-semibold text-white">
-                                                {"Mana Reserved"}
-                                            </span>
-                                            <span class="text-zinc-300 text-wrap">
-                                                {format!(
-                                                    "{} Mana Reserved for Manual Skill Use. This amount of Mana will never be used for Auto Skill Use.",
-                                                    reserved_mana.get(),
-                                                )}
-                                            </span>
-                                        </div>
-                                    }
-                                }
-                                class:w-full
-                                class:h-full
-                            >
-                                <div class="w-full h-full bg-[#1b2f52] opacity-55 "></div>
-                            </StaticTooltip>
-                        </div>
-                    </VerticalProgressBar>
+                    />
                 </StaticTooltip>
             </div>
 
