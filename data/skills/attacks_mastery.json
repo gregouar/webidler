@@ -519,15 +519,6 @@
               "modifier": "More",
               "scope"   : "Global"
             }
-          },
-          {
-            "value"        : 10,
-            "upgrade_value": 10,
-            "StatEffect"   : {
-              "stat"    : { "StatusEscalation": {"status_id": "poison", "skill_type": "Attack"} },
-              "modifier": "More",
-              "scope"   : "Global"
-            }
           }
         ]
       }
