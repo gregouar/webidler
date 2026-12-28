@@ -1042,7 +1042,7 @@
           "is_crit": null,
           "is_blocked": null,
           "is_hurt": true,
-          "is_triggered": null,
+          "is_triggered": false,
           "damage_type": "Storm",
           "skill_id": null,
           "item_slot": null,
@@ -1111,9 +1111,12 @@
             },
             "ignore_stat_effects": [
               {
-                "CritDamage": {
+                "Damage": {
                   "skill_type": null,
-                  "skill_id": null
+                  "skill_id": null,
+                  "damage_type": "Storm",
+                  "min_max": null,
+                  "is_hit": null
                 }
               },
               {
@@ -1123,12 +1126,9 @@
                 }
               },
               {
-                "Damage": {
+                "CritDamage": {
                   "skill_type": null,
-                  "skill_id": null,
-                  "damage_type": "Storm",
-                  "min_max": null,
-                  "is_hit": null
+                  "skill_id": null
                 }
               }
             ],

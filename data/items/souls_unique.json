@@ -89,7 +89,7 @@
           },
           {
             "stat": {
-              "StatusDuration": {
+              "StatusStacks": {
                 "status_id": "burn",
                 "damage_type": null,
                 "debuff": null,
@@ -99,9 +99,9 @@
                 "skill_id": null
               }
             },
-            "modifier": "Increased",
+            "modifier": "Flat",
             "scope": "Global",
-            "value": 30.0
+            "value": 1.0
           }
         ],
         "is_unique": true

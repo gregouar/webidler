@@ -1362,7 +1362,7 @@
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : {
-              "RefreshStatus"          : {"debuff": false, "status_tag": "Mind", "value": 50, "modifier": "Percent"},
+              "RefreshStatus"          : {"debuff": false, "status_tag": "Mind", "value": 100, "modifier": "Percent"},
               "independent_application": true
             }
           },
@@ -1380,7 +1380,7 @@
                     {
                       "stat"    : { "StatusPower": {"status_id": "heal_buff_damage"} },
                       "modifier": "Flat",
-                      "value"   : 50
+                      "value"   : 30
                     }
                   ]
                 }
@@ -1392,7 +1392,7 @@
       },
       "remove_debuff": {
         "title"       : "Cleanse the Body",
-        "base_cost"   : 10,
+        "base_cost"   : 20,
         "upgrade_cost": 0,
         "max_level"   : 1,
         "effects"     : [
@@ -1412,13 +1412,13 @@
               "conditional_modifiers"  : [
                 {
                   "conditions": [
-                    { "StatusStacks": {"debuff": true, "is_permanent": false} }
+                    { "HasStatus": {"debuff": true, "is_permanent": false, "counting": true} }
                   ],
                   "effects"   : [
                     {
                       "stat"    : { "StatusPower": {"status_id": "heal_debuff_damage"} },
                       "modifier": "Flat",
-                      "value"   : 20
+                      "value"   : 30
                     }
                   ]
                 }

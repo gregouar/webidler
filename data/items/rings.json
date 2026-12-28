@@ -793,12 +793,31 @@
         "effects": [
           {
             "stat": {
-              "Damage": {
-                "skill_type": "Attack",
-                "skill_id": null,
-                "damage_type": null,
-                "min_max": null,
-                "is_hit": null
+              "StatConditionalModifier": {
+                "stat": {
+                  "Damage": {
+                    "skill_type": null,
+                    "skill_id": null,
+                    "damage_type": null,
+                    "min_max": null,
+                    "is_hit": null
+                  }
+                },
+                "conditions": [
+                  {
+                    "HasStatus": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "status_tag": "Blessing",
+                      "is_permanent": null,
+                      "min_stacks": 0,
+                      "not": false,
+                      "counting": false
+                    }
+                  }
+                ],
+                "conditions_duration": 0
               }
             },
             "modifier": "More",
@@ -854,12 +873,31 @@
         "scope": "Global",
         "stat_effect": {
           "stat": {
-            "Damage": {
-              "skill_type": "Attack",
-              "skill_id": null,
-              "damage_type": null,
-              "min_max": null,
-              "is_hit": null
+            "StatConditionalModifier": {
+              "stat": {
+                "Damage": {
+                  "skill_type": null,
+                  "skill_id": null,
+                  "damage_type": null,
+                  "min_max": null,
+                  "is_hit": null
+                }
+              },
+              "conditions": [
+                {
+                  "HasStatus": {
+                    "status_id": null,
+                    "damage_type": null,
+                    "debuff": null,
+                    "status_tag": "Blessing",
+                    "is_permanent": null,
+                    "min_stacks": 0,
+                    "not": false,
+                    "counting": false
+                  }
+                }
+              ],
+              "conditions_duration": 0
             }
           },
           "modifier": "More",
@@ -977,12 +1015,32 @@
         "effects": [
           {
             "stat": {
-              "Damage": {
-                "skill_type": "Spell",
+              "SkillConditionalModifier": {
+                "stat": {
+                  "Damage": {
+                    "skill_type": null,
+                    "skill_id": null,
+                    "damage_type": null,
+                    "min_max": null,
+                    "is_hit": null
+                  }
+                },
+                "skill_type": null,
                 "skill_id": null,
-                "damage_type": null,
-                "min_max": null,
-                "is_hit": null
+                "conditions": [
+                  {
+                    "HasStatus": {
+                      "status_id": null,
+                      "damage_type": null,
+                      "debuff": null,
+                      "status_tag": "Curse",
+                      "is_permanent": null,
+                      "min_stacks": 0,
+                      "not": false,
+                      "counting": false
+                    }
+                  }
+                ]
               }
             },
             "modifier": "More",
@@ -1038,12 +1096,32 @@
         "scope": "Global",
         "stat_effect": {
           "stat": {
-            "Damage": {
-              "skill_type": "Spell",
+            "SkillConditionalModifier": {
+              "stat": {
+                "Damage": {
+                  "skill_type": null,
+                  "skill_id": null,
+                  "damage_type": null,
+                  "min_max": null,
+                  "is_hit": null
+                }
+              },
+              "skill_type": null,
               "skill_id": null,
-              "damage_type": null,
-              "min_max": null,
-              "is_hit": null
+              "conditions": [
+                {
+                  "HasStatus": {
+                    "status_id": null,
+                    "damage_type": null,
+                    "debuff": null,
+                    "status_tag": "Curse",
+                    "is_permanent": null,
+                    "min_stacks": 0,
+                    "not": false,
+                    "counting": false
+                  }
+                }
+              ]
             }
           },
           "modifier": "More",
@@ -1530,8 +1608,8 @@
               "escalation": null,
               "max_stacks": null,
               "avoidable": null,
-              "replace_on_value_only": false,
-              "evade_bypass": 0.0
+              "evade_bypass": 0.0,
+              "replace_on_value_only": false
             },
             "ignore_stat_effects": [],
             "conditional_modifiers": [],
