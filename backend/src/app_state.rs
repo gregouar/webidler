@@ -39,6 +39,7 @@ pub struct AppSettings {
     pub hash_key: String,
     pub frontend_url: String,
     pub game_start_at_utc: Option<DateTime<Utc>>,
+    pub master_data_cache_enabled: bool,
 }
 
 impl AppSettings {
@@ -53,6 +54,13 @@ impl AppSettings {
             .expect("AES_KEY must be base64")
             .try_into()
             .expect("AES_KEY must be 32 bytes");
+        let master_data_cache_enabled = env::var("MASTER_DATA_CACHE_ENABLED")
+            .map(|value| {
+                value
+                    .parse()
+                    .expect("MASTER_DATA_CACHE_ENABLED must be true or false")
+            })
+            .unwrap_or(true);
 
         Self {
             jwt_encoding_key: EncodingKey::from_secret(jwt_secret.as_ref()),
@@ -68,6 +76,7 @@ impl AppSettings {
                         .expect("GAME_START_AT_UTC must be a valid RFC 3339 timestamp")
                         .with_timezone(&Utc)
                 }),
+            master_data_cache_enabled,
         }
     }
 }

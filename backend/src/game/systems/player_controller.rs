@@ -27,7 +27,7 @@ use crate::{
             master_store::{SkillsStore, StatusesStore},
         },
         systems::{characters_controller, inventory_controller, player_updater, stats_updater},
-        utils::LazySyncer,
+        utils::{LazySyncer, rng},
     },
     rest::AppError,
 };
@@ -193,13 +193,12 @@ pub fn reward_player(
     let gems_reward = if let MonsterRarity::Champion = monster_specs.rarity
         && area_specs.can_reward_gems()
     {
-        ((
-            (area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level)
-                as f64
-                / 10.0
-            // * *area_specs.gems_find * 0.01
-        )
-        .floor()
+        let random_factor = rng::random_range(1.0..=2.0).unwrap_or(1.0);
+        (((area_state.area_level + *area_specs.item_level_modifier + *area_specs.power_level)
+            as f64
+            * random_factor
+            / 20.0)
+            .floor()
             + 1.0)
             * match monster_specs.character_specs.character_static.size {
                 CharacterSize::Small => 1.0,

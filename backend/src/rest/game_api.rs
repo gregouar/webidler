@@ -27,7 +27,7 @@ use shared::{
 };
 
 use crate::{
-    app_state::{AppState, MasterStore},
+    app_state::{AppSettings, AppState, MasterStore},
     auth::{self, User},
     db,
     game::{
@@ -80,18 +80,24 @@ struct MasterDataQuery {
 
 async fn get_master_data(
     State(master_store): State<MasterStore>,
+    State(app_settings): State<AppSettings>,
     Query(query): Query<MasterDataQuery>,
 ) -> Response {
-    let cache_control = match query.data_version.as_deref() {
-        Some(DATA_VERSION) => "public, max-age=31536000, immutable",
-        Some(_) => {
-            return (
-                [(CACHE_CONTROL, "no-store")],
-                AppError::UserError("The requested data version is unavailable".into()),
-            )
-                .into_response();
-        }
-        None => "no-cache",
+    if matches!(query.data_version.as_deref(), Some(version) if version != DATA_VERSION) {
+        return (
+            [(CACHE_CONTROL, "no-store")],
+            AppError::UserError("The requested data version is unavailable".into()),
+        )
+            .into_response();
+    }
+
+    let is_versioned = query.data_version.as_deref() == Some(DATA_VERSION);
+    let (cache_control, accel_expires) = if !app_settings.master_data_cache_enabled {
+        ("no-store", "0")
+    } else if is_versioned {
+        ("public, max-age=31536000, immutable", "31536000")
+    } else {
+        ("no-cache", "0")
     };
 
     let master_data = GetMasterDataResponse {
@@ -129,8 +135,7 @@ async fn get_master_data(
     (
         [
             (CACHE_CONTROL, cache_control),
-            // The deployment recreates Nginx and clears this upstream cache.
-            (HeaderName::from_static("x-accel-expires"), "31536000"),
+            (HeaderName::from_static("x-accel-expires"), accel_expires),
         ],
         MsgPack(master_data),
     )

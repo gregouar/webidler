@@ -42,6 +42,7 @@ services:
       CHAT_URL: http://backend_chat:4242
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
       GAME_START_AT_UTC: ${GAME_START_AT_UTC:-}
+      MASTER_DATA_CACHE_ENABLED: ${MASTER_DATA_CACHE_ENABLED:-true}
       RUST_LOG: INFO
     networks:
       - backend_net

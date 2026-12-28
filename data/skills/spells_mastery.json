@@ -1362,7 +1362,7 @@
             "value"        : 1,
             "upgrade_value": 0,
             "SkillEffect"  : {
-              "RefreshStatus"          : {"debuff": false, "value": 50, "modifier": "Percent"},
+              "RefreshStatus"          : {"debuff": false, "status_tag": "Mind", "value": 50, "modifier": "Percent"},
               "independent_application": true
             }
           },
@@ -1374,13 +1374,13 @@
               "conditional_modifiers"  : [
                 {
                   "conditions": [
-                    { "HasStatus": {"debuff": false, "counting": true} }
+                    { "HasStatus": {"debuff": false, "status_tag": "Mind", "counting": true} }
                   ],
                   "effects"   : [
                     {
                       "stat"    : { "StatusPower": {"status_id": "heal_buff_damage"} },
                       "modifier": "Flat",
-                      "value"   : 100
+                      "value"   : 50
                     }
                   ]
                 }

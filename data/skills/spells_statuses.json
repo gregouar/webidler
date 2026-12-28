@@ -162,7 +162,7 @@
         "effects"   : [
             {
                 "StatModifier": { "stat": {"Damage": {}}, "modifier": "More", "debuff": false },
-                "value"       : 50.0,
+                "value"       : 100.0,
                 "modifier"    : "Percent"
             }
         ]

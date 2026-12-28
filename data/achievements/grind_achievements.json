@@ -43,9 +43,9 @@
         "category"   : "Grind",
         "icon"       : "achievements/gems.svg",
         "name"       : "Gems Are a Grind's Best Friend",
-        "description": "Collect a grand total of 50,000 Gems across your Grinds.",
+        "description": "Collect a grand total of 500,000 Gems across your Grinds.",
         "goals"      : [
-            { "GemsObtained": {"value": 50000} }
+            { "GemsObtained": {"value": 500000} }
         ],
         "rewards": [ {"Cosmetic": "title_gems_hoarder"} ]
     },
