@@ -807,9 +807,22 @@ pub fn format_multiplier_stat_name(stat: &StatType) -> String {
             conditions,
         }) => {
             format!(
-                "{}Damage dealt as {}Damage",
+                "{}Damage dealt as {}Damage{}{}{}",
                 damage_type_str(Some(*source_damage_type)),
-                damage_type_str(Some(*target_damage_type))
+                damage_type_str(Some(*target_damage_type)),
+                with_item_slot_str(item_slot),
+                skill_filter_str(skill_filter, " with ", true),
+                if !conditions.is_empty() {
+                    format!(
+                        " against {}Enemies{}",
+                        conditions_tooltip::format_skill_modifier_conditions_pre(conditions, ""),
+                        conditions_tooltip::format_skill_modifier_conditions_post(
+                            conditions, "", ""
+                        )
+                    )
+                } else {
+                    "".to_string()
+                }
             )
         }
         StatType::RestoreOnHit {
@@ -1282,7 +1295,9 @@ pub fn format_flat_stat(stat: &StatType, value: Option<f64>) -> String {
             item_slot,
             conditions,
         }) => format!(
-            "Hits deal {}% of {}Damage as {}Damage{}",
+            "Hits{}{} deal {}% of {}Damage as {}Damage{}",
+            with_item_slot_str(item_slot),
+            skill_filter_str(skill_filter, " with ", true),
             format_flat_number(value, false),
             damage_type_str(Some(*source_damage_type)),
             damage_type_str(Some(*target_damage_type)),

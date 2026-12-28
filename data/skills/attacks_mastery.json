@@ -540,24 +540,6 @@
               "stat"    : { "StatusPower": {"status_id": "pyroclastic_infusion"} },
               "modifier": "Flat"
             }
-          },
-          {
-            "value"        : 10,
-            "upgrade_value": 10,
-            "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "pyroclastic_infusion_fire"} },
-              "modifier": "Flat"
-            },
-            "hidden": true
-          },
-          {
-            "value"        : 10,
-            "upgrade_value": 10,
-            "StatEffect"   : {
-              "stat"    : { "StatusPower": {"status_id": "pyroclastic_infusion_storm"} },
-              "modifier": "Flat"
-            },
-            "hidden": true
           }
         ]
       },
@@ -626,7 +608,7 @@
         ]
       },
       "damage_against_stunned": {
-        "title"       : "Flashover",
+        "title"       : "Rotisserie",
         "base_cost"   : 3,
         "upgrade_cost": 3,
         "max_level"   : 10,
@@ -651,29 +633,63 @@
           }
         ]
       },
-      "pure_fire": {
-        "title"       : "Magmatic Infusion",
+      "storm_to_fire": {
+        "title"       : "Welding Arc",
         "base_cost"   : 10,
-        "upgrade_cost": 10,
+        "upgrade_cost": 0,
         "max_level"   : 1,
         "effects"     : [
           {
-            "value"          : 1,
-            "upgrade_value"  : 0,
-            "ReplaceStatusId": {"old_status_id": "pyroclastic_infusion", "new_status_id": "pyroclastic_infusion_fire"}
+            "value"        : 30,
+            "upgrade_value":  0,
+            "StatEffect"   : {
+              "stat"    : {
+                "StatConditionalModifier": {
+                  "stat"      : {
+                    "DamageChaining": {
+                      "source_damage_type": "Storm",
+                      "target_damage_type": "Fire",
+                      "skill_type"        : "Attack"
+                    }
+                  },
+                  "conditions": [
+                    { "HasStatus": {"status_id": "pyroclastic_infusion"} }
+                  ]
+                }
+              },
+              "modifier": "Flat",
+              "scope"   : "Global"
+            }
           }
         ]
       },
-      "pure_storm": {
-        "title"       : "Galvanic Infusion",
+      "fire_to_storm": {
+        "title"       : "Flashpoint",
         "base_cost"   : 10,
-        "upgrade_cost": 10,
+        "upgrade_cost": 0,
         "max_level"   : 1,
         "effects"     : [
           {
-            "value"          : 1,
-            "upgrade_value"  : 0,
-            "ReplaceStatusId": {"old_status_id": "pyroclastic_infusion", "new_status_id": "pyroclastic_infusion_storm"}
+            "value"        : 30,
+            "upgrade_value":  0,
+            "StatEffect"   : {
+              "stat"    : {
+                "StatConditionalModifier": {
+                  "stat"      : {
+                    "DamageChaining": {
+                      "source_damage_type": "Fire",
+                      "target_damage_type": "Storm",
+                      "skill_type"        : "Attack"
+                    }
+                  },
+                  "conditions": [
+                    { "HasStatus": {"status_id": "pyroclastic_infusion"} }
+                  ]
+                }
+              },
+              "modifier": "Flat",
+              "scope"   : "Global"
+            }
           }
         ]
       }
