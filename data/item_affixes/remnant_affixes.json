@@ -711,6 +711,24 @@
       }
     ]
   },
+  "remnant_focus_stack"           : {
+    "name"        : "Focused",
+    "family"      : "remnant_affix",
+    "tags"        : ["Status", "Unique"],
+    "affix_type"  : "Soul",
+    "tier"        : 10,
+    "weight"      : 50,
+    "restrictions": ["Rune"],
+    "item_level"  : 600,
+    "effects"     : [
+      {
+        "stat"    : { "StatusStacks": {"status_id": "focus"} },
+        "modifier": "Flat",
+        "scope"   : "Global",
+        "value"   : 1
+      }
+    ]
+  },
   "remnant_map_shards"            : {
     "name"        : "Sharding",
     "family"      : "remnant_affix",
