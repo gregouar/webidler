@@ -74,7 +74,7 @@
             "is_blocked"  : null,
             "is_hurt"     : null,
             "is_triggered": null,
-            "damage_type" : null,
+            "damage_type" : "Physical",
             "skill_id"    : null,
             "conditions"  : []
           },

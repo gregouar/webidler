@@ -94,6 +94,20 @@ pub fn attack_character(
         }
     }
 
+    // Same for damage taken, to allow chaining damage taken
+    // WARNING: Bleed double dip
+    for (damage_type, amount) in damage.iter_mut() {
+        let damage_taken = target_specs
+            .character_attrs
+            .damage_taken
+            .get(&(skill_type, damage_type))
+            .map(|x| **x)
+            .unwrap_or(100.0.into())
+            * 0.01;
+
+        amount.base_mut(|base| base.multiply_value(damage_taken.get()));
+    }
+
     if is_hurt {
         target_state.just_hurt = true;
         if crit_damage.is_some()

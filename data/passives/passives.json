@@ -4686,13 +4686,13 @@
           {
             "OnTakeHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": true,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": null,
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -9157,13 +9157,13 @@
           {
             "OnHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": null,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": "Fire",
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -9209,13 +9209,13 @@
           {
             "OnHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": null,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": "Storm",
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -10921,13 +10921,13 @@
           {
             "OnHit": {
               "skill_type": "Attack",
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": null,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": null,
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -12307,13 +12307,13 @@
           {
             "OnHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": null,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": "Fire",
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -13711,13 +13711,13 @@
           {
             "OnHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": true,
               "is_blocked": null,
               "is_hurt": null,
               "is_triggered": null,
               "damage_type": "Fire",
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -14002,13 +14002,13 @@
           {
             "OnHit": {
               "skill_type": null,
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": false,
               "is_hurt": null,
-              "is_triggered": false,
+              "is_triggered": null,
               "damage_type": null,
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
@@ -14973,6 +14973,17 @@
                 },
                 "ignore_stat_effects": [
                   {
+                    "StatusEscalation": {
+                      "status_id": null,
+                      "damage_type": "Physical",
+                      "debuff": null,
+                      "status_tag": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
                     "StatusFaster": {
                       "status_id": null,
                       "damage_type": "Physical",
@@ -14981,6 +14992,15 @@
                       "is_permanent": null,
                       "skill_type": null,
                       "skill_id": null
+                    }
+                  },
+                  {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": "Physical",
+                      "min_max": null,
+                      "is_hit": null
                     }
                   },
                   {
@@ -14996,27 +15016,7 @@
                     }
                   },
                   {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
-                      "damage_type": "Physical",
-                      "min_max": null,
-                      "is_hit": null
-                    }
-                  },
-                  {
                     "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": "Physical",
-                      "debuff": null,
-                      "status_tag": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
-                    "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
@@ -15133,17 +15133,6 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusDuration": {
-                      "status_id": null,
-                      "damage_type": "Fire",
-                      "debuff": null,
-                      "status_tag": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
                     "StatusFaster": {
                       "status_id": null,
                       "damage_type": "Fire",
@@ -15173,6 +15162,17 @@
                       "damage_type": "Fire",
                       "min_max": null,
                       "is_hit": null
+                    }
+                  },
+                  {
+                    "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": "Fire",
+                      "debuff": null,
+                      "status_tag": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
                     }
                   },
                   {
@@ -15316,6 +15316,15 @@
                     }
                   },
                   {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": "Poison",
+                      "min_max": null,
+                      "is_hit": null
+                    }
+                  },
+                  {
                     "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Poison",
@@ -15324,15 +15333,6 @@
                       "is_permanent": null,
                       "skill_type": null,
                       "skill_id": null
-                    }
-                  },
-                  {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
-                      "damage_type": "Poison",
-                      "min_max": null,
-                      "is_hit": null
                     }
                   },
                   {
@@ -16198,13 +16198,13 @@
           {
             "OnHit": {
               "skill_type": "Attack",
+              "skill_id": null,
               "range": null,
               "is_crit": null,
               "is_blocked": null,
               "is_hurt": true,
               "is_triggered": null,
               "damage_type": "Storm",
-              "skill_id": null,
               "item_slot": null,
               "conditions": []
             },
