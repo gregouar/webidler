@@ -392,7 +392,7 @@ pub fn PlayerName() -> impl IntoView {
                             }}
                         </span>
                     </div>
-                    <div class="hidden xl:block text-sm text-zinc-300">
+                    <div class="text-sm text-zinc-300">
                         {move || {
                             (power_level() > 0)
                                 .then(|| {

@@ -12,7 +12,7 @@ use crate::components::{
     shared::{
         achievements::are_rewards_available,
         inventory::InventoryEquipFilter,
-        resources::{GemsCounter, GoldCounter, ShardsCounter},
+        resources::{BannersCounter, GemsCounter, GoldCounter, ShardsCounter},
     },
     town::{TownContext, panels::temple},
     ui::{
@@ -238,7 +238,7 @@ pub fn HeaderMenu() -> impl IntoView {
             <div class="flex-1 flex justify-around items-center">
                 <GoldCounter value=gold w_full=true />
                 <GemsCounter value=gems w_full=true />
-                // <BannersCounter value=gems w_full=true />
+                <BannersCounter value=gems w_full=true />
                 <ShardsCounter value=shards w_full=true />
             </div>
             <div class="flex justify-end space-x-1 xl:space-x-2">

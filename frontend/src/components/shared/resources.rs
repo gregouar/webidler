@@ -57,7 +57,7 @@ pub fn ResourceRewardOverlay(#[prop(into)] reward: Signal<ResourceReward>) -> im
                         draggable="false"
                         src=img_asset("ui/gems.webp")
                         alt="Gems"
-                        class="h-[1.2em] aspect-square"
+                        class="h-[2em] aspect-square"
                     />
                 </div>
             </Show>
