@@ -1,6 +1,6 @@
 {
   "name"    : "Oathbound Bottle",
-  "portrait": "monsters/inn/haunted_wine_bottle.webp",
+  "portrait": "monsters/inn/haunted_wine_bottle_gdca.webp",
   "max_life": 5,
   "skills"  : [
     {
