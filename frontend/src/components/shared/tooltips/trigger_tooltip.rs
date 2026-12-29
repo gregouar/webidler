@@ -86,7 +86,7 @@ pub fn format_triggers(
         .trigger_effect
         .effects
         .into_iter()
-        .map(|skill_effect| {
+        .filter_map(|skill_effect| {
             skill_tooltip::format_skill_effect(
                 skill_effect,
                 trigger.trigger_effect.target == TriggerTarget::Me,
@@ -97,6 +97,10 @@ pub fn format_triggers(
             )
         })
         .collect::<Vec<_>>();
+
+    if effects.is_empty() {
+        return view! {}.into_any();
+    }
 
     let details_infos = show_details.then(|| {
         format!(

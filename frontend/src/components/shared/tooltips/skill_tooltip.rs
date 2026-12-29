@@ -587,7 +587,7 @@ pub fn format_skill_effect(
     trigger_status_name: Option<&str>,
     trigger_status_value: Option<&ChanceRange<ModifiableValue<Damage>>>,
     triggering_status: Option<&StatusTrigger>,
-) -> impl IntoView + use<> {
+) -> Option<impl IntoView + use<>> {
     if skill_effect.success_chance.value.get() <= 0.0 {
         return None;
     }
