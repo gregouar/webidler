@@ -269,13 +269,13 @@
       {
         "OnHit": {
           "skill_type": null,
+          "skill_id": null,
           "range": null,
           "is_crit": null,
           "is_blocked": null,
           "is_hurt": true,
           "is_triggered": false,
           "damage_type": null,
-          "skill_id": null,
           "item_slot": "Gloves",
           "conditions": []
         },
@@ -806,13 +806,13 @@
       {
         "OnHit": {
           "skill_type": null,
+          "skill_id": null,
           "range": null,
           "is_crit": true,
           "is_blocked": null,
           "is_hurt": null,
           "is_triggered": null,
           "damage_type": null,
-          "skill_id": null,
           "item_slot": null,
           "conditions": []
         },
@@ -1000,146 +1000,51 @@
             "stat": {
               "SkillConditionalModifier": {
                 "stat": {
-                  "Damage": {
-                    "skill_type": null,
+                  "DamageChaining": {
+                    "source_damage_type": "Storm",
+                    "target_damage_type": "Fire",
+                    "skill_type": "Attack",
                     "skill_id": null,
-                    "damage_type": "Storm",
-                    "min_max": null,
-                    "is_hit": null
+                    "item_slot": null,
+                    "conditions": []
                   }
                 },
                 "skill_type": null,
                 "skill_id": null,
-                "conditions": [
-                  {
-                    "HasStatus": {
-                      "status_id": "burn",
-                      "damage_type": null,
-                      "debuff": null,
-                      "status_tag": null,
-                      "is_permanent": null,
-                      "min_stacks": 0,
-                      "not": false,
-                      "counting": false
-                    }
-                  }
-                ]
+                "conditions": []
               }
             },
-            "modifier": "More",
+            "modifier": "Flat",
             "scope": "Global",
-            "value": 100.0
+            "value": 30.0
+          },
+          {
+            "stat": {
+              "SkillConditionalModifier": {
+                "stat": {
+                  "DamageChaining": {
+                    "source_damage_type": "Fire",
+                    "target_damage_type": "Storm",
+                    "skill_type": "Attack",
+                    "skill_id": null,
+                    "item_slot": null,
+                    "conditions": []
+                  }
+                },
+                "skill_type": null,
+                "skill_id": null,
+                "conditions": []
+              }
+            },
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": 30.0
           }
         ],
         "is_unique": true
       }
     },
-    "triggers": [
-      {
-        "OnHit": {
-          "skill_type": null,
-          "range": null,
-          "is_crit": null,
-          "is_blocked": null,
-          "is_hurt": true,
-          "is_triggered": false,
-          "damage_type": "Storm",
-          "skill_id": null,
-          "item_slot": null,
-          "conditions": []
-        },
-        "description": null,
-        "trigger_id": "twinbound_storm",
-        "target": "SameTarget",
-        "modifiers": [
-          {
-            "stat": {
-              "Damage": {
-                "skill_type": null,
-                "skill_id": null,
-                "damage_type": "Fire",
-                "min_max": null,
-                "is_hit": null
-              }
-            },
-            "modifier": "Flat",
-            "factor": 0.25,
-            "source": {
-              "HitDamage": "Storm"
-            },
-            "hidden": false
-          },
-          {
-            "stat": {
-              "CritChance": {
-                "skill_type": null,
-                "skill_id": null
-              }
-            },
-            "modifier": "Flat",
-            "factor": 1000.0,
-            "source": "HitCrit",
-            "hidden": true
-          }
-        ],
-        "trigger_propagate": false,
-        "skill_type": "Other",
-        "skill_range": "Melee",
-        "skill_shape": "Single",
-        "skill_repeat": {
-          "value": 1,
-          "target": "Same",
-          "repeat_cooldown": 0.3
-        },
-        "effects": [
-          {
-            "success_chance": {
-              "value": 100.0,
-              "lucky_chance": 0.0
-            },
-            "FlatDamage": {
-              "damage": {},
-              "damage_factors": {},
-              "crit_chance": {
-                "value": 0.0,
-                "lucky_chance": 0.0
-              },
-              "crit_damage": 0.0,
-              "unblockable": true,
-              "armor_penetration": 0.0,
-              "block_bypass": 0.0
-            },
-            "ignore_stat_effects": [
-              {
-                "Damage": {
-                  "skill_type": null,
-                  "skill_id": null,
-                  "damage_type": "Storm",
-                  "min_max": null,
-                  "is_hit": null
-                }
-              },
-              {
-                "CritChance": {
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              },
-              {
-                "CritDamage": {
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              }
-            ],
-            "conditional_modifiers": [],
-            "independent_application": false,
-            "optional_application": false,
-            "description": null
-          }
-        ]
-      }
-    ],
+    "triggers": [],
     "weapon_specs": null,
     "armor_specs": {
       "armor": 60.0,
@@ -1527,13 +1432,13 @@
       {
         "OnHit": {
           "skill_type": null,
+          "skill_id": null,
           "range": null,
           "is_crit": null,
           "is_blocked": null,
           "is_hurt": true,
           "is_triggered": null,
           "damage_type": null,
-          "skill_id": null,
           "item_slot": "Gloves",
           "conditions": []
         },
