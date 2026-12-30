@@ -86,6 +86,7 @@ pub fn create_item_specs(
         rune_specs: item_base.rune_specs.clone(),
         modifiers,
         affixes,
+        disable_reroll: item_base.disable_reroll,
         required_level,
         gold_price,
     }

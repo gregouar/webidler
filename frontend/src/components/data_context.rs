@@ -58,8 +58,8 @@ pub fn provide_data_context() {
         load_lock: StoredValue::new(Arc::new(Mutex::new(()))),
         loaded: RwSignal::new(false),
         default_item_base: StoredValue::new(Arc::new(ItemBase {
-            name: "Item".to_string(),
-            icon: "ui/shield.webp".to_string(),
+            name: "Unknown Item".to_string(),
+            icon: "ui/gamble/any_item.webp".to_string(),
             description: Default::default(),
             slot: Default::default(),
             extra_slots: Default::default(),
@@ -73,6 +73,7 @@ pub fn provide_data_context() {
             rune_specs: Default::default(),
             map_specs: Default::default(),
             ignore_quality: Default::default(),
+            disable_reroll: false,
             upgrade_levels: Default::default(),
             upgrade_effects: Default::default(),
         })),

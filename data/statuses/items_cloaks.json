@@ -19,10 +19,10 @@
         ]
     },
     "backstab_cloak": {
-        "name"      : "Blessed by Shadows",
+        "name"      : "Covered in Shadows",
         "icon"      : "statuses/cowled.svg",
         "debuff"    : false,
-        "tags"      : ["Blessing", "Mind"],
+        "tags"      : ["Body"],
         "duration"  : 60,
         "max_stacks": 1,
         "effects"   : [
@@ -32,7 +32,7 @@
                     "modifier": "More",
                     "debuff"  : false
                 },
-                "value"       : 100,
+                "value"       : 50,
                 "modifier"    : "Flat"
             },
             {

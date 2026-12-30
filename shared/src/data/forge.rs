@@ -119,6 +119,7 @@ pub fn can_reroll(item: &ItemSpecs) -> bool {
     item.modifiers.rarity != ItemRarity::Normal
         && !item.categories.contains(ItemCategory::Soul)
         && !item.categories.contains(ItemCategory::Remnant)
+        && !item.disable_reroll
 }
 
 pub fn reroll_price(affixes: &[ItemAffix], item_rarity: ItemRarity) -> NonNegative {

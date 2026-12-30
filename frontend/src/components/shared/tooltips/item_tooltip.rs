@@ -241,6 +241,12 @@ pub fn ItemTooltipContent(
                 <WeaponTooltip item_specs=item_specs.clone() item_base=item_base.clone() />
                 <RuneTooltip item_specs=item_specs.clone() />
                 <MapTooltip item_specs=item_specs.clone() />
+                {(item_specs.disable_reroll)
+                    .then(|| {
+                        view! {
+                            <li class="text-xs xl:text-sm text-zinc-400">"Immutable Affixes"</li>
+                        }
+                    })}
             </ul>
             {(has_triggers || has_effects)
                 .then(|| {

@@ -21,6 +21,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -79,6 +80,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": true,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -104,6 +106,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -209,6 +212,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       100,
       150,
@@ -280,6 +284,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -305,6 +310,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -420,6 +426,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       200,
       260,
@@ -469,6 +476,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -581,6 +589,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       260,
       330,
@@ -663,6 +672,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -798,6 +808,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       330,
       410,
@@ -867,6 +878,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -999,6 +1011,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       410,
       500,
@@ -1057,6 +1070,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1246,6 +1260,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       500,
       600
@@ -1311,6 +1326,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1336,6 +1352,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   }

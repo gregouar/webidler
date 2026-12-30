@@ -249,6 +249,8 @@ pub struct ItemBase {
 
     #[serde(default)]
     pub ignore_quality: bool,
+    #[serde(default)]
+    pub disable_reroll: bool,
 
     #[serde(default)]
     pub upgrade_levels: Vec<AreaLevel>,
@@ -303,6 +305,8 @@ pub struct ItemSpecs {
 
     pub required_level: AreaLevel,
     pub gold_price: NonNegative,
+
+    pub disable_reroll: bool,
     // #[serde(default)]
     // pub signature: ItemSignature,
 }

@@ -58,8 +58,6 @@ pub struct GameInstanceData {
     pub player_controller: PlayerController,
     pub player_respawn_delay: Duration,
 
-    // TODO: Need to find better more granular way to handle these things...
-    // Probably need to split more between static and computed specs
     pub monster_base_specs: LazySyncer<Vec<MonsterSpecs>>,
     pub monster_specs: Vec<MonsterSpecs>, // Only use internally, except for MonsterSpecsPatch
     pub monster_specs_to_patch: MonsterSpecsPatchMasks,
@@ -96,6 +94,8 @@ pub struct GameInstanceData {
 //     pub power_level: AreaLevel,
 // }
 
+// TODO: Replace all saved ItemSpecs by ItemModifiers?
+// -> including queued_loot, grind-rewards & map_item
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SavedGameData {
     pub realm_id: RealmId,

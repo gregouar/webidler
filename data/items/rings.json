@@ -30,6 +30,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -64,13 +65,14 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
   "silver_ring_unique": {
     "name": "Gambler's Luck",
     "icon": "items/rings/gamblers_ring.webp",
-    "description": "It does not favor you, it does not curse you, it simply spins the wheel and dares you to wear it.",
+    "description": "Did you get lucky this time?",
     "slot": "Ring",
     "extra_slots": [],
     "categories": [
@@ -252,6 +254,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": true,
     "upgrade_levels": [
       100,
       150,
@@ -336,6 +339,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -370,6 +374,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -491,13 +496,13 @@
       {
         "OnTakeHit": {
           "skill_type": null,
+          "skill_id": null,
           "range": null,
           "is_crit": null,
           "is_blocked": true,
           "is_hurt": null,
           "is_triggered": null,
           "damage_type": null,
-          "skill_id": null,
           "item_slot": null,
           "conditions": []
         },
@@ -590,6 +595,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       200,
       260,
@@ -691,6 +697,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -853,6 +860,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       260,
       330,
@@ -1076,6 +1084,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       260,
       330,
@@ -1171,6 +1180,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1301,6 +1311,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       330,
       410,
@@ -1424,6 +1435,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1458,6 +1470,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1570,13 +1583,13 @@
       {
         "OnHit": {
           "skill_type": null,
+          "skill_id": null,
           "range": null,
           "is_crit": null,
           "is_blocked": null,
           "is_hurt": true,
           "is_triggered": null,
           "damage_type": null,
-          "skill_id": null,
           "item_slot": null,
           "conditions": []
         },
@@ -1625,6 +1638,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [
       500,
       600
@@ -1684,6 +1698,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1718,6 +1733,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   },
@@ -1889,6 +1905,7 @@
     "rune_specs": null,
     "map_specs": null,
     "ignore_quality": false,
+    "disable_reroll": false,
     "upgrade_levels": [],
     "upgrade_effects": []
   }
