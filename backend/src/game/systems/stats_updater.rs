@@ -124,11 +124,15 @@ pub fn check_condition(
                             for (damage_type, range) in damage {
                                 total_damage += characters_controller::compute_damage(
                                     &character_specs.character_attrs,
-                                    *range.min,
+                                    *range.min
+                                        * characters_controller::compute_critical_damage_factor(
+                                            &character_specs.character_attrs,
+                                            trigger.trigger_effect.skill_type,
+                                            crit_damage,
+                                        ),
                                     damage_type,
                                     trigger.trigger_effect.skill_type,
                                     *armor_penetration,
-                                    crit_damage,
                                 )
                                 .get();
                             }

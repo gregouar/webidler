@@ -85,7 +85,6 @@ fn update_status(
                 },
                 SkillType::Other,
                 *armor_penetration,
-                None,
             );
         }
     }

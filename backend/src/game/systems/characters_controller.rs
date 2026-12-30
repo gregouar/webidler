@@ -73,6 +73,14 @@ pub fn attack_character(
         target_state.just_blocked = true;
     }
 
+    if crit_damage.is_some() {
+        let crit_factor =
+            compute_critical_damage_factor(&target_specs.character_attrs, skill_type, crit_damage);
+        for amount in damage.values_mut() {
+            amount.base_mut(|base| base.multiply_value(crit_factor));
+        }
+    }
+
     let is_hurt = damage_character(
         &target_specs.character_attrs,
         &mut target_state.life,
@@ -83,18 +91,9 @@ pub fn attack_character(
             .collect(),
         skill_type,
         armor_penetration,
-        crit_damage,
     );
 
-    // Correct damage amount by crit factor for event registering
-    if let Some(crit_damage) = crit_damage {
-        let crit_factor = 1.0 + crit_damage.get() * 0.01;
-        for amount in damage.values_mut() {
-            amount.base_mut(|base| base.multiply_value(crit_factor));
-        }
-    }
-
-    // Same for damage taken, to allow chaining damage taken
+    // Add damage taken factor, to allow chaining damage taken
     // WARNING: Bleed double dip
     for (damage_type, amount) in damage.iter_mut() {
         let damage_taken = target_specs
@@ -150,7 +149,6 @@ pub fn damage_character(
     damage: &DamageTypeMap<Damage>,
     skill_type: SkillType,
     armor_penetration: Percent,
-    crit_damage: Option<Damage>,
 ) -> bool {
     let amount: f64 = damage
         .iter()
@@ -161,7 +159,6 @@ pub fn damage_character(
                 damage_type,
                 skill_type,
                 armor_penetration,
-                crit_damage,
             )
             .get()
         })
@@ -182,13 +179,30 @@ pub fn damage_character(
     amount > 0.0
 }
 
+pub fn compute_critical_damage_factor(
+    character_attrs: &CharacterAttrs,
+    skill_type: SkillType,
+    crit_damage: Option<Damage>,
+) -> f64 {
+    if let Some(crit_damage) = crit_damage {
+        let crit_damage_taken = character_attrs
+            .crit_damage_taken
+            .get(&skill_type)
+            .map(|value| **value)
+            .unwrap_or(100.0.into());
+
+        1.0 + (crit_damage * crit_damage_taken.get() * 0.0001).get()
+    } else {
+        1.0
+    }
+}
+
 pub fn compute_damage(
     character_attrs: &CharacterAttrs,
     amount: Damage,
     damage_type: DamageType,
     skill_type: SkillType,
     armor_penetration: Percent,
-    crit_damage: Option<Damage>,
 ) -> Damage {
     let damage_taken = character_attrs
         .damage_taken
@@ -209,19 +223,7 @@ pub fn compute_damage(
         ) * (1.0 - armor_penetration.get() as f64 * 0.01))
         .max(0.0);
 
-    let crit_factor = crit_damage
-        .map(|crit_damage| {
-            let crit_damage_taken = character_attrs
-                .crit_damage_taken
-                .get(&skill_type)
-                .map(|value| **value)
-                .unwrap_or(100.0.into());
-
-            1.0 + (crit_damage * crit_damage_taken.get() * 0.0001).get()
-        })
-        .unwrap_or(1.0);
-
-    damage_taken * armor_factor * crit_factor * amount.get()
+    damage_taken * armor_factor * amount.get()
 }
 
 #[allow(clippy::too_many_arguments)]
