@@ -14822,7 +14822,7 @@
               }
             },
             "modifier": "Flat",
-            "value": 20.0
+            "value": 40.0
           }
         ],
         "triggers": [],
@@ -14841,7 +14841,7 @@
               }
             },
             "modifier": "Flat",
-            "value": 10.0
+            "value": 15.0
           }
         ],
         "max_upgrade_level": 5,
@@ -14984,7 +14984,16 @@
                     }
                   },
                   {
-                    "StatusFaster": {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": "Physical",
+                      "min_max": null,
+                      "is_hit": null
+                    }
+                  },
+                  {
+                    "StatusDuration": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
@@ -14992,15 +15001,6 @@
                       "is_permanent": null,
                       "skill_type": null,
                       "skill_id": null
-                    }
-                  },
-                  {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
-                      "damage_type": "Physical",
-                      "min_max": null,
-                      "is_hit": null
                     }
                   },
                   {
@@ -15016,7 +15016,7 @@
                     }
                   },
                   {
-                    "StatusDuration": {
+                    "StatusFaster": {
                       "status_id": null,
                       "damage_type": "Physical",
                       "debuff": null,
@@ -15133,17 +15133,6 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusFaster": {
-                      "status_id": null,
-                      "damage_type": "Fire",
-                      "debuff": null,
-                      "status_tag": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
                     "StatusPower": {
                       "status_id": null,
                       "damage_type": "Fire",
@@ -15156,16 +15145,18 @@
                     }
                   },
                   {
-                    "Damage": {
-                      "skill_type": null,
-                      "skill_id": null,
+                    "StatusDuration": {
+                      "status_id": null,
                       "damage_type": "Fire",
-                      "min_max": null,
-                      "is_hit": null
+                      "debuff": null,
+                      "status_tag": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
                     }
                   },
                   {
-                    "StatusDuration": {
+                    "StatusFaster": {
                       "status_id": null,
                       "damage_type": "Fire",
                       "debuff": null,
@@ -15184,6 +15175,15 @@
                       "is_permanent": null,
                       "skill_type": null,
                       "skill_id": null
+                    }
+                  },
+                  {
+                    "Damage": {
+                      "skill_type": null,
+                      "skill_id": null,
+                      "damage_type": "Fire",
+                      "min_max": null,
+                      "is_hit": null
                     }
                   }
                 ],
@@ -15293,17 +15293,6 @@
                 },
                 "ignore_stat_effects": [
                   {
-                    "StatusFaster": {
-                      "status_id": null,
-                      "damage_type": "Poison",
-                      "debuff": null,
-                      "status_tag": null,
-                      "is_permanent": null,
-                      "skill_type": null,
-                      "skill_id": null
-                    }
-                  },
-                  {
                     "StatusPower": {
                       "status_id": null,
                       "damage_type": "Poison",
@@ -15325,6 +15314,17 @@
                     }
                   },
                   {
+                    "StatusDuration": {
+                      "status_id": null,
+                      "damage_type": "Poison",
+                      "debuff": null,
+                      "status_tag": null,
+                      "is_permanent": null,
+                      "skill_type": null,
+                      "skill_id": null
+                    }
+                  },
+                  {
                     "StatusEscalation": {
                       "status_id": null,
                       "damage_type": "Poison",
@@ -15336,7 +15336,7 @@
                     }
                   },
                   {
-                    "StatusDuration": {
+                    "StatusFaster": {
                       "status_id": null,
                       "damage_type": "Poison",
                       "debuff": null,

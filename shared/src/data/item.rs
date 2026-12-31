@@ -260,6 +260,7 @@ pub struct ItemBase {
 
 #[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
 pub struct ItemAffixEffectBlueprint {
+    #[serde(default)]
     pub effects: Vec<AffixEffectBlueprint>,
 
     #[serde(default = "default_true")]

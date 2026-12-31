@@ -93,6 +93,25 @@
         ],
         "is_unique": false
       },
+      "unique_3": {
+        "effects": [
+          {
+            "stat": {
+              "DamageTaken": {
+                "skill_type": null,
+                "damage_type": null
+              }
+            },
+            "modifier": "More",
+            "scope": "Global",
+            "value": [
+              -100.0,
+              100.0
+            ]
+          }
+        ],
+        "is_unique": true
+      },
       "unique_1": {
         "effects": [
           {
@@ -108,8 +127,8 @@
             "modifier": "More",
             "scope": "Global",
             "value": [
-              -100.0,
-              100.0
+              -300.0,
+              300.0
             ]
           }
         ],
@@ -130,32 +149,8 @@
             "modifier": "More",
             "scope": "Global",
             "value": [
-              -100.0,
-              100.0
-            ]
-          }
-        ],
-        "is_unique": true
-      },
-      "unique_3": {
-        "effects": [
-          {
-            "stat": {
-              "Lucky": {
-                "skill_type": null,
-                "skill_id": null,
-                "roll_type": {
-                  "Damage": {
-                    "damage_type": null
-                  }
-                }
-              }
-            },
-            "modifier": "Flat",
-            "scope": "Global",
-            "value": [
-              -100.0,
-              100.0
+              -300.0,
+              300.0
             ]
           }
         ],
@@ -177,12 +172,7 @@
               -100.0,
               100.0
             ]
-          }
-        ],
-        "is_unique": true
-      },
-      "unique_5": {
-        "effects": [
+          },
           {
             "stat": {
               "Lucky": {
@@ -203,17 +193,44 @@
         ],
         "is_unique": true
       },
+      "unique_5": {
+        "effects": [
+          {
+            "stat": {
+              "SuccessChance": {
+                "skill_type": null,
+                "skill_id": null,
+                "effect_type": {
+                  "ApplyStatus": {
+                    "status_id": null,
+                    "damage_type": null,
+                    "debuff": true,
+                    "status_tag": null,
+                    "is_permanent": null
+                  }
+                }
+              }
+            },
+            "modifier": "Increased",
+            "scope": "Global",
+            "value": [
+              -100.0,
+              100.0
+            ]
+          }
+        ],
+        "is_unique": true
+      },
       "unique_6": {
         "effects": [
           {
             "stat": {
-              "Lucky": {
+              "CritChance": {
                 "skill_type": null,
-                "skill_id": null,
-                "roll_type": "CritChance"
+                "skill_id": null
               }
             },
-            "modifier": "Flat",
+            "modifier": "Increased",
             "scope": "Global",
             "value": [
               -100.0,
@@ -226,22 +243,12 @@
       "unique_7": {
         "effects": [
           {
-            "stat": {
-              "Lucky": {
-                "skill_type": null,
-                "skill_id": null,
-                "roll_type": {
-                  "SuccessChance": {
-                    "effect_type": null
-                  }
-                }
-              }
-            },
-            "modifier": "Flat",
+            "stat": "GoldFind",
+            "modifier": "More",
             "scope": "Global",
             "value": [
-              -100.0,
-              100.0
+              -200.0,
+              200.0
             ]
           }
         ],
