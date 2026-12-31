@@ -1,7 +1,7 @@
 {
   "cloth_wraps": {
     "name": "Cloth Wraps",
-    "icon": "items/gloves/cloth_wraps.webp",
+    "icon": "items/gloves/cloth_wraps_nag.webp",
     "description": null,
     "slot": "Gloves",
     "extra_slots": [],
@@ -1117,18 +1117,18 @@
                 }
               },
               {
-                "CritChance": {
-                  "skill_type": null,
-                  "skill_id": null
-                }
-              },
-              {
                 "Damage": {
                   "skill_type": null,
                   "skill_id": null,
                   "damage_type": "Storm",
                   "min_max": null,
                   "is_hit": null
+                }
+              },
+              {
+                "CritChance": {
+                  "skill_type": null,
+                  "skill_id": null
                 }
               }
             ],
