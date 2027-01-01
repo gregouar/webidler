@@ -34,6 +34,115 @@
     "upgrade_levels": [],
     "upgrade_effects": []
   },
+  "scolopendra_ring": {
+    "name": "Scolopendra Coil",
+    "icon": "items/rings/scolopendra_ring.webp",
+    "description": "A snug fit, provided you don't mind the occasional bite.",
+    "slot": "Ring",
+    "extra_slots": [],
+    "categories": [
+      "Jewelry",
+      "Ring"
+    ],
+    "min_area_level": 10,
+    "rarity": "Unique",
+    "affixes": {
+      "base_gold_find": {
+        "effects": [
+          {
+            "stat": "GoldFind",
+            "modifier": "More",
+            "scope": "Global",
+            "value": 20.0
+          }
+        ],
+        "is_unique": false
+      },
+      "unique_1": {
+        "effects": [
+          {
+            "stat": {
+              "StatusPower": {
+                "status_id": "poison",
+                "damage_type": "Poison",
+                "debuff": null,
+                "status_tag": null,
+                "is_permanent": null,
+                "skill_type": "Attack",
+                "skill_id": null,
+                "min_max": null
+              }
+            },
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": 5.0
+          }
+        ],
+        "is_unique": true
+      },
+      "unique_2": {
+        "effects": [
+          {
+            "stat": "ManaRegen",
+            "modifier": "Flat",
+            "scope": "Global",
+            "value": [
+              10.0,
+              20.0
+            ]
+          }
+        ],
+        "is_unique": true
+      }
+    },
+    "triggers": [],
+    "weapon_specs": null,
+    "armor_specs": null,
+    "rune_specs": null,
+    "map_specs": null,
+    "ignore_quality": false,
+    "disable_reroll": false,
+    "upgrade_levels": [
+      50,
+      100,
+      150,
+      200,
+      260,
+      330,
+      410,
+      500,
+      600
+    ],
+    "upgrade_effects": [
+      {
+        "scope": "Global",
+        "stat_effect": {
+          "stat": "GoldFind",
+          "modifier": "More",
+          "value": 20.0
+        }
+      },
+      {
+        "scope": "Global",
+        "stat_effect": {
+          "stat": {
+            "StatusPower": {
+              "status_id": "poison",
+              "damage_type": "Poison",
+              "debuff": null,
+              "status_tag": null,
+              "is_permanent": null,
+              "skill_type": "Attack",
+              "skill_id": null,
+              "min_max": null
+            }
+          },
+          "modifier": "Flat",
+          "value": 5.0
+        }
+      }
+    ]
+  },
   "silver_ring": {
     "name": "Silver Ring",
     "icon": "items/rings/silver_ring.webp",

@@ -23,6 +23,7 @@
     {"item_id": "grigri",              "weight": 1000, "min_area_level":  5},
     {"item_id": "wool_cloak",          "weight": 1000, "min_area_level": 10},
     {"item_id": "copper_ring",         "weight": 1000, "min_area_level": 10},
+    {"item_id": "scolopendra_ring",    "weight": 4999, "min_area_level": 10},
     {"item_id": "wooden_beads",        "weight": 1000, "min_area_level": 10}
   ]
 }
