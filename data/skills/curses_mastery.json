@@ -271,6 +271,15 @@
                 "max_level"   : 1,
                 "effects"     : [
                     {
+                        "value"        : -1e300,
+                        "upgrade_value":  0    ,
+                        "StatEffect"   : {
+                            "stat"    : { "Damage": {"damage_type": "Storm"} },
+                            "modifier": "More",
+                            "scope"   : "Global"
+                        }
+                    },
+                    {
                         "value"        : 1,
                         "upgrade_value": 0,
                         "Trigger"      : {
